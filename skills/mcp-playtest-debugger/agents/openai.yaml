@@ -1,0 +1,3 @@
+interface:
+  display_name: "MCP Playtest Debugger"
+  short_description: "Reproduce Roblox bugs and verify fixes across playtests"

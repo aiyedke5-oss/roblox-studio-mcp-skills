@@ -1,0 +1,3 @@
+interface:
+  display_name: "Luau Server Authority"
+  short_description: "Secure Roblox remotes, currency, and inventory on the server"

@@ -1,0 +1,29 @@
+---
+name: mcp-playtest-debugger
+description: Run Roblox Studio MCP playtests to reproduce gameplay bugs, trace Luau errors across client and server, and verify fixes in a fresh session.
+---
+
+# MCP playtest debugger
+
+## Set up a reproducible run
+
+1. Define the initial state, player action, expected observable result and a bounded wait for it. Use isolated test data. Check for live data store writes or external calls before starting an unfamiliar game. Stop does not reverse external effects.
+2. Call `list_roblox_studios`, match the file or place ID and pass its `studio_id` to subsequent calls. Follow any server instructions for Roblox skills and best practices. Check `get_studio_state` for play state and available data models. If disconnected or ambiguous, report the missing prerequisite and continue with available logs or source.
+3. Capture a baseline with `get_console_output`. Preserve an existing playtest unless authorized to restart it. From Edit, call `start_stop_play` with `is_start: true` and check state until the required models are available or the deadline expires. On timeout, recheck state before another transition.
+
+## Reproduce and isolate
+
+- Perform the actual trigger with available input tools or a scoped test harness. Record which path ran. Calling a handler directly leaves the UI and network path untested.
+- Collect fresh output and the first relevant Luau error, stack, script path and line. Compare against the baseline, accounting for repeated messages or truncated output. Redact sensitive values. Never assume a clean log proves success.
+- Classify evidence as **Server**, **Client** or **Unknown**. Use explicit output labels or corroborate with separate `inspect_instance` or read-only `execute_luau` calls targeting `datamodel_type: "Server"` and `"Client"` when available. The console tool may return mixed text. A shared ModuleScript path alone cannot identify the caller.
+- Trace the first failing operation back to its inputs with `script_read` and scoped `script_grep`. Map runtime clones to the authored source. Separate observed failures from hypotheses about timing, replication or initialization. Use a targeted probe to distinguish them.
+
+## Fix, retest and close
+
+Capture evidence before stopping. For a run you started, call `start_stop_play` with `is_start: false` and verify Edit even after errors, unless asked to leave it running. Report failed cleanup. Never stop someone else's run to simplify debugging.
+
+For authorized fixes, edit the project's source of truth. With Studio-managed scripts, verify the exact Edit path and old text before `multi_edit` because a missing path can create a script. Read back the diff. Runtime changes disappear on Stop. Start a fresh run and repeat the original trigger and a nearby regression case. Remove temporary probes and verify the final version. Stop iterating when the evidence no longer supports a specific change.
+
+Report each case as **Pass** (expected outcome observed), **Fail** (contradiction observed) or **Inconclusive** (blocked, missing evidence or intermittent failure not reproduced). Include steps, expected and actual results, side, evidence, fix, retest and final Studio state.
+
+**Example** — For “the pickup vanishes but coins stay at zero,” compare server balance before and after one pickup with the client's displayed value. A single server credit and stale label narrow the search to replication or display code. Repeat the pickup attempt to check for double credit.
