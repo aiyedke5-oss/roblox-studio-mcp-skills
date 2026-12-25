@@ -111,11 +111,14 @@ function Profile.acquire(value: any, owner: string, now: number, ttl: number): R
         return nil
     end
     local lease = p.Lease
-    if lease and lease.expires > now and lease.owner ~= owner then
-        return nil
-    end
-    if lease and lease.owner == owner and lease.expires <= now then
-        return nil
+    if lease then
+        if lease.owner == owner then
+            -- Reconcile an ambiguous acquire without renewing or invalidating a newer revision.
+            return if lease.expires > now then p else nil
+        end
+        if lease.expires > now then
+            return nil
+        end
     end
     p.Lease = leaseFor(owner, now, ttl)
     p.Revision += 1
@@ -143,7 +146,7 @@ function Profile.update(
         return nil
     end
     local renewed = leaseFor(owner, now, ttl)
-    if not change(p) then
+    if change(p) ~= true then
         return nil
     end
     p.Revision = revision + 1

@@ -3,6 +3,18 @@
 type Grid = { { { number } } }
 type Channels = { SolidMaterialIndex: Grid, SolidOccupancy: Grid, LiquidOccupancy: Grid }
 local Tile = {}
+-- Keep provenance out of the dictionary passed to WriteVoxelChannels.
+local origins: { [Channels]: { terrain: Terrain, region: Region3 } } = setmetatable({}, { __mode = "k" }) :: any
+
+local function freezeGrid(grid: Grid): Grid
+    for _, column in grid do
+        for _, row in column do
+            table.freeze(row)
+        end
+        table.freeze(column)
+    end
+    return table.freeze(grid)
+end
 
 function Tile.region(lo: Vector3, hi: Vector3): Region3
     local cells = (hi - lo) / 4
@@ -16,11 +28,13 @@ end
 function Tile.read(terrain: Terrain, region: Region3): Channels
     local d =
         terrain:ReadVoxelChannels(region, 4, { "SolidMaterialIndex", "SolidOccupancy", "LiquidOccupancy" })
-    return {
-        SolidMaterialIndex = d.SolidMaterialIndex,
-        SolidOccupancy = d.SolidOccupancy,
-        LiquidOccupancy = d.LiquidOccupancy,
-    }
+    local snapshot = table.freeze({
+        SolidMaterialIndex = freezeGrid(d.SolidMaterialIndex),
+        SolidOccupancy = freezeGrid(d.SolidOccupancy),
+        LiquidOccupancy = freezeGrid(d.LiquidOccupancy),
+    })
+    origins[snapshot] = { terrain = terrain, region = region }
+    return snapshot
 end
 
 local function sameGrid(a: Grid, b: Grid): boolean
@@ -53,6 +67,12 @@ end
 
 -- Compare before writing. Use only complete snapshots for the same region and unchanged material slots.
 function Tile.restore(terrain: Terrain, region: Region3, before: Channels, expected: Channels): boolean
+    for _, snapshot in { before, expected } do
+        local origin = origins[snapshot]
+        if not origin or origin.terrain ~= terrain or origin.region ~= region then
+            return false
+        end
+    end
     if not Tile.same(Tile.read(terrain, region), expected) then
         return false
     end

@@ -35,7 +35,7 @@ for _, player in Players:GetPlayers() do
     join(player)
 end
 
-local function check(player: Player, itemId: unknown): (Session?, number?)
+local function check(player: Player, itemId: unknown, count: number): (Session?, number?)
     local profile = profiles[player]
     if not profile then
         return nil
@@ -50,7 +50,7 @@ local function check(player: Player, itemId: unknown): (Session?, number?)
     end
     profile.tokens -= 1
 
-    if type(itemId) ~= "string" or #itemId > 32 then
+    if count ~= 1 or type(itemId) ~= "string" or #itemId > 32 then
         return nil
     end
     local price = prices[itemId]
@@ -65,16 +65,18 @@ local function check(player: Player, itemId: unknown): (Session?, number?)
     return profile, price
 end
 
-quote.OnServerInvoke = function(player: Player, itemId: unknown)
-    local profile, price = check(player, itemId)
+quote.OnServerInvoke = function(player: Player, ...: unknown)
+    local itemId = ...
+    local profile, price = check(player, itemId, select("#", ...))
     if not profile or not price then
         return false, 0
     end
     return true, price
 end
 
-buy.OnServerEvent:Connect(function(player: Player, itemId: unknown)
-    local profile, price = check(player, itemId)
+buy.OnServerEvent:Connect(function(player: Player, ...: unknown)
+    local itemId = ...
+    local profile, price = check(player, itemId, select("#", ...))
     if not profile or not price or type(itemId) ~= "string" then
         return
     end

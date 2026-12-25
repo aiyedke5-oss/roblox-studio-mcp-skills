@@ -1,6 +1,17 @@
 # Local verification record · 2026-12-25
 
-Development snapshot for v0.2.0. The results below concern specific fixtures. They do not certify arbitrary games or predict model performance.
+Studio observations cover the development snapshot before the release audit. The results concern specific fixtures. They do not certify arbitrary games or predict model performance.
+
+## Release audit
+
+The following regressions ran offline after the Studio session. No new live Studio result is claimed for these changes.
+
+| Check | Input and expected behavior | Result |
+| --- | --- | --- |
+| WORLD04 | Two mock tiles with identical post-images and a second terrain. Reject swapped, cloned, modified or stale snapshots. | PASS. Zero writes on rejection, one verified restore on the original tile. Frozen snapshots and engine marshalling still need a live retest. |
+| DATA01 extension | Repeat acquisition after a lost reply with a shorter TTL. | PASS. Balance 40, revision 2 and expiry 125 preserved in the mock. |
+| Shop arguments | Execute the documented Script with mock signals. Reject extra arguments including trailing nil, charge the request budget and prevent double charging. | PASS. Two rejected requests left 100 coins. Valid purchase and replay left 70. |
+| Installation | Reject empty PowerShell skill and root options and an empty Python root in disposable directories. | PASS. No collection-wide fallback. |
 
 ## Environment and tools
 

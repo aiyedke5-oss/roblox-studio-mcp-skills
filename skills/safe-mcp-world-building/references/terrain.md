@@ -1,5 +1,7 @@
 # Bounded terrain work
 
+`Tile.read` returns a frozen snapshot. Retain both original snapshots from the same module instance, Terrain and Region3. Construct edits in separate arrays. Clones and reloaded snapshots have no in-memory provenance and cannot be passed to `Tile.restore`. After a disconnect, reconcile manually from the independent backup.
+
 Use TerrainTile as an Edit-time ModuleScript in ServerStorage. Only operate in a confirmed, isolated or exclusively edited region. Voxel writes have no compare-and-swap guarantee.
 
 1. Intersect the proposed world bounds with authorized bounds. Region3:ExpandToGrid(4) may extend beyond them. Compare min/max and mask out boundary cells not wholly authorized. Reject an empty interior. `Tile.region` refuses misalignment and limits each operation to 32,768 cells by local policy, below the documented 4,194,304-voxel limit. Never send an entire region to the console.

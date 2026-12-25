@@ -164,7 +164,7 @@ def main():
             )
         ),
     )
-    run("luau", *logic)
+    run("luau", *logic, "tests/terrain.luau")
     run("actionlint", ".github/workflows/validate.yml")
     run("gitleaks", "dir", "--redact", "--no-banner", ".")
     print("Static checks and offline logic tests passed. Studio was not run by this command.")

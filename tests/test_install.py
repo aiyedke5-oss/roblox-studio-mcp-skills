@@ -73,6 +73,28 @@ class InstallTest(unittest.TestCase):
         self.call("update", "--skill", NAME, success=False)
         self.assertTrue(self.dest.samefile(other))
 
+    def test_empty_options_do_not_expand_scope(self):
+        env = dict(os.environ, PYTHON=sys.executable)
+        for option in ("-Skill", "-Root"):
+            args = ["-Root", str(self.root)] if option == "-Skill" else []
+            result = subprocess.run(
+                ["pwsh", "-NoProfile", "-File", ROOT / "install.ps1", "update", *args, option, ""],
+                env=dict(env, HOME=str(self.root), USERPROFILE=str(self.root)),
+                check=False,
+                cwd=self.root.parents[1],
+                capture_output=True,
+            )
+            self.assertNotEqual(result.returncode, 0)
+            self.assertFalse(self.dest.exists())
+        result = subprocess.run(
+            [sys.executable, ROOT / "scripts/install.py", "update", "--root", ""],
+            check=False,
+            cwd=self.root.parents[1],
+            capture_output=True,
+        )
+        self.assertNotEqual(result.returncode, 0)
+        self.assertFalse((self.root.parents[1] / NAME).exists())
+
     def test_entry_points(self):
         for shell, script, flag in [("pwsh", "install.ps1", "-Root"), ("bash", "install.sh", "--root")]:
             with self.subTest(shell=shell):

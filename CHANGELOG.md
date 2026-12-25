@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased · v0.2.0 development
+## v0.2.0 · 2026-12-25
 
 ### Added
 
@@ -15,6 +15,12 @@
 - World building now covers genre-specific greyboxing, pivot-aware geometry, modular assembly, art, collision and regional Terrain recovery.
 - Playtest debugging separates logic, solo, device and multi-client evidence. Server authority includes reusable validators, cooldowns and replay handling.
 - The original shop retains its session-only behavior. [Verification notes](docs/verification.md) describe tested boundaries and failures.
+
+### Fixed
+
+- Bind read-only Terrain snapshots to their source region and reject mismatched restores.
+- Preserve the revision and expiry when reconciling a live session's repeated acquisition.
+- Reject unexpected shop arguments and empty installer options.
 
 ## v0.1.0 · 2026-12-18
 

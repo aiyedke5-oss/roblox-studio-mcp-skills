@@ -126,10 +126,13 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=["list", "install", "update", "remove"])
     parser.add_argument("--skill", choices=NAMES)
-    parser.add_argument("--root", type=Path, default=Path.home() / ".agents" / "skills")
+    parser.add_argument("--root", default=str(Path.home() / ".agents" / "skills"))
     args = parser.parse_args()
     if args.action == "remove" and not args.skill:
         parser.error("remove requires --skill NAME")
+    if not args.root.strip():
+        parser.error("Use a nonempty root")
+    args.root = Path(args.root)
     if ".." in args.root.parts:
         parser.error("Use a normalized root without '..'")
     perform(args.action, args.root.expanduser().absolute(), [args.skill] if args.skill else NAMES)

@@ -17,6 +17,10 @@ The optional bootstrap downloads checksum-pinned x64 Windows or Linux release bi
 
 The [workflow](../.github/workflows/validate.yml) runs on pushes and pull requests with read-only repository access. Validation covers skill structure, metadata, local links, file sizes, syntax of templates and Luau fences, formatting of standalone Luau files, pure-module type analysis, mock logic tests, workflow lint and a working-tree secret scan. It does not verify Roblox engine types, remote URLs, historical secrets, UI rendering or Studio behavior. Checks can miss unknown credential formats. Treat any exposed credential as compromised.
 
+### Tool licenses
+
+The repository ships original templates and links to reference material. The QA tools are installed separately and retain their upstream licenses. [Luau](https://github.com/luau-lang/luau/blob/0.751/LICENSE.txt), [actionlint](https://github.com/rhysd/actionlint/blob/v1.7.12/LICENSE.txt), [Gitleaks](https://github.com/gitleaks/gitleaks/blob/v8.30.1/LICENSE), [PyYAML](https://pypi.org/project/PyYAML/6.0.5/), [checkout](https://github.com/actions/checkout/blob/v4/LICENSE) and [setup-python](https://github.com/actions/setup-python/blob/v5/LICENSE) use MIT licenses. [StyLua](https://github.com/JohnnyMorganz/StyLua/blob/v2.7.0/LICENSE.md) uses MPL 2.0. The release does not bundle these tools or their source code.
+
 ## Manual Studio run
 
 Use a workstation with a trusted Studio installation and an authorized local MCP connection. Never execute an unreviewed pull request in a signed-in Studio. Hosted CI does not drive a desktop. Do not attach credentials, production stores or external services.

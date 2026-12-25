@@ -4,7 +4,7 @@ Eight independently installable [Agent Skills](https://agentskills.io/specificat
 
 The Studio workflows use Roblox's built-in MCP server. Source review and standalone logic tests can run offline. This community project is independent of Roblox and OpenAI. Installing it grants no permissions and adds no Studio plugin.
 
-**v0.2.0 development snapshot** · [Changes](CHANGELOG.md) · [Verification record](docs/verification.md) · [MCP compatibility](docs/compatibility.md)
+**v0.2.0** · [Changes](CHANGELOG.md) · [Verification record](docs/verification.md) · [MCP compatibility](docs/compatibility.md)
 
 ## Choose a skill
 
@@ -23,10 +23,10 @@ For a shop, UI owns interaction, server authority owns admission and grants, and
 
 ## Install or upgrade
 
-Start in the repository root of the version you intend to install. For a public checkout use the following commands. Until v0.2.0 is published, use a local checkout containing the installers to try this snapshot.
+Start in the repository root of the version you intend to install. For a fresh checkout of this release, run the following commands.
 
 ```sh
-git clone https://github.com/aiyedke5-oss/roblox-studio-mcp-skills.git
+git clone --branch v0.2.0 https://github.com/aiyedke5-oss/roblox-studio-mcp-skills.git
 cd roblox-studio-mcp-skills
 ```
 
@@ -48,7 +48,7 @@ The wrappers share a [Python 3.12+ installer](scripts/install.py) using only the
 | Upgrade the collection | `./install.ps1 update` | `sh install.sh update` |
 | Remove one to backup | `./install.ps1 remove -Skill roblox-ui-auto-layout` | `sh install.sh remove --skill roblox-ui-auto-layout` |
 
-Use `-Root` or `--root` for a custom path, for example `./install.ps1 list -Root 'C:\Projects\Harbor\.agents\skills'`. For a single upgrade add the same skill option to `update`.
+Use `-Root` or `--root` for a custom path, for example `./install.ps1 list -Root './.agents/skills'`. For a single upgrade add the same skill option to `update`.
 
 - `install` skips existing destinations. `list` reports absent, managed, legacy or protected for the eight known names.
 - To migrate from **v0.1.0**, first run `list`. An exact original copy with matching files is recognized as legacy even with Windows line endings. `update` upgrades unchanged legacy or installer-managed copies and installs missing skills. It does not pull Git changes.
@@ -100,7 +100,7 @@ The [shop example](skills/luau-server-authority/references/shop.md) uses session
 
 ## Verification and benchmarks
 
-See [offline and manual test instructions](docs/testing.md) and [observed results](docs/verification.md). Local checks included a real solo Studio session, device emulation, server-side contact and navigation fixtures and a mock store. Live multiplayer, production persistence, large-scale recovery and hosted CI remain unverified.
+See [test instructions](docs/testing.md), [observed results](docs/verification.md) and [CI runs](https://github.com/aiyedke5-oss/roblox-studio-mcp-skills/actions/workflows/validate.yml). Development checks included a solo Studio session, device emulation, server-side contact and navigation fixtures and a mock store. Final rollback, lease and shop changes were tested offline. Live multiplayer, production persistence and large-scale recovery remain unverified.
 
 The [benchmark harness](docs/benchmarks.md) prepares independent inputs for ten paired tasks. In three pairs for the offline credit repair, both arms passed all six checks every time. This small pilot shows no measured advantage. The other nine tasks have no paired results. See the protocol for raw observations and limits.
 
