@@ -1,0 +1,39 @@
+# Verification guide
+
+## Offline suite
+
+Use Python 3.12, PyYAML, Git, PowerShell 7 and Bash. The QA toolchain uses Luau CLI, StyLua, actionlint and Gitleaks. From the repository root with a **new** temporary path for tools, for example in PowerShell in an activated virtual environment, run the following.
+
+```powershell
+python -m pip install PyYAML==6.0.5
+$bin = Join-Path ([IO.Path]::GetTempPath()) ("skill-tools-" + [guid]::NewGuid())
+python scripts/toolchain.py $bin
+$env:PATH = "$bin$([IO.Path]::PathSeparator)$env:PATH"
+python scripts/validate.py
+python -m unittest discover -s tests -v
+```
+
+The optional bootstrap downloads checksum-pinned x64 Windows or Linux release binaries to that directory. Other platforms can supply equivalent commands on PATH. Check each exit code before continuing. Run `stylua skills tests` to apply formatting intentionally. If the Codex skill-creator validator is installed, run `python path/to/quick_validate.py skills/NAME` for each folder as an extra check.
+
+The [workflow](../.github/workflows/validate.yml) runs on pushes and pull requests with read-only repository access. Validation covers skill structure, metadata, local links, file sizes, syntax of templates and Luau fences, formatting of standalone Luau files, pure-module type analysis, mock logic tests, workflow lint and a working-tree secret scan. It does not verify Roblox engine types, remote URLs, historical secrets, UI rendering or Studio behavior. Checks can miss unknown credential formats. Treat any exposed credential as compromised.
+
+## Manual Studio run
+
+Use a workstation with a trusted Studio installation and an authorized local MCP connection. Never execute an unreviewed pull request in a signed-in Studio. Hosted CI does not drive a desktop. Do not attach credentials, production stores or external services.
+
+1. Create a fresh unpublished local place. Record Studio version, place, client, tools and initial state as in [compatibility](compatibility.md). Verify the selected place has no important content. Read the source of each fixture before running it.
+2. Use bounded Edit calls to create only the needed modules, named after the template stems. Use ServerStorage for authoring or server fixtures and ReplicatedStorage only for client-safe modules. Read back sources. Snapshot Output, run `start_stop_play` where required and wait for the requested model. Prefer a fresh fixture for each independent case.
+3. Record the skill, test ID, environment, model, tools, baseline, trigger, expected and actual values, status, evidence and limitations. PASS requires observing the expected result. Use FAIL for contradictions and NOT RUN with a reason for missing coverage. Record side effects separately.
+4. Stop only your own session, restore emulation settings, verify Edit and discard the isolated file. Record partial failures even if a later run passes. No publishing, live API access, uploads or personal place edits.
+
+The offline suites can also run in isolated Studio by mapping their relative module imports to identically named test ModuleScripts in ServerStorage. Keep mock services injected. In particular, do not turn on Studio API access to test profiles.
+
+### Fixture map
+
+- **Edit before Play** — Start with an empty Workspace (no baseplate). Install [Geometry](../skills/safe-mcp-world-building/assets/templates/Geometry.luau) and [TerrainTile](../skills/safe-mcp-world-building/assets/templates/TerrainTile.luau) in ServerStorage.TestKit. Back up the file. Run [world](../tests/studio/world.luau) in Edit only. It needs open space at the origin and untouched voxels near (80, 0, 0). On any error discard the scratch copy. Never use a live map.
+- **Bootstrap** — Add an anchored 120 × 1 × 100 SpawnLocation centered at (0, −0.5, 0). For both orientations use Sensor on StarterGui. Create the two remotes and server Script from [the shop](../skills/luau-server-authority/references/shop.md). Optionally insert a clearly tagged test error **after** the bindings in this local copy only, capture the stack, remove it, compare the complete source and start fresh.
+- **Server** — Install Melee and Route in ServerStorage.TestKit. In Play run [melee](../tests/studio/melee.luau) and [navigation](../tests/studio/navigation.luau) separately on Server. The latter needs empty space around (180, 32, 0), several seconds for pathfinding and an unobstructed test platform. Record blocked event count separately from successful replanning.
+- **Client** — Place FitGrid and FrameSample in ReplicatedStorage.TestKit. Run [ui](../tests/studio/ui.luau) on Client once per device. Inspect InventoryFixture, remove it before the next capture, and restore the simulator. Run [performance](../tests/studio/performance.luau) alone at a fixed viewpoint. Repeat both cases with identical settings.
+- **Mocks** — Run [logic](../tests/logic.luau) and [profiles](../tests/profiles.luau) with the CLI or map each relative import to its server-side test module. These tests never connect to Roblox storage.
+
+See the [dated verification record](verification.md) for observations, failed attempts, limits and unexecuted cases.
