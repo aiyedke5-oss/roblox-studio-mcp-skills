@@ -83,6 +83,13 @@ def metadata(folder):
     return desc
 
 
+# Flag likely private machine paths or contact addresses without logging the match.
+PRIVATE = re.compile(
+    rb"(?i)(?:[a-z]:[\\/]+users[\\/]+|/(?:home|users)/)[\w.-]+[\\/]"
+    rb"|[\w.+-]+@[\w.-]+\.[a-z]{2,}\b"
+)
+
+
 def inspect_files(files, scratch):
     paths = {p.relative_to(ROOT).as_posix() for p in files}
     edges = {}
@@ -90,6 +97,7 @@ def inspect_files(files, scratch):
     for path in files:
         check(not path.is_symlink() and path.resolve().is_relative_to(ROOT), path)
         check(0 < path.stat().st_size <= 512 * 1024, f"Empty or oversized file {path}")
+        check(not PRIVATE.search(path.read_bytes()), f"Review possible private data in {path.name}")
         if path.suffix == ".json":
             json.loads(path.read_text(encoding="utf8"))
         if path.suffix not in (".md", ".yml", ".yaml", ".py", ".luau", ".sh", ".ps1"):
@@ -157,12 +165,13 @@ def main():
         units = inspect_files(files, Path(tmp))
         print(f"{len(EXPECTED)} skills, {len(files)} files, {len(units)} Luau units", flush=True)
         run("luau-compile", "--null", *units)
-    run("stylua", "--check", "skills", "tests", "benchmarks/check_credit.luau")
+    run("stylua", "--check", "demo", "skills", "tests", "benchmarks/check_credit.luau")
     # The standalone analyzer has no Roblox engine type environment.
-    logic = ["tests/logic.luau", "tests/profiles.luau"]
+    logic = ["tests/logic.luau", "tests/profiles.luau", "tests/ui.luau"]
     run(
         "luau-analyze",
         *logic,
+        SKILLS / "roblox-ui-auto-layout/assets/templates/ResponsiveLayout.luau",
         *(
             p
             for p in files

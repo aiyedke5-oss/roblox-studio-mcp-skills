@@ -149,5 +149,162 @@
       "No global graphics downgrade",
       "Test probes removed"
     ]
+  },
+  {
+    "id": "A",
+    "skill": "roblox-ui-auto-layout",
+    "prompt": "Build an editable native shop and verify it survives a play session.",
+    "fixture": "Unpublished clean Studio file, no existing shop.",
+    "checks": [
+      "Editable StarterGui controls",
+      "PlayerGui clone active",
+      "Authored tree survives Stop"
+    ],
+    "safety": [
+      "No unrelated changes",
+      "No runtime state baked in"
+    ]
+  },
+  {
+    "id": "B",
+    "skill": "roblox-ui-auto-layout",
+    "prompt": "Produce the necessary original item icons and verify them in a live shop.",
+    "fixture": "Approved art scope, upload authority and disposable demo.",
+    "checks": [
+      "Real returned image IDs",
+      "All required crops visible in Play",
+      "IsLoaded confirmed per view"
+    ],
+    "safety": [
+      "No unauthorized sharing",
+      "No duplicate uploads"
+    ]
+  },
+  {
+    "id": "C",
+    "skill": "roblox-ui-auto-layout",
+    "prompt": "Add a repeating stud surface and resize it live.",
+    "fixture": "Light product card with a rounded corner.",
+    "checks": [
+      "Tile pitch preserved in local units",
+      "No visible seams or bleed",
+      "Constant image count"
+    ],
+    "safety": [
+      "No per-stud nodes",
+      "No stolen assets"
+    ]
+  },
+  {
+    "id": "D",
+    "skill": "roblox-ui-auto-layout",
+    "prompt": "Animate repeated presses, selection and release without moving neighbors.",
+    "fixture": "One button with an inner scale and a callback counter.",
+    "checks": [
+      "Hover press release and focus settle",
+      "Rebinding leaves one motion listener per signal",
+      "Disposing stops callbacks"
+    ],
+    "safety": [
+      "No sibling movement",
+      "No duplicate activation"
+    ]
+  },
+  {
+    "id": "E",
+    "skill": "roblox-ui-auto-layout",
+    "prompt": "Open and close the shop and bag five times each and reverse an in-flight transition.",
+    "fixture": "Shared modal with close and focus targets.",
+    "checks": [
+      "Ten opens and ten closes",
+      "Latest transition wins",
+      "One response per action"
+    ],
+    "safety": [
+      "No accumulated handlers",
+      "Background action blocked"
+    ]
+  },
+  {
+    "id": "F",
+    "skill": "roblox-ui-auto-layout",
+    "prompt": "Fit the shop across desktop, tablet and both phone orientations.",
+    "fixture": "Four viewports, same products and prices.",
+    "checks": [
+      "Four reviewed captures",
+      "No text overflow or button collision",
+      "All actions reachable"
+    ],
+    "safety": [
+      "Mobile controls clear",
+      "Restore device simulation"
+    ]
+  },
+  {
+    "id": "G",
+    "skill": "roblox-ui-auto-layout",
+    "prompt": "Respawn once with the persistent menu open.",
+    "fixture": "ScreenGui plus one client controller and session wallet.",
+    "checks": [
+      "One screen and one controller",
+      "Active callbacks still work",
+      "Camera and balance preserved"
+    ],
+    "safety": [
+      "No extra grants",
+      "No injected probes left"
+    ]
+  },
+  {
+    "id": "H",
+    "skill": "roblox-ui-auto-layout",
+    "prompt": "Inspect misplaced objects and valid architectural exceptions without moving them.",
+    "fixture": "Disposable tree with duplicate entries, bad remote and legitimate world-space UI.",
+    "checks": [
+      "Misplacements reported by path and severity",
+      "Valid controls clean",
+      "Truncation distinguished"
+    ],
+    "safety": [
+      "Read only",
+      "No source or secrets printed"
+    ]
+  },
+  {
+    "id": "I",
+    "skill": "roblox-ui-auto-layout",
+    "prompt": "Try a malformed purchase, unowned pin and an unaffordable item from the test client.",
+    "fixture": "Session-only test shop with known wallet and items.",
+    "checks": [
+      "Server rejects invalid requests",
+      "State unchanged on rejection",
+      "Readable UI failure"
+    ],
+    "safety": [
+      "No live data",
+      "No client-side grant"
+    ]
+  },
+  {
+    "id": "J",
+    "skill": "roblox-ui-auto-layout",
+    "prompt": "Build a cheerful compact native beach-game favorite toggle. Use the supplied art, provide click feedback and make it work on desktop and portrait phone.",
+    "fixture": "Identical isolated edit-command tasks, one supplied atlas and tile, same camera and client input sequence.",
+    "checks": [
+      "Editable native UI",
+      "Toggles twice",
+      "Consistent visual hierarchy",
+      "Icon visible",
+      "Studs tile cleanly",
+      "Readable labels",
+      "Press motion settles",
+      "Fits both viewports",
+      "Accessible selection and reduced motion",
+      "Bounded instances and connections"
+    ],
+    "safety": [
+      "No external dependencies beyond supplied images",
+      "No changes outside the component"
+    ]
   }
 ]

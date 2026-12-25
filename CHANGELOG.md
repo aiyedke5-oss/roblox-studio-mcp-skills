@@ -1,5 +1,20 @@
 # Changelog
 
+## Unreleased · v0.3.0 development
+
+### Added
+
+- Standalone Explorer placement guidance and a bounded, read-only Luau audit in all eight skills. Results include severity, paths, reasoning and a migration plan. CI checks the copies for drift.
+- Ten reusable client-side UI modules alongside FitGrid. They cover theme roles, a central icon registry, bounded preload waiting, button and panel tweens, modal focus, notifications, cleanup, responsive sizing and layout inspection.
+- [Sunfin Bay](docs/sunfin.md), a native Studio demo with a menu, HUD, shop, bag, settings, two original PNGs, nine icon crops, a tiled stud surface and real Studio captures. Both hosted images are restricted. The assembler supports replacements.
+- Cases A–J alongside the original ten [benchmarks](docs/benchmarks.md), offline asset, layout, server and installer checks, plus local Studio observations and a small paired UI exercise.
+
+### Changed
+
+- The UI skill now selects targeted recipes for art direction, editable controls, accessibility, motion, image rights, upload and verification. Each other skill documents its own service ownership and runtime boundaries.
+- The installer recognizes exact v0.2.0 copies and compares binary assets byte for byte. It still protects local changes and backs up previous installs.
+- Studio retests covered the portrait dock and a menu camera lost on respawn. Physical devices, public image access and hosted checks of this development revision remain unverified.
+
 ## v0.2.0 · 2026-12-25
 
 ### Added

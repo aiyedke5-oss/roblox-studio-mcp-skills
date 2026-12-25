@@ -4,7 +4,17 @@ Eight independently installable [Agent Skills](https://agentskills.io/specificat
 
 The Studio workflows use Roblox's built-in MCP server. Source review and standalone logic tests can run offline. This community project is independent of Roblox and OpenAI. Installing it grants no permissions and adds no Studio plugin.
 
-**v0.2.0** · [Changes](CHANGELOG.md) · [Verification record](docs/verification.md) · [MCP compatibility](docs/compatibility.md)
+**v0.3.0 development** · [Changes](CHANGELOG.md) · [Studio demo and measurements](docs/sunfin.md) · [MCP compatibility](docs/compatibility.md)
+
+![Sunfin Bay, a native Roblox Studio menu with an island, playable scene and shop](docs/images/menu.jpg)
+
+## What changed
+
+- **Native game UI.** Start with the game's own visual language, author editable controls in StarterGui and bind the PlayerGui copy. The [component guide](skills/roblox-ui-auto-layout/references/modules.md) covers ten new Luau modules, responsive cards, grid sizing, focus, interruptible tweens, notifications and reduced motion.
+- **Original art.** The [image workflow](skills/roblox-ui-auto-layout/references/artwork.md) includes a transparent nine-icon atlas, a repeating stud tile and source prompts. Roblox marked both example images Restricted. The demo accepts replacement image IDs for authorized copies.
+- **Explorer checks in all eight skills.** Each installation contains the same [placement guide](skills/roblox-ui-auto-layout/references/explorer-architecture.md) and [read-only validator](skills/roblox-ui-auto-layout/scripts/ExplorerAudit.luau). Review paths, severity, proposed owners and migration steps before touching a project. The audit uses supplied evidence for private data and relationships. It never moves instances.
+
+[Build the Sunfin Bay demo](docs/sunfin.md) · [Desktop shop](docs/images/shop-desktop.jpg) · [Portrait phone](docs/images/shop-portrait.jpg) · [Landscape phone](docs/images/shop-landscape.jpg) · [Tablet](docs/images/shop-tablet.jpg)
 
 ## Choose a skill
 
@@ -14,7 +24,7 @@ The Studio workflows use Roblox's built-in MCP server. Source review and standal
 | [`mcp-playtest-debugger`](skills/mcp-playtest-debugger/SKILL.md) | Reproducing bugs and isolating the first failure | A per-case verdict, client/server evidence and regression checks |
 | [`luau-server-authority`](skills/luau-server-authority/SKILL.md) | Remote contracts, permissions, budgets and server-owned grants | A validated request and one authorized outcome per operation |
 | [`roblox-datastore-profiles`](skills/roblox-datastore-profiles/SKILL.md) | Persistent profiles, migration, leases, retries and shutdown | Mocked failure cases and explicit ownership rules |
-| [`roblox-ui-auto-layout`](skills/roblox-ui-auto-layout/SKILL.md) | Responsive menus, inventory, HUD and multi-input controls | Measured layout, text, scrolling and focus checks |
+| [`roblox-ui-auto-layout`](skills/roblox-ui-auto-layout/SKILL.md) | Art direction, native menus, inventory, HUD and adaptive controls | Editable screens, loaded icons, measured bounds, input and motion checks |
 | [`roblox-combat-hitbox`](skills/roblox-combat-hitbox/SKILL.md) | Melee, combos, area attacks, dashes and projectile contact | Validated reach, cover, defenses and hit deduplication |
 | [`roblox-npc-pathfinding`](skills/roblox-npc-pathfinding/SKILL.md) | NPC state transitions, movement and route recovery | Bounded replanning and cleanup on target changes |
 | [`roblox-performance-optimizer`](skills/roblox-performance-optimizer/SKILL.md) | Frame spikes, memory, physics, rendering and replication | Comparable measurements and regression checks |
@@ -23,16 +33,11 @@ For a shop, UI owns interaction, server authority owns admission and grants, and
 
 ## Install or upgrade
 
-Start in the repository root of the version you intend to install. For a fresh checkout of this release, run the following commands.
-
-```sh
-git clone --branch v0.2.0 https://github.com/aiyedke5-oss/roblox-studio-mcp-skills.git
-cd roblox-studio-mcp-skills
-```
+Run the examples from the root of your checkout. For this development version, first check that `demo/assemble.py` and `skills/roblox-ui-auto-layout/assets/sunfin/Atlas.png` are present. The [published v0.2.0 snapshot](https://github.com/aiyedke5-oss/roblox-studio-mcp-skills/tree/v0.2.0) contains the earlier collection.
 
 ### Manual installation
 
-Copy a complete directory from `skills/` to `$HOME/.agents/skills/` for personal use or to `.agents/skills/` at the root of your project for project-local use. For example, the installed entry point should be `.agents/skills/roblox-ui-auto-layout/SKILL.md`. Keep agents, references and templates together. Back up and compare an existing folder before replacing it.
+Copy a complete directory from `skills/` to `$HOME/.agents/skills/` for personal use or to `.agents/skills/` at the root of your project for project-local use. For example, the installed entry point should be `.agents/skills/roblox-ui-auto-layout/SKILL.md`. Keep agents, references, scripts, templates and images together. Back up and compare an existing folder before replacing it.
 
 These are [Codex discovery locations](https://developers.openai.com/codex/skills/). Avoid duplicate skill names across locations. In Codex CLI type `$` to check discovery. Restart Codex if a new entry does not appear. A different client needs compatible Agent Skills discovery and, for live work, local stdio MCP support.
 
@@ -51,7 +56,7 @@ The wrappers share a [Python 3.12+ installer](scripts/install.py) using only the
 Use `-Root` or `--root` for a custom path, for example `./install.ps1 list -Root './.agents/skills'`. For a single upgrade add the same skill option to `update`.
 
 - `install` skips existing destinations. `list` reports absent, managed, legacy or protected for the eight known names.
-- To migrate from **v0.1.0**, first run `list`. An exact original copy with matching files is recognized as legacy even with Windows line endings. `update` upgrades unchanged legacy or installer-managed copies and installs missing skills. It does not pull Git changes.
+- To migrate from **v0.1.0 or v0.2.0**, first run `list`. An exact original copy with matching files is recognized as legacy even with Windows line endings. `update` upgrades unchanged legacy or installer-managed copies and installs missing skills. It does not pull Git changes.
 - Locally changed or unfamiliar folders block update and removal. Review and merge them manually. Symlinks and junctions are refused. Keep the installer fingerprint inside managed folders.
 - Updates and removals move old copies to printed backup paths beside the skills directory. To restore one, move the current folder out of discovery and move the backup into the original location. Each replacement is separate. Avoid concurrent installers and check `list` after interruption.
 
@@ -80,7 +85,9 @@ Replace file and object names with your own. Use a disposable place for mutation
 
 > $roblox-datastore-profiles Use a mock store to verify that a timed-out award cannot be credited twice after reconnect.
 
-> $roblox-ui-auto-layout Fix the inventory's hidden final row and test phone portrait, tablet and desktop.
+> $roblox-ui-auto-layout Build an editable surf shop with a tiled stud header, separate prices and a reversible panel transition. Check the last item after rotating the phone. Use only approved image IDs.
+
+> $mcp-playtest-debugger Audit duplicate screens after respawn. Compare Edit, Server and Client paths without moving anything.
 
 > $roblox-combat-hitbox Check a sword swing against two limbs, an ally and a wall. Show server health deltas.
 
@@ -100,9 +107,9 @@ The [shop example](skills/luau-server-authority/references/shop.md) uses session
 
 ## Verification and benchmarks
 
-See [test instructions](docs/testing.md), [observed results](docs/verification.md) and [CI runs](https://github.com/aiyedke5-oss/roblox-studio-mcp-skills/actions/workflows/validate.yml). Development checks included a solo Studio session, device emulation, server-side contact and navigation fixtures and a mock store. Final rollback, lease and shop changes were tested offline. Live multiplayer, production persistence and large-scale recovery remain unverified.
+Start with the [offline checks](docs/testing.md). The [Sunfin Studio record](docs/sunfin.md) includes actual captures, session-only purchase rejection, respawn and the limits of device simulation. The [v0.2.0 verification record](docs/verification.md) covers earlier navigation, combat, persistence and recovery fixtures. [Hosted CI](https://github.com/aiyedke5-oss/roblox-studio-mcp-skills/actions/workflows/validate.yml) checks pushed revisions. Local development results are separate.
 
-The [benchmark harness](docs/benchmarks.md) prepares independent inputs for ten paired tasks. In three pairs for the offline credit repair, both arms passed all six checks every time. This small pilot shows no measured advantage. The other nine tasks have no paired results. See the protocol for raw observations and limits.
+The [benchmark harness](docs/benchmarks.md) defines 20 cases. Three earlier credit-repair pairs passed with and without the skill. A single new favorite-toggle comparison produced two working controls with different motion and accessibility decisions. Neither pilot establishes a general advantage.
 
 ## Contributing
 
@@ -110,4 +117,4 @@ Open an issue or pull request with a concrete prompt, expected behavior, minimal
 
 ## License
 
-Released under the [MIT License](LICENSE).
+The source and original example PNGs are available under the [MIT License](LICENSE). Roblox hosting permissions are separate. External documentation and development tools retain their own terms.

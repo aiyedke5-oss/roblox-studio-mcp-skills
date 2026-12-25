@@ -14,7 +14,7 @@ spec.loader.exec_module(bench)
 
 class BenchmarkTest(unittest.TestCase):
     def test_pairs_and_rejections(self):
-        self.assertEqual(len(bench.CASES), 10)
+        self.assertEqual(set(bench.CASES), {f"{n:02d}" for n in range(1, 11)} | set("ABCDEFGHIJ"))
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp) / "fixture-run"
             conditions = dict.fromkeys(

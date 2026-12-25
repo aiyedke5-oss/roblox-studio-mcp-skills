@@ -13,9 +13,15 @@ python scripts/validate.py
 python -m unittest discover -s tests -v
 ```
 
-The optional bootstrap downloads checksum-pinned x64 Windows or Linux release binaries to that directory. Other platforms can supply equivalent commands on PATH. Check each exit code before continuing. Run `stylua skills tests` to apply formatting intentionally. If the Codex skill-creator validator is installed, run `python path/to/quick_validate.py skills/NAME` for each folder as an extra check.
+The optional bootstrap downloads checksum-pinned x64 Windows or Linux release binaries to that directory. Other platforms can supply equivalent commands on PATH. Check each exit code before continuing. Run `stylua demo skills tests` to apply formatting intentionally. If the Codex skill-creator validator is installed, run `python path/to/quick_validate.py skills/NAME` for each folder as an extra check.
 
 The [workflow](../.github/workflows/validate.yml) runs on pushes and pull requests with read-only repository access. Validation covers skill structure, metadata, local links, file sizes, syntax of templates and Luau fences, formatting of standalone Luau files, pure-module type analysis, mock logic tests, workflow lint and a working-tree secret scan. It does not verify Roblox engine types, remote URLs, historical secrets, UI rendering or Studio behavior. Checks can miss unknown credential formats. Treat any exposed credential as compromised.
+
+### UI and placement regression checks
+
+The same workflow now checks all eight standalone copies of the audit and guide, the demo sources and assembled command, image digests and RGBA headers, registry crop bounds and asset IDs, common personal path and address patterns, and installation of a single UI package. The Luau CLI exercises layout math, a synthetic Explorer tree, image preloader completion and timeout, and rejected shop requests with a mock signal and clock. Deliberately changing a PNG byte sequence must protect the installation from replacement.
+
+The path and address checks are heuristic. Review screenshots and history separately. These offline jobs never generate or upload images and do not open Studio. Run the [Studio cases](sunfin.md) manually on a fresh unpublished fixture. Record dimensions, device profile, input method, exact action and before/after state. Keep physical-device evidence separate.
 
 ### Tool licenses
 

@@ -51,6 +51,11 @@ assert(not request.OnServerInvoke(player, "Lantern") and not profiles[player])
             demo.write_text(setup + shop + checks, encoding="utf8")
             subprocess.run(["luau", demo], check=True)
 
+    def test_private_data(self):
+        for sample in (b"C:/Users/" + b"name/path", b"/home/" + b"user/", b"person" + b"@example.org"):
+            self.assertIsNotNone(checks.PRIVATE.search(sample))
+        self.assertIsNone(checks.PRIVATE.search(b"game:GetService('Players')"))
+
     def test_manifest_rejections(self):
         with tempfile.TemporaryDirectory() as tmp:
             folder = Path(tmp) / "sample"
