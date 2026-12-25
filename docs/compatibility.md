@@ -2,6 +2,8 @@
 
 Checked 2026-12-25 on Windows. Studio reported `0.751.0.7511605` in a disposable local file. The installed stdio bridge and the updated build both reported `RobloxStudio 1.0.0` on MCP `2025-06-18` and listed 50 tools. This is a snapshot. At runtime prefer the current client's schema over examples or [the Studio guide](https://create.roblox.com/docs/studio/mcp). For instance the guide's `skill` entry was absent here. The bridge exposed separate list and load calls and a separate video tool.
 
+The [Sunfin run](sunfin.md) verified local image handles, two approved uploads and local Edit and Play rendering separately. These observations do not establish moderation status or public access. For local imports use Asset Manager or a currently supported workflow. Never treat a temporary tool URI as a persistent content ID.
+
 ## Connection contract
 
 1. Call `list_roblox_studios` first. Match file or place and re-list after closing, switching or losing a connection. Pass the returned `studio_id` to every other call. Inspect available Roblox guidance and best practices when required by the server.
@@ -55,10 +57,10 @@ The bridge declared **no output schemas**. Result summaries below describe tool 
 | `search_game_tree` | `datamodel_type, head_limit?, instance_type?, keywords?, max_depth?, path?` | Edit, Client or Server / read | Flat hierarchy, depth default 3, max 10, default 200 rows |
 | `segment_mesh` | `instance_path?, parts` | Unspecified / asset | Named segments |
 | `start_stop_play` | `is_start` | Edit to Play or back / session | Transition acknowledgment, check state |
-| `store_image` | `filePath` | Unspecified / file | Image handle |
+| `store_image` | `filePath` | Unspecified / file | Local PNG or JPEG up to 5 MB to an `IMAGEID_` handle |
 | `subagent` | `description, subagent_type, task` | Unspecified / delegation | Delegated task response |
 | `submit_feedback` | `feedback` | Unspecified / external | Sends feedback to Roblox |
-| `upload_image` | `imagePaths` | Unspecified / external | Image path to asset ID mapping |
+| `upload_image` | `imagePaths` | Unspecified / external | Reachable HTTP(S) URLs to uploaded content IDs |
 | `user_keyboard_input` | `actions, datamodel_type, plugin_gui_id?` | Edit or Client / input | Input dispatch, verify effect |
 | `user_mouse_input` | `actions, datamodel_type, plugin_gui_id?` | Edit or Client / input | Input dispatch, verify effect |
 | `video_capture` | `datamodel_type, is_start` | Client / read | Recording start or stop result |

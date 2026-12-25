@@ -1,6 +1,8 @@
-# Local verification record · 2026-12-25
+# v0.2.0 local verification record · 2026-12-25
 
-Studio observations cover the development snapshot before the release audit. The results concern specific fixtures. They do not certify arbitrary games or predict model performance.
+For the v0.3.0 development snapshot see [Sunfin Bay](sunfin.md).
+
+Studio observations below cover the development snapshot before the release audit. The results concern specific fixtures. They do not certify arbitrary games or predict model performance.
 
 ## Release audit
 
