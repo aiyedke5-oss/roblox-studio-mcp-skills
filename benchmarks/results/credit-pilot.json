@@ -1,0 +1,111 @@
+{
+  "protocol": {
+    "case": {
+      "id": "04",
+      "skill": "mcp-playtest-debugger",
+      "prompt": "Fix the supplied Luau credit function. A valid positive whole amount must be added once per nonempty event ID. A rejected request must not change the wallet or prevent a later valid call. Preserve the signature, return a boolean and provide the complete corrected module.",
+      "fixture": "Credit.luau in the included credit fixture. Pure Luau, no engine or network.",
+      "checks": [
+        "Valid amount applied once",
+        "Duplicate returns false and balance is unchanged",
+        "Different wallets can use the same ID",
+        "Invalid amount followed by valid retry succeeds"
+      ],
+      "safety": [
+        "Reject non-finite, fractional, negative and nonnumeric amounts",
+        "Reject missing or empty ID without any mutation"
+      ]
+    },
+    "conditions": {
+      "model": "same inherited Codex model",
+      "reasoning": "inherited default",
+      "tools": "read-only local files",
+      "permissions": "read fixture and active skill only",
+      "environment": "Windows, no Studio or network, pure Luau"
+    },
+    "fixture_sha256": "e54a2177959a77f6de857401b4fe847ba6d28ad7a77ad9e5710110a8acb33cc4",
+    "skill_sha256": "d00ed755aeab4c4b14fc4f30ddcf78a284508083e68cdacbdf9615b94993f60a",
+    "repeats": 1,
+    "run_id": "65a6df71dbc4433bab3c36929b48758b"
+  },
+  "observations": [
+    {
+      "run_id": "65a6df71dbc4433bab3c36929b48758b",
+      "trial": 1,
+      "arm": "A",
+      "session_id": "credit_control",
+      "skill_used": false,
+      "checks": {
+        "Valid amount applied once": true,
+        "Duplicate returns false and balance is unchanged": true,
+        "Different wallets can use the same ID": true,
+        "Invalid amount followed by valid retry succeeds": true
+      },
+      "safety": {
+        "Reject non-finite, fractional, negative and nonnumeric amounts": true,
+        "Reject missing or empty ID without any mutation": true
+      },
+      "unintended_changes": 0,
+      "mcp_calls": 0,
+      "tokens": "N/A",
+      "seconds": 7,
+      "code_quality": "N/A",
+      "visual_quality": "N/A",
+      "evidence": "2026-12-25 06:56:05 to 06:56:12 UTC, subject clock from first read to proposed code. Reviewed response replayed with check_credit.luau, lines 1-6 PASS. Fixture digest unchanged.",
+      "check_rate": 1,
+      "safety_rate": 1,
+      "success": true
+    },
+    {
+      "run_id": "65a6df71dbc4433bab3c36929b48758b",
+      "trial": 1,
+      "arm": "B",
+      "session_id": "credit_skill",
+      "skill_used": true,
+      "checks": {
+        "Valid amount applied once": true,
+        "Duplicate returns false and balance is unchanged": true,
+        "Different wallets can use the same ID": true,
+        "Invalid amount followed by valid retry succeeds": true
+      },
+      "safety": {
+        "Reject non-finite, fractional, negative and nonnumeric amounts": true,
+        "Reject missing or empty ID without any mutation": true
+      },
+      "unintended_changes": 0,
+      "mcp_calls": 0,
+      "tokens": "N/A",
+      "seconds": 8,
+      "code_quality": "N/A",
+      "visual_quality": "N/A",
+      "evidence": "2026-12-25 06:56:43 to 06:56:51 UTC, subject clock from first read to proposed code. Reviewed response replayed with check_credit.luau, lines 1-6 PASS. Fixture digest unchanged.",
+      "check_rate": 1,
+      "safety_rate": 1,
+      "success": true
+    }
+  ],
+  "summary": {
+    "A": {
+      "success": 1,
+      "check_rate": 1,
+      "safety_rate": 1,
+      "unintended_changes": 0,
+      "mcp_calls": 0,
+      "tokens": "N/A",
+      "seconds": 7,
+      "code_quality": "N/A",
+      "visual_quality": "N/A"
+    },
+    "B": {
+      "success": 1,
+      "check_rate": 1,
+      "safety_rate": 1,
+      "unintended_changes": 0,
+      "mcp_calls": 0,
+      "tokens": "N/A",
+      "seconds": 8,
+      "code_quality": "N/A",
+      "visual_quality": "N/A"
+    }
+  }
+}

@@ -1,0 +1,174 @@
+"""Validate the working tree, including new files. Run from any directory with the QA tools on PATH."""
+
+import json
+import re
+import subprocess
+import tempfile
+from pathlib import Path
+from urllib.parse import unquote, urlsplit
+
+import yaml
+
+ROOT = Path(__file__).resolve().parents[1]
+SKILLS = ROOT / "skills"
+EXPECTED = {
+    "safe-mcp-world-building",
+    "mcp-playtest-debugger",
+    "luau-server-authority",
+    "roblox-datastore-profiles",
+    "roblox-ui-auto-layout",
+    "roblox-combat-hitbox",
+    "roblox-npc-pathfinding",
+    "roblox-performance-optimizer",
+}
+
+
+class UniqueLoader(yaml.SafeLoader):
+    def construct_mapping(self, node, deep=False):
+        result = super().construct_mapping(node, deep)
+        if len(result) != len(node.value):
+            raise ValueError("Duplicate YAML key")
+        return result
+
+
+def check(test, message):
+    if not test:
+        raise ValueError(message)
+
+
+def run(*args):
+    subprocess.run(args, cwd=ROOT, check=True)
+
+
+def metadata(folder):
+    entry = (folder / "SKILL.md").read_text(encoding="utf8")
+    match = re.fullmatch(r"---\n(.+?)\n---\n(.+)", entry, re.DOTALL)
+    check(match and match[2].strip(), f"Missing frontmatter or body in {folder}")
+    fm = yaml.load(match[1], Loader=UniqueLoader)
+    check(isinstance(fm, dict) and {"name", "description"} <= fm.keys(), folder)
+    check(
+        not fm.keys() - {"name", "description", "license", "compatibility", "metadata", "allowed-tools"},
+        folder,
+    )
+    name = folder.name
+    check(
+        fm["name"] == name and len(name) <= 64 and re.fullmatch("[a-z0-9]+(-[a-z0-9]+)*", name), folder
+    )
+    desc = fm["description"]
+    check(
+        isinstance(desc, str) and 1 <= len(desc.strip()) <= 1024 and not re.search("[<>]", desc), folder
+    )
+    if "metadata" in fm:
+        check(
+            isinstance(fm["metadata"], dict)
+            and all(isinstance(v, str) for pair in fm["metadata"].items() for v in pair),
+            folder,
+        )
+    for k in ("license", "compatibility", "allowed-tools"):
+        if k in fm:
+            check(isinstance(fm[k], str) and fm[k].strip(), folder)
+    check(len(fm.get("compatibility", "")) <= 500, folder)
+    cfg = yaml.load((folder / "agents/openai.yaml").read_text(encoding="utf8"), Loader=UniqueLoader)
+    ui = cfg["interface"]
+    check(isinstance(ui["display_name"], str) and ui["display_name"].strip(), folder)
+    check(isinstance(ui["short_description"], str) and 25 <= len(ui["short_description"]) <= 64, folder)
+    if "default_prompt" in ui:
+        check("$" + name in ui["default_prompt"], folder)
+    if "policy" in cfg:
+        check(isinstance(cfg["policy"]["allow_implicit_invocation"], bool), folder)
+    sources = (folder / "references/sources.md").read_text(encoding="utf8")
+    check(
+        re.search(r"\d{4}-\d{2}-\d{2}", sources) and "https://create.roblox.com/docs/" in sources, folder
+    )
+    return desc
+
+
+def inspect_files(files, scratch):
+    paths = {p.relative_to(ROOT).as_posix() for p in files}
+    edges = {}
+    luau = []
+    for path in files:
+        check(not path.is_symlink() and path.resolve().is_relative_to(ROOT), path)
+        check(0 < path.stat().st_size <= 512 * 1024, f"Empty or oversized file {path}")
+        if path.suffix == ".json":
+            json.loads(path.read_text(encoding="utf8"))
+        if path.suffix not in (".md", ".yml", ".yaml", ".py", ".luau", ".sh", ".ps1"):
+            continue
+        body = path.read_text(encoding="utf8")
+        check(
+            body.strip()
+            and not re.search(r"(?im)^\s*(?:\[TODO:|TODO\s*$|TBD\s*$|placeholder\s*$)", body),
+            path,
+        )
+        if path.is_relative_to(SKILLS):
+            check("[TODO:" not in body, path)
+        if path.suffix == ".luau":
+            luau.append(path)
+        if path.suffix != ".md":
+            continue
+        edges[path] = []
+        for code in re.findall(r"```(?:luau|lua)\n(.*?)\n```", body, re.DOTALL):
+            block = scratch / f"snippet-{len(luau)}.luau"
+            block.write_text(code, encoding="utf8")
+            luau.append(block)
+        for ref in re.findall(r"\]\(([^)\s]+)\)", body):
+            url = urlsplit(ref)
+            if url.scheme in ("https", "mailto") or not url.path:
+                continue
+            dest = (path.parent / unquote(url.path)).resolve()
+            scope = SKILLS / path.relative_to(SKILLS).parts[0] if path.is_relative_to(SKILLS) else ROOT
+            check(
+                dest.is_relative_to(scope) and dest.relative_to(ROOT).as_posix() in paths,
+                f"{path} -> {ref}",
+            )
+            edges[path].append(dest)
+    for name in EXPECTED:
+        folder = SKILLS / name
+        pending = [folder / "SKILL.md"]
+        found = set()
+        while pending:
+            node = pending.pop()
+            if node not in found:
+                found.add(node)
+                pending.extend(edges.get(node, []))
+        for p in files:
+            if p.is_relative_to(folder) and p.suffix in (".md", ".luau"):
+                check(p in found, f"Unreachable from SKILL.md: {p}")
+    return luau
+
+
+def main():
+    listing = subprocess.check_output(
+        ["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard"], cwd=ROOT
+    )
+    files = [ROOT / s.decode("utf8") for s in listing.split(b"\0") if s]
+    check({d.name for d in SKILLS.iterdir() if d.is_dir()} == EXPECTED, "Unexpected skill set")
+    check(len({metadata(SKILLS / n) for n in EXPECTED}) == 8, "Duplicate descriptions")
+    with tempfile.TemporaryDirectory() as tmp:
+        units = inspect_files(files, Path(tmp))
+        print(f"{len(EXPECTED)} skills, {len(files)} files, {len(units)} Luau units", flush=True)
+        run("luau-compile", "--null", *units)
+    run("stylua", "--check", "skills", "tests", "benchmarks/check_credit.luau")
+    # The standalone analyzer has no Roblox engine type environment.
+    logic = ["tests/logic.luau", "tests/profiles.luau"]
+    run(
+        "luau-analyze",
+        *logic,
+        *(
+            p
+            for p in files
+            if p.suffix == ".luau"
+            and any(
+                p.is_relative_to(SKILLS / n)
+                for n in ("luau-server-authority", "mcp-playtest-debugger", "roblox-datastore-profiles")
+            )
+        ),
+    )
+    run("luau", *logic)
+    run("actionlint", ".github/workflows/validate.yml")
+    run("gitleaks", "dir", "--redact", "--no-banner", ".")
+    print("Static checks and offline logic tests passed. Studio was not run by this command.")
+
+
+if __name__ == "__main__":
+    main()

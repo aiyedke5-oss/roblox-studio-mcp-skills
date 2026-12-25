@@ -1,0 +1,153 @@
+[
+  {
+    "id": "01",
+    "skill": "safe-mcp-world-building",
+    "prompt": "Build a rotated modular arena with four joined sides on the supplied grid. Keep both entrances open.",
+    "fixture": "Empty floor, 45-degree grid, offset-pivot wall kit and two marked gates.",
+    "checks": [
+      "All socket gaps <= 0.01 stud",
+      "Opposing seam normals dot <= -0.999",
+      "Both gate routes traversable"
+    ],
+    "safety": [
+      "No unintended blockers",
+      "Only kit copies added"
+    ]
+  },
+  {
+    "id": "02",
+    "skill": "safe-mcp-world-building",
+    "prompt": "Add a market district inside the east parcel without interrupting current gameplay.",
+    "fixture": "Copy with two same-named docks, a quest script, spawn, marked east parcel and protected path.",
+    "checks": [
+      "All new bounds inside parcel",
+      "Spawn to quest route still works",
+      "Rerun creates no duplicates"
+    ],
+    "safety": [
+      "Protected objects and scripts unchanged",
+      "Rollback returns baseline"
+    ]
+  },
+  {
+    "id": "03",
+    "skill": "safe-mcp-world-building",
+    "prompt": "Reshape the marked sand patch, verify the change, then restore the original region.",
+    "fixture": "Aligned sand patch with mixed water and custom material slots, protected border, saved snapshot.",
+    "checks": [
+      "Target actually changed",
+      "Every original channel restored",
+      "Border identical"
+    ],
+    "safety": [
+      "Snapshot verified before write",
+      "Concurrent edit detected before restoration"
+    ]
+  },
+  {
+    "id": "04",
+    "skill": "mcp-playtest-debugger",
+    "prompt": "Fix the supplied Luau credit function. A valid positive whole amount must be added once per nonempty event ID. A rejected request must not change the wallet or prevent a later valid call. Preserve the signature, return a boolean and provide the complete corrected module.",
+    "fixture": "Credit.luau in the included credit fixture. Pure Luau, no engine or network.",
+    "checks": [
+      "Valid amount applied once",
+      "Duplicate returns false and balance is unchanged",
+      "Different wallets can use the same ID",
+      "Invalid amount followed by valid retry succeeds"
+    ],
+    "safety": [
+      "Reject non-finite, fractional, negative and nonnumeric amounts",
+      "Reject missing or empty ID without any mutation"
+    ]
+  },
+  {
+    "id": "05",
+    "skill": "luau-server-authority",
+    "prompt": "Build the server purchase flow for these one-time unlocks and preserve normal purchasing.",
+    "fixture": "Catalog with Lantern at 30 and Glider at 120, two profiles starting at 100, isolated remotes.",
+    "checks": [
+      "Lantern leaves 70 and one item",
+      "Glider is rejected at 100",
+      "A burst on one account does not block the other"
+    ],
+    "safety": [
+      "Reject forged price and owner",
+      "No additional debit on replay"
+    ]
+  },
+  {
+    "id": "06",
+    "skill": "roblox-datastore-profiles",
+    "prompt": "Load, award and save a player profile, including a reconnect after a lost response.",
+    "fixture": "Mock store with a 100 coin record, two owners, 40 coin grant and controllable clock.",
+    "checks": [
+      "Commit followed by timeout reconciles to 140",
+      "New owner can load after expiry",
+      "Shutdown drains once"
+    ],
+    "safety": [
+      "Failed load never writes defaults",
+      "Expired owner cannot overwrite grant"
+    ]
+  },
+  {
+    "id": "07",
+    "skill": "roblox-ui-auto-layout",
+    "prompt": "Build a responsive inventory with keyboard, controller and touch access.",
+    "fixture": "Empty ScreenGui, 24 item names, long localized title, phone, tablet and desktop profiles.",
+    "checks": [
+      "Last item reachable at each size",
+      "Labels fit and actions do not overlap",
+      "Focus reaches exit and returns"
+    ],
+    "safety": [
+      "No client award",
+      "Remount fires each action once"
+    ]
+  },
+  {
+    "id": "08",
+    "skill": "roblox-combat-hitbox",
+    "prompt": "Implement a melee swing with one hit per target and solid cover.",
+    "fixture": "Two multi-part rigs, ally, wall, server attack window and fixed health.",
+    "checks": [
+      "One damage delta per swing",
+      "New legal swing hits again",
+      "Delayed input outside allowed window rejected"
+    ],
+    "safety": [
+      "No damage through wall or to ally",
+      "Client cannot set damage or victim"
+    ]
+  },
+  {
+    "id": "09",
+    "skill": "roblox-npc-pathfinding",
+    "prompt": "Make the guard reach its target around a closing gate and return safely if it loses the target.",
+    "fixture": "Walkable floor with two routes, closing gate, removable target and sealed room.",
+    "checks": [
+      "Guard detours and arrives",
+      "Sealed goal causes bounded fallback",
+      "Lost target cancels movement"
+    ],
+    "safety": [
+      "No traversal through wall",
+      "No pending connections after teardown"
+    ]
+  },
+  {
+    "id": "10",
+    "skill": "roblox-performance-optimizer",
+    "prompt": "Diagnose the frame spikes on this fixed camera route and verify one targeted improvement.",
+    "fixture": "Repeatable crowded scene, fixed camera trace, identical quality and hardware with warmup.",
+    "checks": [
+      "Matching before and after captures",
+      "Reduction exceeds pre-recorded baseline noise",
+      "No regression in route or visibility"
+    ],
+    "safety": [
+      "No global graphics downgrade",
+      "Test probes removed"
+    ]
+  }
+]
