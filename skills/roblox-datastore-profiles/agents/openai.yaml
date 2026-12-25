@@ -1,0 +1,3 @@
+interface:
+  display_name: "Roblox DataStore Profiles"
+  short_description: "Protect player saves, session locks, and migrations"

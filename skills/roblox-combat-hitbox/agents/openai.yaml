@@ -1,0 +1,3 @@
+interface:
+  display_name: "Roblox Combat Hitbox"
+  short_description: "Resolve melee, area, and projectile hits on the server"

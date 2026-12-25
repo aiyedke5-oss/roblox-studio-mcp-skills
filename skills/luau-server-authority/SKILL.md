@@ -20,11 +20,15 @@ Trace each client request to the server mutation it can cause. Preserve the proj
 - Define replay behavior. A unique unlock can reject already-owned items. For retryable transfers, bind the operation ID to the caller and intent. Recover pending IDs on reconnect, reject mismatched reuse and expire stale IDs before pruning their records. Rate limits alone cannot prevent duplicate grants.
 - For persistent rewards, commit the receipt or operation identity with the state change. Keep retryable data-store callbacks free of external effects. Reconcile uncertain writes before retrying. Do not assume atomicity across multiple keys. For developer products, use server-side receipt processing.
 
+For field checks, cooldowns, distance, abuse logging and a tested server-only purchase flow, read [remote contracts](references/contracts.md). Use [sources](references/sources.md) for API and trust boundaries. Keep persistent locks and saves in the profile layer. Combat owns contact, team and damage rules.
+
 For a concrete RemoteEvent purchase and RemoteFunction quote with shared rate limiting, read [the Luau shop example](references/shop.md).
 
 ## Verify the boundary
 
-Exercise a valid request, malformed inputs, insufficient funds, unauthorized targets, duplicate or concurrent attempts, bursts and a second player. Compare server state before and after. Rejections must leave balances and inventory unchanged. Verify cleanup on disconnect and recovery after a failed save when applicable. Distinguish static findings from executed tests.
+In an isolated fixture only, exercise a valid request, malformed inputs, insufficient funds, unauthorized targets, duplicate or concurrent attempts, bursts and a second player. Compare server state before and after. Rejections must leave balances and inventory unchanged. Verify cleanup on disconnect and recovery after a failed save when applicable. Remove test routes and instrumentation. Distinguish static findings from executed tests.
+
+For Studio work match the place with `list_roblox_studios` and check `get_studio_state`. Inspect authored handlers in Edit, verify outcomes on Server and use Client only for input or display evidence. Without a connection report source-only findings.
 
 **Example** — If a shop accepts a client price, switch the request to an item ID, resolve price from the server catalog and verify a replay cannot charge twice for one unlock.
 

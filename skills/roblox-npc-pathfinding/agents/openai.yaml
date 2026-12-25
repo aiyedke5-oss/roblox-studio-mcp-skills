@@ -1,0 +1,3 @@
+interface:
+  display_name: "Roblox NPC Pathfinding"
+  short_description: "Plan NPC routes, recover from blocks, and bound replans"

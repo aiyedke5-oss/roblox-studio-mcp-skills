@@ -5,6 +5,8 @@ description: Run Roblox Studio MCP playtests to reproduce gameplay bugs, trace L
 
 # MCP playtest debugger
 
+Use [the test matrix](references/triage.md) for mode choice, intermittent failures, lifecycle and input bugs. Check [sources](references/sources.md) when a mode or tool is uncertain. For a state-based regression, adapt [the pickup assertion](assets/templates/PickupCheck.luau).
+
 ## Set up a reproducible run
 
 1. Define the initial state, player action, expected observable result and a bounded wait for it. Use isolated test data. Check for live data store writes or external calls before starting an unfamiliar game. Stop does not reverse external effects.
@@ -24,6 +26,6 @@ Capture evidence before stopping. For a run you started, call `start_stop_play` 
 
 For authorized fixes, edit the project's source of truth. With Studio-managed scripts, verify the exact Edit path and old text before `multi_edit` because a missing path can create a script. Read back the diff. Runtime changes disappear on Stop. Start a fresh run and repeat the original trigger and a nearby regression case. Remove temporary probes and verify the final version. Stop iterating when the evidence no longer supports a specific change.
 
-Report each case as **Pass** (expected outcome observed), **Fail** (contradiction observed) or **Inconclusive** (blocked, missing evidence or intermittent failure not reproduced). Include steps, expected and actual results, side, evidence, fix, retest and final Studio state.
+Report each case as **PASS** (expected result observed), **FAIL** (contradiction observed) or **NOT RUN** (blocked or evidence insufficient, give the reason). Include steps, expected and actual results, side, evidence, fix, retest and final Studio state. Keep static review, isolated logic, simulated inputs, solo Studio and real multiplayer evidence separate. Do not call an intermittent failure fixed on one clean run.
 
 **Example** — For “the pickup vanishes but coins stay at zero,” compare server balance before and after one pickup with the client's displayed value. A single server credit and stale label narrow the search to replication or display code. Repeat the pickup attempt to check for double credit.

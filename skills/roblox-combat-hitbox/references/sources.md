@@ -1,0 +1,6 @@
+# Combat sources
+
+Checked 2026-12-25 against Roblox Creator Hub. These are API and documentation checks. Verify the current runtime before relying on a feature.
+
+- [WorldRoot](https://create.roblox.com/docs/reference/engine/classes/WorldRoot), [Raycasting](https://create.roblox.com/docs/workspace/raycasting), [OverlapParams](https://create.roblox.com/docs/reference/engine/datatypes/OverlapParams), [RaycastParams](https://create.roblox.com/docs/reference/engine/datatypes/RaycastParams), [PhysicsService](https://create.roblox.com/docs/reference/engine/classes/PhysicsService). Raycast, GetPartBoundsInBox/Radius, GetPartsInPart, Blockcast, Spherecast and Shapecast. Explicitly check initial penetration and collision filters.
+- [Client server boundary](https://create.roblox.com/docs/scripting/security/client-server-boundary), [Network ownership](https://create.roblox.com/docs/scripting/security/network-ownership), [Humanoid](https://create.roblox.com/docs/reference/engine/classes/Humanoid), [Animator](https://create.roblox.com/docs/reference/engine/classes/Animator), [AnimationTrack](https://create.roblox.com/docs/reference/engine/classes/AnimationTrack), [Events](https://create.roblox.com/docs/animation/events). Health, LoadAnimation and GetMarkerReachedSignal. Client contacts and animation markers are presentation evidence only.

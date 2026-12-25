@@ -1,0 +1,6 @@
+# Profile sources
+
+Checked 2026-12-25 against Roblox Creator Hub. These are API and documentation checks. Verify the current runtime before relying on a feature.
+
+- [Data stores](https://create.roblox.com/docs/cloud-services/data-stores), [Player data purchasing](https://create.roblox.com/docs/cloud-services/data-stores/player-data-purchasing), [Error codes and limits](https://create.roblox.com/docs/cloud-services/data-stores/error-codes-and-limits). DataStoreService, GetAsync, UpdateAsync, failure handling, leases and throttling. An update uses read and write budgets. Studio can share production data.
+- [DataStoreService](https://create.roblox.com/docs/reference/engine/classes/DataStoreService), [GlobalDataStore](https://create.roblox.com/docs/reference/engine/classes/GlobalDataStore), [DataModel](https://create.roblox.com/docs/reference/engine/classes/DataModel), [Memory stores](https://create.roblox.com/docs/cloud-services/memory-stores), [MarketplaceService](https://create.roblox.com/docs/reference/engine/classes/MarketplaceService). GetRequestBudgetForRequestType, repeated transform execution, BindToClose, temporary MemoryStore and receipt reconciliation. Shutdown time and key space are finite.

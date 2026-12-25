@@ -5,6 +5,7 @@ This server Script lets each player buy an item once per session. A client can r
 Create a `RemoteEvent` named `BuyUnlock` and a `RemoteFunction` named `QuoteUnlock` in `ReplicatedStorage`. Place the Script in `ServerScriptService`. The example uses a private table of plain records, one writer, and a shop available anywhere. The starting balance and request budget are test values. Use disposable sessions only.
 
 ```luau
+--!strict
 local Players = game:GetService("Players")
 local storage = game:GetService("ReplicatedStorage")
 local buy = storage:WaitForChild("BuyUnlock", 5)
@@ -12,11 +13,12 @@ local quote = storage:WaitForChild("QuoteUnlock", 5)
 assert(buy and buy:IsA("RemoteEvent"))
 assert(quote and quote:IsA("RemoteFunction"))
 
-local prices = table.freeze({ Lantern = 30, Glider = 120 })
-local profiles = {}
+type Session = {coins: number, owned: {[string]: boolean}, tokens: number, updated: number}
+local prices: {[string]: number} = table.freeze({ Lantern = 30, Glider = 120 })
+local profiles: {[Player]: Session} = {}
 local burst, perSecond = 2, 4
 
-local function join(player)
+local function join(player: Player)
     if player.Parent == Players and not profiles[player] then
         profiles[player] = {
             coins = 100, owned = {},
@@ -33,7 +35,7 @@ for _, player in Players:GetPlayers() do
     join(player)
 end
 
-local function check(player, itemId)
+local function check(player: Player, itemId: unknown): (Session?, number?)
     local profile = profiles[player]
     if not profile then
         return nil
@@ -63,17 +65,17 @@ local function check(player, itemId)
     return profile, price
 end
 
-quote.OnServerInvoke = function(player, itemId)
+quote.OnServerInvoke = function(player: Player, itemId: unknown)
     local profile, price = check(player, itemId)
-    if not profile then
+    if not profile or not price then
         return false, 0
     end
     return true, price
 end
 
-buy.OnServerEvent:Connect(function(player, itemId)
+buy.OnServerEvent:Connect(function(player: Player, itemId: unknown)
     local profile, price = check(player, itemId)
-    if not profile then
+    if not profile or not price or type(itemId) ~= "string" then
         return
     end
     -- No yields or external callbacks between validation and commit.

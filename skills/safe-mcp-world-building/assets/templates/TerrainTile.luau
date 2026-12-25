@@ -1,0 +1,70 @@
+--!strict
+-- Edit-time only. A snapshot in memory is not a durable backup.
+type Grid = { { { number } } }
+type Channels = { SolidMaterialIndex: Grid, SolidOccupancy: Grid, LiquidOccupancy: Grid }
+local Tile = {}
+
+function Tile.region(lo: Vector3, hi: Vector3): Region3
+    local cells = (hi - lo) / 4
+    for _, v in { lo.X, lo.Y, lo.Z, hi.X, hi.Y, hi.Z } do
+        assert(v % 4 == 0, "unaligned boundary")
+    end
+    assert(cells.X > 0 and cells.Y > 0 and cells.Z > 0 and cells.X * cells.Y * cells.Z <= 32768, "split tile")
+    return Region3.new(lo, hi)
+end
+
+function Tile.read(terrain: Terrain, region: Region3): Channels
+    local d =
+        terrain:ReadVoxelChannels(region, 4, { "SolidMaterialIndex", "SolidOccupancy", "LiquidOccupancy" })
+    return {
+        SolidMaterialIndex = d.SolidMaterialIndex,
+        SolidOccupancy = d.SolidOccupancy,
+        LiquidOccupancy = d.LiquidOccupancy,
+    }
+end
+
+local function sameGrid(a: Grid, b: Grid): boolean
+    if #a ~= #b then
+        return false
+    end
+    for x, column in a do
+        if #column ~= #b[x] then
+            return false
+        end
+        for y, row in column do
+            if #row ~= #b[x][y] then
+                return false
+            end
+            for z, value in row do
+                if value ~= b[x][y][z] then
+                    return false
+                end
+            end
+        end
+    end
+    return true
+end
+
+function Tile.same(a: Channels, b: Channels): boolean
+    return sameGrid(a.SolidMaterialIndex, b.SolidMaterialIndex)
+        and sameGrid(a.SolidOccupancy, b.SolidOccupancy)
+        and sameGrid(a.LiquidOccupancy, b.LiquidOccupancy)
+end
+
+-- Compare before writing. Use only complete snapshots for the same region and unchanged material slots.
+function Tile.restore(terrain: Terrain, region: Region3, before: Channels, expected: Channels): boolean
+    if not Tile.same(Tile.read(terrain, region), expected) then
+        return false
+    end
+    terrain:WriteVoxelChannels(region, 4, before)
+    return Tile.same(Tile.read(terrain, region), before)
+end
+
+-- Continuous world coordinates avoid seams at chunk boundaries.
+function Tile.height(x: number, z: number, seed: number): number
+    local ridge = math.noise(x / 96, z / 96, seed + 0.37)
+    local detail = math.noise(x / 25, z / 25, seed + 0.73)
+    return 12 + 24 * ridge + 4 * detail
+end
+
+return Tile

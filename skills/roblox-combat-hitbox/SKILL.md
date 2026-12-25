@@ -1,0 +1,16 @@
+---
+name: roblox-combat-hitbox
+description: Implement or diagnose server-resolved Roblox melee hitboxes, combos, projectiles, dash impacts, area attacks, block and parry timing.
+---
+
+# Roblox combat hitboxes
+
+1. Specify attack shape, local origin, active window, range, cover rule and per-target hit policy. Trace client input → server admission → simulation → damage → presentation. Keep prediction cosmetic unless the project explicitly uses Roblox prediction and resimulation.
+2. Reject untrusted origins, hit lists, damage, timing and state. Verify the equipped weapon, living attacker, accepted pose, cooldown and action sequence on the server. Apply admission limits before spatial work.
+3. Choose a query and reconciliation policy from [contact decisions](references/contact.md). For a box attack use [Melee](assets/templates/Melee.luau) in ServerScriptService. Supply trusted server combatants and a fresh hit set per accepted attack.
+4. Recheck reach, visibility, team, life, defenses and active window at resolution. Cancel stale attacks on stun, weapon loss, death or respawn. Apply damage once per permitted target and replicate the outcome. Keep VFX responsive locally.
+5. Test multi-limb contact, exact range, cover, allied and dead targets, simultaneous defenses, replay and delayed inputs. Compare server health deltas with visual feedback. Report simulation vs network evidence. Read [sources](references/sources.md) for query limits.
+
+For MCP tests identify the isolated place with `list_roblox_studios` and check `get_studio_state` before sampling Server and Client. With no live server, report only the source review and test plan.
+
+**Example** — A sword damages one rig four times. Deduplicate the resolved combatant across samples for the entire swing. Keep independent hit records for subsequent accepted combo steps.
