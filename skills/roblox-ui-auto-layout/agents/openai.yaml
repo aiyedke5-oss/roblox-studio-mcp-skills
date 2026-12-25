@@ -1,4 +1,4 @@
 interface:
   display_name: "Roblox UI Auto Layout"
-  short_description: "Design and test responsive, animated Roblox interfaces"
-  default_prompt: "Use $roblox-ui-auto-layout to build an editable Roblox menu and verify its layout and actions in Studio."
+  short_description: "Art-direct, build and review native Roblox game UI"
+  default_prompt: "Use $roblox-ui-auto-layout to design an original game interface, build editable controls and critique the actual Studio renders."

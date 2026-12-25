@@ -9,6 +9,8 @@ Start with an in-game frame. Identify one decision the player must make in a sec
 | Racing | High-contrast numerals, arc or short speed bar, lap and split time on the perimeter | Road and next apex |
 | Team PvP | Health, team emblem and compact ability cooldowns with numbers, collapsible score | Aim and incoming cues |
 
+For a full design, choose the layout using [art direction](visual-style/direction.md) and translate materials with [editable layers](visual-style/construction.md). Use the [eight studies](visual-style/studies.md) only when examples are appropriate.
+
 ## Construct a component
 
 - Use a `ScreenGui` for screen space. Give it an intentional `DisplayOrder`. Use `Frame` for bounds, `TextLabel` for copy, `TextBox` for input, `TextButton` or `ImageButton` for actions, and `ImageLabel` for non-interactive art. Keep names and prices editable. Build one template per repeated card and bind by stable item key. Recycle offscreen cells for long lists.

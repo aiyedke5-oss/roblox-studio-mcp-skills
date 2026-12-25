@@ -1,24 +1,22 @@
 ---
 name: roblox-ui-auto-layout
-description: Design, build or repair native Roblox Studio menus, HUDs, shops, inventories and settings. Use for game-specific visual direction, original icons, tiled studs, responsive layout, input, animation and screenshot-based UI review.
+description: Design, build and critique editable Roblox Studio interfaces, from original art direction and illustrated inventory, shop or loadout screens to responsive HUDs, themed icons, materials, animation, accessibility and screenshot-based repairs.
 ---
 
-# Native Roblox UI
+# Design and verify native Roblox UI
 
-1. Define the screen's purpose, primary action, target players and visible success or error. Inspect the current art direction, safe area, hierarchy, layouts, styles and data owner. For a single button, read only the matching recipe below.
-2. Check available tools. In Studio select the intended file with `list_roblox_studios` and confirm Edit via `get_studio_state`. Record names, parents, properties and references before changes. For relocation, duplicates or a read-only audit use [Explorer architecture](references/explorer-architecture.md).
-3. Author an editable `ScreenGui` directly in `StarterGui`. Separate text, art, buttons and list templates. Keep world displays attached to their target. Bind one client controller to the live `PlayerGui` copy, match its respawn policy and clean up on unmount. Preview a narrow patch, preserve designer edits and restore only your own changes on failure.
-4. Choose the smallest useful recipe. Prefer a lively, readable game-specific composition and keep play space clear. Generate needed original art when available. Check rights and obtain upload authority before sending images. Preserve existing styles and sharing settings.
-5. Wire each visible action. Disable unavailable actions, handle pending, empty, error and success states, and reconcile purchases with server replies. The server owns price, balances, permissions, limits and grants. Ignore stale responses and refresh after uncertain outcomes.
-6. Use [visual checks](references/testing.md) in Edit and Play. Verify persistence after Stop, input, focus and motion, the action outcome and resizing. Report observed evidence, unresolved asset or device checks and a recovery path. Label offline predictions explicitly.
+## Pick the task
 
-| Request | Read as needed |
-| --- | --- |
-| Restyle a lobby or design a themed HUD | [Art direction and native parts](references/design.md) |
-| Produce icons or a stud surface | [Artwork and upload](references/artwork.md) |
-| Fit the last inventory row or a translated button | [Bounds, flow and grids](references/layout.md) |
-| Fix a stuck press, panel reversal or gamepad trap | [Motion, input and accessibility](references/interaction.md) |
-| Install a reusable component | [Module contracts](references/modules.md) |
-| Confirm current behavior | [Creator Hub sources](references/sources.md) |
+- **New screen or visual redesign** — use [art direction](references/visual-style/direction.md) before coding and [finish review](references/visual-style/review.md) on the result. Use the [style studies](references/visual-style/studies.md) for the relevant genre. For a reference-free task, derive the direction from the mechanic and skip visual examples.
+- **Focused change** — keep the existing identity. Read only the relevant recipe for [composition and component choice](references/design.md), [layout and FitGrid](references/layout.md), [icons, texture and uploads](references/artwork.md), [interaction and motion](references/interaction.md) or [client modules](references/modules.md).
 
-**Example** — For a cramped surf shop, keep the wallet and exit reachable, switch the product row to a stack, pin texture behind the labels and test buying twice on the last affordable item.
+## Work in this order
+
+1. Identify the audience, decision, stakes and part of the world the player needs to see. Inspect existing assets, bindings and style ownership. For supplied screens, analyze each separately. Extract design relationships. Keep third-party inputs private unless cleared for redistribution.
+2. For an original screen, compare two **structurally different** arrangements. Choose one by the player decision and narrowest usable size. Establish a signature silhouette, a focal object, a legible type hierarchy and a material system tied to this game. If the same layout would work unchanged after swapping names, revisit the composition. Use restrained details for quiet games.
+3. Discover tools. With image generation available, make original studies and needed art, inspect the edges at display size and keep the editable UI separate. Reuse authorized art by ID. Obtain authority for uploads. Never publish or broaden access to unblock a preview.
+4. In Studio call `list_roblox_studios`, verify the file and Edit via `get_studio_state`. Record paths, dependencies and a recovery point. Author native named controls in a direct `StarterGui.ScreenGui`. Separate typography, icons, decorative layers and hit targets. Bind the `PlayerGui` clone once on the client. Match respawn and cleanup to its lifetime. For world UI, moving objects or duplicate mounts use [Explorer architecture](references/explorer-architecture.md).
+5. Make every visible action work. Distinguish focus, hover, press, selected, pending, failure and success. Give the primary interaction a purposeful transition with a reduced-motion path. The server authorizes costs, rewards and ownership. Reconcile replies and reject stale state. Keep purely local previews free of economic effects.
+6. Inspect actual Edit and Play frames, including a live resize, using [test procedures](references/testing.md). Fix the highest-impact defect and recapture the same state. Report aesthetic observations separately from measured behavior, any remaining trade-offs, unverified conditions and how to undo your changes. Without a render, describe the result as an unverified design.
+
+Consult [sources](references/sources.md) for API checks. A concept image or successful compilation cannot establish rendered quality.
