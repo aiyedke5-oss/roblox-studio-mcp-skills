@@ -17,6 +17,14 @@ Start with a small spacing scale taken from the current screen, a clear primary 
 | Quests | Growing rows, wrapped descriptions, pinned progress without clipping |
 | Matchmaking, results | Explicit queued, canceled and error states, scrolling scoreboard and reachable exit |
 
+## Derive the breakpoint
+
+Before constraints, layout, rotation or UIScale, on one axis of parent length `P`, length is `L = P * Size.Scale + Size.Offset`. The leading edge relative to the parent is `P * Position.Scale + Position.Offset - AnchorPoint * L`. A centered card with size `(1, -32)`, position `(0.5, 0)` and anchor 0.5 keeps 16 pixels on each side. Clamp width before centering and recheck after scaling.
+
+For usable width `W` after padding and scrollbar, gap `g` and minimum cell `m`, take `n = max(1, floor((W + g) / (m + g)))` columns. Distribute `floor((W - (n - 1) * g) / n)` pixels per cell. If one column cannot fit, switch to a compact row or a reachable scroller. Recompute on resolved size changes, viewport rotation, preference changes and content growth. Ignore zero-size bounds while mounting.
+
+Use `CoreUISafeInsets` for interactive screens by default. Test camera cutouts and mobile controls separately. Honor `GuiService.PreferredTextSize` with reflow and wrapping. `TextScaled` bypasses automatic preferred-size scaling. Preserve an opaque fallback by multiplying a designed background transparency by `GuiService.PreferredTransparency` and refreshing on change. Check translations, numerals, line breaks and reading order on real strings.
+
 ## Grid module
 
 Put FitGrid under a ScreenGui in StarterGui. A LocalScript calls the returned function with a ScrollingFrame and its child UIGridLayout, keeping the returned cleanup function. Use a fixed-size outer frame or responsive parent with no intervening UIScale, horizontal padding or cell size constraint. Apply margins outside the scroller. Use vertical scrolling, leave room for the scrollbar and set LayoutOrder on tiles. Invoke cleanup before rebinding or destroying. Tune minimum width, gap and row height for actual content.

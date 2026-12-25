@@ -41,6 +41,21 @@ class InstallTest(unittest.TestCase):
         self.assertFalse(self.dest.exists())
         self.assertTrue(list(self.root.parent.glob(f".roblox-skills-*/{NAME}/SKILL.md")))
 
+    def test_ui_standalone_and_binary_identity(self):
+        name = "roblox-ui-auto-layout"
+        self.call("install", "--skill", name)
+        folder = self.root / name
+        self.assertEqual(list(self.root.iterdir()), [folder])
+        self.assertTrue((folder / "scripts/ExplorerAudit.luau").is_file())
+        self.assertTrue((folder / "references/explorer-architecture.md").is_file())
+        image = folder / "assets/sunfin/Atlas.png"
+        original = (ROOT / "skills" / name / "assets/sunfin/Atlas.png").read_bytes()
+        self.assertEqual(image.read_bytes(), original)
+        image.write_bytes(original.replace(b"\r\n", b"\n", 1))
+        self.assertIn(f"{name}: protected", self.call("list"))
+        self.call("update", "--skill", name, success=False)
+        self.assertNotEqual(image.read_bytes(), original)
+
     def test_protect_changes(self):
         self.call("install")
         note = self.dest / "private.txt"

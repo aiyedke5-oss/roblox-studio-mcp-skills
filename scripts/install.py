@@ -16,16 +16,18 @@ LEGACY = {
     "luau-server-authority": "3e2d2c823d6395c117ba45dc6516fec0e703c6622b7de423fbbad448495bd78a",
     "mcp-playtest-debugger": "04f7618b2f91f273b526890b559c5ac9180f786474dcc0cf9f5c11f444cc152d",
 }
-NAMES = sorted(
-    [
-        *LEGACY,
-        "roblox-datastore-profiles",
-        "roblox-ui-auto-layout",
-        "roblox-combat-hitbox",
-        "roblox-npc-pathfinding",
-        "roblox-performance-optimizer",
-    ]
-)
+# Exact v0.2.0 trees also support upgrades from a manual install.
+PREVIOUS = {
+    "luau-server-authority": "cb95dfef7b3f2d54f77b6bb612c7844c080e153a8fcf8359acaa477e62b6a18e",
+    "mcp-playtest-debugger": "17a675aa69eba900808dc9c5bbb248e858d5915f858c2d0cbfd44e6cc079b515",
+    "roblox-combat-hitbox": "2ee6b27e54db1e2a5502a644b20a29027510d8fab73827ed564f065fc8e0012c",
+    "roblox-datastore-profiles": "a0af9b8c760e8aed296875881e3a19e1573fa11fdb9512c58eac7cf1324e240d",
+    "roblox-npc-pathfinding": "1f4a0ee057294a4f438a2fa63c13e3f4148bceee27e1c2c9efaec87ea381b31c",
+    "roblox-performance-optimizer": "789b4bab64da471a15eaa5a83bc3927b0aa2456a901b0527a7b5a278f606ad86",
+    "roblox-ui-auto-layout": "94a591884489cb678053f6e601d1f9a72ffba0e4f5f32bf154cf203e4bff2be8",
+    "safe-mcp-world-building": "b75b0e761909e56045718b14af54da0f9c3c522dafecc8ead393450366002039",
+}
+NAMES = sorted(PREVIOUS)
 
 
 def reject_links(path):
@@ -47,7 +49,9 @@ def digest(folder):
             raise ValueError(f"Unsupported file: {item}")
         rel = item.relative_to(folder).as_posix()
         if rel != MARKER:
-            data = item.read_bytes().replace(b"\r\n", b"\n")
+            data = item.read_bytes()
+            if item.suffix in {".md", ".luau", ".yaml", ".yml"}:
+                data = data.replace(b"\r\n", b"\n")
             tree.update(rel.encode() + b"\0" + hashlib.sha256(data).digest())
     return tree.hexdigest()
 
@@ -62,7 +66,7 @@ def state(path):
     marker = path / MARKER
     if marker.is_file() and marker.read_text(encoding="utf8").strip() == actual:
         return "managed"
-    if not marker.exists() and LEGACY.get(path.name) == actual:
+    if not marker.exists() and actual in (LEGACY.get(path.name), PREVIOUS.get(path.name)):
         return "legacy"
     return "protected"
 
