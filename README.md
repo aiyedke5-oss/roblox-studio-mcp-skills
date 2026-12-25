@@ -4,14 +4,17 @@ Eight independently installable [Agent Skills](https://agentskills.io/specificat
 
 The Studio workflows use Roblox's built-in MCP server. Source review and standalone logic tests can run offline. This community project is independent of Roblox and OpenAI. Installing it grants no permissions and adds no Studio plugin.
 
-**v0.3.0 development** · [Changes](CHANGELOG.md) · [Studio demo and measurements](docs/sunfin.md) · [MCP compatibility](docs/compatibility.md)
+**v0.3.0 development** · [Changes](CHANGELOG.md) · [Studio comparisons](docs/visual-trials.md) · [Playable demo](docs/sunfin.md) · [MCP compatibility](docs/compatibility.md)
 
-![Sunfin Bay, a native Roblox Studio menu with an island, playable scene and shop](docs/images/menu.jpg)
+![Mothpost in Roblox Studio, three illustrated couriers and a native dispatch action](docs/images/trials/moth-revised-wide.jpg)
+
+*Revised Studio client capture from [Mothpost](docs/visual-trials.md). Compare the [first pass](docs/images/trials/moth-b-wide.jpg) and the [same task without the skill](docs/images/trials/moth-a-wide.jpg). The art is shared across both trials.*
 
 ## What changed
 
+- **Original art direction.** Choose a silhouette, type hierarchy and material system for the player’s decision. The [eight illustrated studies](skills/roblox-ui-auto-layout/references/visual-style/studies.md) cover fantasy, anime, medieval, pirate, simulator, pixel art, sci-fi and minimal UI. See [original component art and prompts](docs/visual-assets.md) and the [review procedure](skills/roblox-ui-auto-layout/references/visual-style/review.md).
 - **Native game UI.** Start with the game's own visual language, author editable controls in StarterGui and bind the PlayerGui copy. The [component guide](skills/roblox-ui-auto-layout/references/modules.md) covers ten new Luau modules, responsive cards, grid sizing, focus, interruptible tweens, notifications and reduced motion.
-- **Original art.** The [image workflow](skills/roblox-ui-auto-layout/references/artwork.md) includes a transparent nine-icon atlas, a repeating stud tile and source prompts. Roblox marked both example images Restricted. The demo accepts replacement image IDs for authorized copies.
+- **Sunfin Bay artwork.** The [image workflow](skills/roblox-ui-auto-layout/references/artwork.md) includes a transparent nine-icon atlas, a repeating stud tile and source prompts. Roblox marked both example images Restricted. The demo accepts replacement image IDs for authorized copies.
 - **Explorer checks in all eight skills.** Each installation contains the same [placement guide](skills/roblox-ui-auto-layout/references/explorer-architecture.md) and [read-only validator](skills/roblox-ui-auto-layout/scripts/ExplorerAudit.luau). Review paths, severity, proposed owners and migration steps before touching a project. The audit uses supplied evidence for private data and relationships. It never moves instances.
 
 [Build the Sunfin Bay demo](docs/sunfin.md) · [Desktop shop](docs/images/shop-desktop.jpg) · [Portrait phone](docs/images/shop-portrait.jpg) · [Landscape phone](docs/images/shop-landscape.jpg) · [Tablet](docs/images/shop-tablet.jpg)
@@ -109,7 +112,7 @@ The [shop example](skills/luau-server-authority/references/shop.md) uses session
 
 Start with the [offline checks](docs/testing.md). The [Sunfin Studio record](docs/sunfin.md) includes actual captures, session-only purchase rejection, respawn and the limits of device simulation. The [v0.2.0 verification record](docs/verification.md) covers earlier navigation, combat, persistence and recovery fixtures. [Hosted CI](https://github.com/aiyedke5-oss/roblox-studio-mcp-skills/actions/workflows/validate.yml) checks pushed revisions. Local development results are separate.
 
-The [benchmark harness](docs/benchmarks.md) defines 20 cases. Three earlier credit-repair pairs passed with and without the skill. A single new favorite-toggle comparison produced two working controls with different motion and accessibility decisions. Neither pilot establishes a general advantage.
+The [benchmark harness](docs/benchmarks.md) defines 22 cases. In two [full-screen comparisons](docs/visual-trials.md), independent agents built a courier selector with shared artwork and a weather instrument without any visual references. Review the screenshots separately from the input and layout checks. Three earlier credit-repair pairs passed with and without the skill. A single new favorite-toggle comparison produced two working controls with different motion and accessibility decisions. These small trials cannot establish a general advantage.
 
 ## Contributing
 
@@ -117,4 +120,4 @@ Open an issue or pull request with a concrete prompt, expected behavior, minimal
 
 ## License
 
-The source and original example PNGs are available under the [MIT License](LICENSE). Roblox hosting permissions are separate. External documentation and development tools retain their own terms.
+The source and original illustration boards and example PNGs are available under the [MIT License](LICENSE). Roblox hosting permissions are separate. External documentation and development tools retain their own terms.

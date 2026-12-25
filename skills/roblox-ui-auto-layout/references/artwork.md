@@ -11,7 +11,7 @@ Use a transparent PNG, one silhouette per cell, consistent light and keyline, ma
 1. Separate local creation, upload and experience access. Check target owner, license, approval and current tool schema. Never publish the place or expand sharing as a side effect.
 2. In the observed Studio MCP schema, `store_image` takes `filePath` (absolute local PNG or JPEG up to 5 MB) and returns an `IMAGEID_` URI for compatible tools. It does not issue a Roblox asset ID. `upload_image` takes `imagePaths` (reachable HTTP or HTTPS URLs) and returns a URL-to-content-ID map. Both require `studio_id`. Prefer Asset Manager import for local files when no approved URL is available. Never expose a working directory, credentials or unrelated files.
 3. Match each returned ID to the source. Check image type, moderation status and target experience permissions in Creator Hub where available. Retain the checks separately. A successful upload or local preview cannot establish availability to other experiences.
-4. Apply to real `ImageLabel` or `ImageButton` instances. Preload only critical representatives, bound the wait and keep labels functional on failure. Verify `IsLoaded` and inspect an actual Play frame. On missing art check the ID, crop, access, moderation and loading diagnostics before any replacement. Report unknown states explicitly.
+4. Apply to real `ImageLabel` or `ImageButton` instances. Preload only critical representatives, bound the wait and keep labels functional on failure. Verify [readiness and the visible handoff](visual-style/construction.md) and inspect an actual Play frame. On missing art check the ID, crop, access, moderation and loading diagnostics before any replacement. Report unknown states explicitly.
 
 ## Stud material
 

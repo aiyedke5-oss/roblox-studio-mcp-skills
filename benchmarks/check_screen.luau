@@ -9,6 +9,7 @@ local rootMax = rootMin + screen.AbsoluteSize
 local warnings: { string } = {}
 local controls: { [string]: { number } } = {}
 local missing: { [string]: boolean } = {}
+local faint: { string } = {}
 local images, labels = 0, 0
 
 local function visible(n: GuiObject, owner: ScreenGui): boolean
@@ -33,6 +34,9 @@ local function scan(owner: ScreenGui)
         if n:IsA("ImageLabel") or n:IsA("ImageButton") then
             if n.Image ~= "" then
                 images += 1
+                if n.ImageTransparency >= 0.98 then
+                    table.insert(faint, n:GetFullName():sub(#pg:GetFullName() + 2))
+                end
                 if not n.IsLoaded then
                     missing[n.Image] = true
                 end
@@ -92,6 +96,7 @@ return {
     images = images,
     labels = labels,
     missing = missing,
+    nearlyTransparent = faint,
     warnings = warnings,
     descendants = #screen:GetDescendants(),
 }

@@ -8,6 +8,10 @@
 - When painting a soft falloff, use a texture with transparent edges. A gradient on a rectangular surface is still a rectangle. Prevent visible boxes around free-floating artwork. Preserve a quiet center behind body copy. Keep foreground art above passive decoration and outside clipping ancestors when it deliberately breaks the silhouette.
 - For paper or fabric use one subdued print layer per material, with padding near its border. Test a 2 × 2 repeat for seams. Use a single crop if edges fail to match. For studs see [tiling](../artwork.md). For pixel art, use `ImageLabel.ResampleMode = Enum.ResamplerMode.Pixelated` on sprites, inspect fractional UIScale and preserve integer pixel steps when practical.
 
+## Keep the first frame usable
+
+Compose the readable base first. Keep useful copy, stable hit areas and selection cues visible if an atlas never loads. For important cutouts, place a small, meaningful native emblem behind the art and switch it off only as the image appears. A client may request a short list of critical assets asynchronously. Bound the *UI wait*, handle failures, and ignore late completions after unmount. Recheck the current selection when a pending image arrives. Do not rely solely on `GetPropertyChangedSignal("IsLoaded")`. In a local Studio run the value changed without a callback. Recheck on preload completion or in a single bounded client task, then recheck on reveal if a hidden view was skipped. Verify the final image transparency, ancestor visibility and actual pixels. Keep full-bleed backgrounds in aspect-preserving crop mode with a tested focal area.
+
 ## Make real breakpoints
 
 Measure the safe root after layout. Budget space for text, actual buttons, gutters and the most important art **before** deciding whether a wide composition fits. Choose a second structure when height or width fails. A uniformly scaled desktop panel on a short phone often makes every target too small.

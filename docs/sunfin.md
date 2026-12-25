@@ -52,6 +52,6 @@ The pictures are Studio captures. Device profiles cannot establish physical touc
 
 ### Local regression run
 
-All eight skill folders passed skill-creator validation. Luau compilation covered the standalone files and documentation examples, plus the assembled Edit command in the Python suite. The offline run included 14 layout cases, invalid dimensions, the earlier security, profile and Terrain fixtures, and installer migrations from extracted v0.1.0 and v0.2.0 trees. Both upgrades ended with eight managed packages. The workflow file was linted locally. No hosted v0.3.0 run was requested.
+All eight skill folders passed skill-creator validation. Luau compilation covered the standalone files and documentation examples, plus the assembled Edit command in the Python suite. The offline run included 14 layout cases, invalid dimensions, the earlier security, profile and Terrain fixtures, and installer migrations from extracted v0.1.0 and v0.2.0 trees. Both upgrades ended with eight managed packages. The workflow file was linted locally. For subsequent pushes, check [hosted results](https://github.com/aiyedke5-oss/roblox-studio-mcp-skills/actions/workflows/validate.yml) by commit. CI runs offline checks only.
 
 For art provenance and exact prompts see [artwork](../skills/roblox-ui-auto-layout/references/artwork.md). For reproducible offline checks see [testing](testing.md).

@@ -55,6 +55,8 @@ The input tree SHA-256 began `c6d9d6a8b6c1` and the staged skill digest began `0
 
 ## Full screen trials
 
+See [the paired Studio observations and screenshots](visual-trials.md) for the first two full-screen exercises. These are qualitative trials. They do not carry a benchmark score.
+
 Case K is [Mothpost](../benchmarks/fixtures/mothpost/brief.txt). Both arms receive the same component IDs and sprite coordinates in text. Case L is [Driftglass](../benchmarks/fixtures/driftglass/brief.txt). It provides only a text brief, without artwork. For these cases supply the complete brief to independent sessions. The first line matches the case prompt. No input screen, example composition, concept board or competing output is shown.
 
 ```sh
@@ -66,4 +68,4 @@ Read each generated Edit command before executing it. Reject ambiguous targets, 
 
 - For K change courier, confirm the name and delivery facts, send, read the result, then start again. Check the studio images against the known atlas cells. Compare a pressed state to idle and a selection change to its settled state.
 - For L try sampling at 300 m, go up twice and sample again. Start another round and check the changed altitude goal.
-- For each screen repeat in phone portrait, phone landscape and tablet. Restore the original simulator. Stop and inspect the template. Keep first attempts separate from revision captures. The probe reports axis-aligned rectangles, TextFits and ImageLabel readiness. It cannot judge illustration quality, clipped ancestors, text-on-text overlaps, actual foreground occlusion or pacing. Apply the [visual review](../skills/roblox-ui-auto-layout/references/visual-style/review.md) separately.
+- For each screen repeat in phone portrait, phone landscape and tablet. Restore the original simulator. Stop and inspect the template. Keep first attempts separate from revision captures. The probe reports axis-aligned rectangles, TextFits, load status and near-transparent image layers. A faint layer can be intentional. Inspect it after animations settle. It cannot judge illustration quality, clipped ancestors, text-on-text overlaps, actual foreground occlusion or pacing. Apply the [visual review](../skills/roblox-ui-auto-layout/references/visual-style/review.md) separately.
