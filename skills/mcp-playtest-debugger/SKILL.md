@@ -5,6 +5,8 @@ description: Run Roblox Studio MCP playtests to reproduce gameplay bugs, trace L
 
 # MCP playtest debugger
 
+Compare the authored Edit path with Server and Client clones before diagnosing code. Check Enabled, script class, RunContext, starter copies, respawn and multiple boot paths. Reproduce an interaction in PlayerGui, capture both views and recheck the original in Edit after Stop. Count callbacks, screens and effects per activation. Before creating or moving instances, check audience, authority, clone lifetime and Edit ownership. For uncertain placement or a read-only audit, use [Explorer architecture](references/explorer-architecture.md).
+
 Use [the test matrix](references/triage.md) for mode choice, intermittent failures, lifecycle and input bugs. Check [sources](references/sources.md) when a mode or tool is uncertain. For a state-based regression, adapt [the pickup assertion](assets/templates/PickupCheck.luau).
 
 ## Set up a reproducible run

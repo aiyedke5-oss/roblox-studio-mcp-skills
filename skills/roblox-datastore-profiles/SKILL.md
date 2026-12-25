@@ -5,6 +5,8 @@ description: Design, migrate or debug Roblox player profile persistence with Dat
 
 # Roblox DataStore profiles
 
+Run profile code from ServerScriptService. Keep records, receipts, lease tokens and keys in private server memory. Send only a per-recipient view of needed fields and a revision. Gate PlayerGui actions during load, error and reconnect. Clear old views on session changes and reject stale replies. Before creating or moving instances, check audience, authority, clone lifetime and Edit ownership. For uncertain placement or a read-only audit, use [Explorer architecture](references/explorer-architecture.md).
+
 1. Trace the server's key format, schema, writers, budget, session ownership, receipt history and shutdown path. For a review stay read-only. Never test on a production store. Default to an injected mock. A live test requires an explicitly designated separate test experience with its own data, not another place in the same universe.
 2. Decide whether the task needs a read-only view (`GetAsync` may be cached) or a writable session. Acquire a unique lease and migrate the record inside `UpdateAsync` before allowing gameplay. Treat an error, a missing key and a malformed record differently. Never save fallback data over an uncertain load.
 3. Use [the profile lifecycle](references/lifecycle.md) for queueing, retries, autosave, purchases, lease expiry and shutdown. Adapt [Profile](assets/templates/Profile.luau) for the schema and pure transforms. It is a server-only module, not a complete storage service.

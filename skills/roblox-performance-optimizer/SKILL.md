@@ -5,6 +5,8 @@ description: Profile Roblox frame spikes, memory growth, replication, rendering,
 
 # Roblox performance optimizer
 
+Separate network cost from presentation. Audit unused heavy ReplicatedStorage templates, repeated image IDs versus duplicate uploads, per-frame writes, live GUI counts, overlapping tweens and listener growth after remount. Compare CanvasGroup texture and ViewportFrame costs with visually equivalent alternatives. Measure before removing detail. Before creating or moving instances, check audience, authority, clone lifetime and Edit ownership. For uncertain placement or a read-only audit, use [Explorer architecture](references/explorer-architecture.md).
+
 1. Identify the symptom, affected side and representative route. Distinguish slow joins, client rendering, server simulation and network delay. Record device, Studio vs player, graphics, viewport, build, player count, scene, seed, warmup, capture length and input sequence.
 2. Measure a baseline before changing anything. Follow [measurement and diagnosis](references/measurement.md). Where permitted, use [FrameSample](assets/templates/FrameSample.luau) on Client for a short frame interval sample. Missing profiler counters stay unavailable.
 3. Locate the dominant cost. Choose one reversible change, predict its effect and decide what visual and gameplay regressions would reject it. A review can end with a measurement plan. Do not lower unrelated quality settings.

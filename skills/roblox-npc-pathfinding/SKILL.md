@@ -5,6 +5,8 @@ description: Build and debug Roblox NPC navigation, patrol and chase behavior, b
 
 # Roblox NPC pathfinding
 
+Clone rigs from ServerStorage into a named active group in Workspace. Keep AI and route scheduling in ServerScriptService. Parent passive health BillboardGui displays to a head or Attachment. Put interactive ones under PlayerGui with Adornee. Disconnect listeners, discard the old route and remove per-player displays on despawn or stream-out. Before creating or moving instances, check audience, authority, clone lifetime and Edit ownership. For uncertain placement or a read-only audit, use [Explorer architecture](references/explorer-architecture.md).
+
 1. Measure the rig's swept clearance, jump/climb support and speed. Check the Studio navigation mesh for the intended route. Compare agent dimensions with doors, slopes and ceilings before adjusting path logic.
 2. Choose a state and movement owner from [navigation decisions](references/navigation.md). Use the server for authoritative NPCs and goals. Clients may lack streamed destinations. Keep target selection separate from locomotion.
 3. Adapt [Route](assets/templates/Route.luau) for path calculation and invalidation. Serialize per NPC, spread starts across a bounded queue and ignore obsolete results. No per-frame crowd recomputation.

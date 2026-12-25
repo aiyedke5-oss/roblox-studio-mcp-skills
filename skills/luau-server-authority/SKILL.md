@@ -5,6 +5,8 @@ description: Design, audit, or fix server-side validation of Roblox Luau RemoteE
 
 # Luau server authority
 
+Keep handlers, validators, reward tables and private state in ServerScriptService. Share only narrow endpoints in ReplicatedStorage.Remotes and safe types. Trace every shop, ability and reward button to the server's rejection and success paths. Hiding or disabling a control grants no authority. Before creating or moving instances, check audience, authority, clone lifetime and Edit ownership. For uncertain placement or a read-only audit, use [Explorer architecture](references/explorer-architecture.md).
+
 Trace each client request to the server mutation it can cause. Preserve the project's remote contracts where safe. For a review, report findings with handler paths, evidence, impact and recommended fixes. Keep the review read-only. This workflow does not require changing `Workspace.AuthorityMode`.
 
 ## Establish trust at the handler

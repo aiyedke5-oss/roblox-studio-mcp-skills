@@ -5,6 +5,8 @@ description: Plan, build, inspect or recover Roblox Studio maps through MCP, inc
 
 # Safe MCP world building
 
+Group static map models, spawn points, live NPCs and interactions separately in Workspace. Keep unused maps and NPC templates in ServerStorage. Audit Sky, Atmosphere and global effects in Lighting and MaterialVariant in MaterialService. Keep passive world UI attached to the relevant part and interactive views in PlayerGui with Adornee. Before creating or moving instances, check audience, authority, clone lifetime and Edit ownership. For uncertain placement or a read-only audit, use [Explorer architecture](references/explorer-architecture.md).
+
 ## Establish the edit boundary
 
 1. Use `list_roblox_studios`. Match the requested file or place ID, resolve ambiguity and pass `studio_id` to subsequent calls. Follow the connected server's guidance. Check `get_studio_state` for **Edit mode** before writing. Leave other runs intact. Without MCP, limit work to supplied files and a plan.

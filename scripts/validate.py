@@ -137,6 +137,14 @@ def inspect_files(files, scratch):
     return luau
 
 
+def shared_resources():
+    for rel in ("references/explorer-architecture.md", "scripts/ExplorerAudit.luau"):
+        canonical = (SKILLS / "roblox-ui-auto-layout" / rel).read_bytes()
+        for name in EXPECTED:
+            path = SKILLS / name / rel
+            check(path.read_bytes() == canonical, f"Standalone copy differs: {path}")
+
+
 def main():
     listing = subprocess.check_output(
         ["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard"], cwd=ROOT
@@ -144,6 +152,7 @@ def main():
     files = [ROOT / s.decode("utf8") for s in listing.split(b"\0") if s]
     check({d.name for d in SKILLS.iterdir() if d.is_dir()} == EXPECTED, "Unexpected skill set")
     check(len({metadata(SKILLS / n) for n in EXPECTED}) == 8, "Duplicate descriptions")
+    shared_resources()
     with tempfile.TemporaryDirectory() as tmp:
         units = inspect_files(files, Path(tmp))
         print(f"{len(EXPECTED)} skills, {len(files)} files, {len(units)} Luau units", flush=True)
@@ -159,12 +168,12 @@ def main():
             for p in files
             if p.suffix == ".luau"
             and any(
-                p.is_relative_to(SKILLS / n)
+                p.is_relative_to(SKILLS / n / "assets/templates")
                 for n in ("luau-server-authority", "mcp-playtest-debugger", "roblox-datastore-profiles")
             )
         ),
     )
-    run("luau", *logic, "tests/terrain.luau")
+    run("luau", *logic, "tests/terrain.luau", "tests/architecture.luau")
     run("actionlint", ".github/workflows/validate.yml")
     run("gitleaks", "dir", "--redact", "--no-banner", ".")
     print("Static checks and offline logic tests passed. Studio was not run by this command.")

@@ -5,6 +5,8 @@ description: Implement or diagnose server-resolved Roblox melee hitboxes, combos
 
 # Roblox combat hitboxes
 
+Keep damage, clocks and eligibility in ServerScriptService. Put reviewed animation and VFX templates in ReplicatedStorage, client playback in a single client controller and cooldown art in StarterGui. Drive the PlayerGui copy from accepted state. Prefer queries over replicated physical hitboxes. Confine debug geometry to disposable tests and clean it up. Before creating or moving instances, check audience, authority, clone lifetime and Edit ownership. For uncertain placement or a read-only audit, use [Explorer architecture](references/explorer-architecture.md).
+
 1. Specify attack shape, local origin, active window, range, cover rule and per-target hit policy. Trace client input → server admission → simulation → damage → presentation. Keep prediction cosmetic unless the project explicitly uses Roblox prediction and resimulation.
 2. Reject untrusted origins, hit lists, damage, timing and state. Verify the equipped weapon, living attacker, accepted pose, cooldown and action sequence on the server. Apply admission limits before spatial work.
 3. Choose a query and reconciliation policy from [contact decisions](references/contact.md). For a box attack use [Melee](assets/templates/Melee.luau) in ServerScriptService. Supply trusted server combatants and a fresh hit set per accepted attack.
