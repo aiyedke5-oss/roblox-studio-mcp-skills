@@ -19,7 +19,7 @@ The [workflow](../.github/workflows/validate.yml) runs on pushes and pull reques
 
 ### Tool licenses
 
-The repository ships original templates and links to reference material. The QA tools are installed separately and retain their upstream licenses. [Luau](https://github.com/luau-lang/luau/blob/0.751/LICENSE.txt), [actionlint](https://github.com/rhysd/actionlint/blob/v1.7.12/LICENSE.txt), [Gitleaks](https://github.com/gitleaks/gitleaks/blob/v8.30.1/LICENSE), [PyYAML](https://pypi.org/project/PyYAML/6.0.5/), [checkout](https://github.com/actions/checkout/blob/v4/LICENSE) and [setup-python](https://github.com/actions/setup-python/blob/v5/LICENSE) use MIT licenses. [StyLua](https://github.com/JohnnyMorganz/StyLua/blob/v2.7.0/LICENSE.md) uses MPL 2.0. The release does not bundle these tools or their source code.
+The repository ships original templates and links to reference material. The QA tools are installed separately and retain their upstream licenses. [Luau](https://github.com/luau-lang/luau/blob/0.751/LICENSE.txt), [actionlint](https://github.com/rhysd/actionlint/blob/v1.7.12/LICENSE.txt), [Gitleaks](https://github.com/gitleaks/gitleaks/blob/v8.30.1/LICENSE), [PyYAML](https://pypi.org/project/PyYAML/6.0.5/), [checkout](https://github.com/actions/checkout/blob/v6.1.0/LICENSE) and [setup-python](https://github.com/actions/setup-python/blob/v6.3.0/LICENSE) use MIT licenses. [StyLua](https://github.com/JohnnyMorganz/StyLua/blob/v2.7.0/LICENSE.md) uses MPL 2.0. The release does not bundle these tools or their source code.
 
 ## Manual Studio run
 

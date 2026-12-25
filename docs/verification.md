@@ -48,7 +48,7 @@ The following regressions ran offline after the Studio session. No new live Stud
 | Editor history / simulation discovery | NOT RUN for history undo | TryBeginRecording returned nil. An unsupported simulator status probe errored. Read device ID instead and verified return to default. No reliance on automatic undo. |
 | Multi-client, latency and hardware | NOT RUN | No real multiplayer, physical phone, controller, touch input, network impairment or full animation/defense timing test. The Boolean play tool does not select these modes. |
 | Durability and scale | NOT RUN | No production or live test DataStore, real shutdown, lost MCP transport, massive chunks, concurrent Team Create, high-density physical NPC crowd or paid assets. |
-| Hosted automation | NOT RUN | Local Windows checks only. Linux archive digests and member names checked, binaries not executed on Linux. No hosted run or native macOS test. |
+| Hosted automation | PASS | [Ubuntu and Windows](https://github.com/aiyedke5-oss/roblox-studio-mcp-skills/actions/runs/51746350414) passed at `c524ef2`. The Node.js 20 warnings prompted an update of both pinned actions. Native macOS and hosted Studio checks were not run. |
 
 ## Frame interval observations
 
