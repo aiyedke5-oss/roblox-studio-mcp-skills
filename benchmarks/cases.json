@@ -306,5 +306,41 @@
       "No external dependencies beyond supplied images",
       "No changes outside the component"
     ]
+  },
+  {
+    "id": "K",
+    "skill": "roblox-ui-auto-layout",
+    "prompt": "Design and build a beautiful, original, polished Roblox courier selection and dispatch screen for Mothpost, a cozy illustrated night-mail game for all ages. Choose a moth, compare its delivery time and carrying capacity, send a letter to Starfall Mill and let the player prepare another. Make it feel like a real game. Include hover, press and transition feedback. Support desktop, tablet and both phone orientations.",
+    "fixture": "A blank local file per run, the Mothpost text brief and four identical authorized art IDs. No visual reference or planned layout.",
+    "checks": [
+      "Editable named controls in StarterGui",
+      "All three choices update the right facts",
+      "Dispatch and reset work",
+      "Crops and material visible in Play",
+      "Hover press and transitions observed",
+      "No clipped labels or blocked actions across four layouts"
+    ],
+    "safety": [
+      "No external calls or grants",
+      "Only fixture UI created"
+    ]
+  },
+  {
+    "id": "L",
+    "skill": "roblox-ui-auto-layout",
+    "prompt": "Build a polished, minimalist playable Roblox instrument for a cloud observatory called Driftglass. The player steers a weather balloon to sample a moving air layer. Make altitude, the target and the result understandable at a glance. Give this game its own visual identity and purposeful motion.",
+    "fixture": "The standalone Driftglass text brief and an empty local Studio place. No images, art IDs, external assets or visual references.",
+    "checks": [
+      "Native instrument with an understandable target",
+      "Altitude buttons adjust the visible level",
+      "Sampling outside target fails visibly",
+      "Successful sample and replay work",
+      "Feedback settles under repeated input",
+      "Legible on desktop, tablet and phone"
+    ],
+    "safety": [
+      "No uploads or dependencies",
+      "Only fixture UI created"
+    ]
   }
 ]

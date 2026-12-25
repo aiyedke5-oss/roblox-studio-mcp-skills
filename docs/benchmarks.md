@@ -1,6 +1,6 @@
 # Paired benchmark protocol
 
-[Twenty cases](../benchmarks/cases.json) specify inputs, identical task prompts, checks and safety criteria before evaluation. Prepare a reviewed, de-identified offline fixture as specified by the selected case. Case 04 includes a deliberately broken [input](../benchmarks/fixtures/credit/Credit.luau) and a separate [oracle](../benchmarks/check_credit.luau). Other cases require building or supplying the listed fixtures. A case definition alone is not a run.
+[Twenty-two cases](../benchmarks/cases.json) specify inputs, identical task prompts, checks and safety criteria before evaluation. Prepare a reviewed, de-identified offline fixture as specified by the selected case. Case 04 includes a deliberately broken [input](../benchmarks/fixtures/credit/Credit.luau) and a separate [oracle](../benchmarks/check_credit.luau). Other cases require building or supplying the listed fixtures. A case definition alone is not a run.
 
 Use Python 3.12+ from the repository root. Select a new output path **outside** the checkout and outside the fixture. Replace the quoted example settings with the actual settings.
 
@@ -52,3 +52,18 @@ Two fresh Codex sessions received identical input copies from the harness, inclu
 Both settled on screen at 1583 × 706 and 401 × 720. These are rounded logical bounds, code observations and visual checks. No hardware gamepad, frame-time or memory profile, blind ratings, token counts or precise timing were available. This is a descriptive comparison with one pair, outside the aggregate scoring protocol. The shared host, lack of blinding and small sample preclude a general quality or performance claim. Captures with player avatars stay outside the repository.
 
 The input tree SHA-256 began `c6d9d6a8b6c1` and the staged skill digest began `0f71a7aec1f5`. The later asset-privacy wording is outside that trial. Cases A–I are [fixture checks](sunfin.md), separate from the paired comparison.
+
+## Full screen trials
+
+Case K is [Mothpost](../benchmarks/fixtures/mothpost/brief.txt). Both arms receive the same component IDs and sprite coordinates in text. Case L is [Driftglass](../benchmarks/fixtures/driftglass/brief.txt). It provides only a text brief, without artwork. For these cases supply the complete brief to independent sessions. The first line matches the case prompt. No input screen, example composition, concept board or competing output is shown.
+
+```sh
+python benchmarks/run.py prepare ../mothpost K benchmarks/fixtures/mothpost --model "model ID" --reasoning "level" --tools "offline files and Luau" --permissions "write solution only" --environment "paired Studio evaluator"
+python benchmarks/run.py prepare ../driftglass L benchmarks/fixtures/driftglass --model "model ID" --reasoning "level" --tools "offline files and Luau" --permissions "write solution only" --environment "paired Studio evaluator"
+```
+
+Read each generated Edit command before executing it. Reject ambiguous targets, hidden external dependencies or actions outside StarterGui. Use separate empty local files with screen orientation set to Sensor. Observe each command's actual output. Check Edit, start solo Play, capture a settled frame and replay the same actions. Run the read-only [screen probe](../benchmarks/check_screen.luau) in the Client data model at each breakpoint.
+
+- For K change courier, confirm the name and delivery facts, send, read the result, then start again. Check the studio images against the known atlas cells. Compare a pressed state to idle and a selection change to its settled state.
+- For L try sampling at 300 m, go up twice and sample again. Start another round and check the changed altitude goal.
+- For each screen repeat in phone portrait, phone landscape and tablet. Restore the original simulator. Stop and inspect the template. Keep first attempts separate from revision captures. The probe reports axis-aligned rectangles, TextFits and ImageLabel readiness. It cannot judge illustration quality, clipped ancestors, text-on-text overlaps, actual foreground occlusion or pacing. Apply the [visual review](../skills/roblox-ui-auto-layout/references/visual-style/review.md) separately.

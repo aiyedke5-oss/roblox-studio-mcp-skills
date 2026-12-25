@@ -1,0 +1,16 @@
+Design and build a beautiful, original, polished Roblox courier selection and dispatch screen for Mothpost, a cozy illustrated night-mail game for all ages. Choose a moth, compare its delivery time and carrying capacity, send a letter to Starfall Mill and let the player prepare another. Make it feel like a real game. Include hover, press and transition feedback. Support desktop, tablet and both phone orientations.
+
+Use English. Data for the three couriers:
+Luna (mint) 8 min, 2 letters
+Ember (orange) 5 min, 1 letter
+Nova (violet) 12 min, 4 letters
+Start with Luna. Local preview only. Confirm the chosen courier visibly on dispatch and support a new letter without leaving the screen. No real inventory, payments, networking or timers.
+
+Available original Roblox images, use their exact IDs. No layout references.
+- rbxassetid://119090787252769 transparent 1024 x 1024 atlas. Each cell is 512 x 512. Top left Luna, top right Ember, bottom left Nova, bottom right cream winged letter with wax seal. Front-facing detailed illustrated fluffy moths with decorated wings on transparent backgrounds.
+- rbxassetid://96069280951366 transparent 1024 x 1024 atlas, same four cell geometry. Top left L-shaped gold leaf ornament in upper-left orientation, top right round red wax seal, bottom left horizontal gold winged divider (actual ornament at x 8 y 711 w 496 h 124), bottom right brass pocket watch.
+- rbxassetid://117775375416993 warm ivory fine guilloche stationery texture, 352 x 352.
+- rbxassetid://127356547039467 blue hour illustrated mountain valley, 1440 x 810, quiet center, little cottage left. Available for full-bleed scenery.
+No other art or uploads. Use native editable controls. You decide the direction and layout.
+
+Output a single UTF-8 solution.luau command for the Studio Command Bar in Edit. Start in a blank local Studio file with StarterGui.ScreenOrientation already set to Sensor. Parent only to StarterGui. One direct ScreenGui called MothpostGui for controls. A separate passive ScreenGui called Scenery is allowed behind it. Include a working LocalScript via its Source. No other scripts outside the GUI, no external modules. Allow a solo client to interact immediately. Each of these unique GuiButton names must exist: Luna, Ember, Nova, Send, Again. The Again button is for resetting. Keep other controls functional if included. Test harness observes MothpostGui attributes Selected (courier name) and Sent (boolean) in Play. Target usable root sizes around 1583x706, 401x720, 750x323 and 1375x974. No external dependencies.

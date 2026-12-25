@@ -48,6 +48,17 @@ class InstallTest(unittest.TestCase):
         self.assertEqual(list(self.root.iterdir()), [folder])
         self.assertTrue((folder / "scripts/ExplorerAudit.luau").is_file())
         self.assertTrue((folder / "references/explorer-architecture.md").is_file())
+        for reference in (
+            "arcade.jpg",
+            "fables.jpg",
+            "direction.md",
+            "construction.md",
+            "review.md",
+        ):
+            ref = Path("references/visual-style") / reference
+            self.assertEqual(
+                (folder / ref).read_bytes(), (ROOT / "skills" / name / ref).read_bytes()
+            )
         image = folder / "assets/sunfin/Atlas.png"
         original = (ROOT / "skills" / name / "assets/sunfin/Atlas.png").read_bytes()
         self.assertEqual(image.read_bytes(), original)
@@ -111,7 +122,10 @@ class InstallTest(unittest.TestCase):
         self.assertFalse((self.root.parents[1] / NAME).exists())
 
     def test_entry_points(self):
-        for shell, script, flag in [("pwsh", "install.ps1", "-Root"), ("bash", "install.sh", "--root")]:
+        for shell, script, flag in [
+            ("pwsh", "install.ps1", "-Root"),
+            ("bash", "install.sh", "--root"),
+        ]:
             with self.subTest(shell=shell):
                 binary = shutil.which(shell)
                 if shell == "bash" and os.name == "nt":

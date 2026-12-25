@@ -21,7 +21,9 @@ The [workflow](../.github/workflows/validate.yml) runs on pushes and pull reques
 
 The same workflow now checks all eight standalone copies of the audit and guide, the demo sources and assembled command, image digests and RGBA headers, registry crop bounds and asset IDs, common personal path and address patterns, and installation of a single UI package. The Luau CLI exercises layout math, a synthetic Explorer tree, image preloader completion and timeout, and rejected shop requests with a mock signal and clock. Deliberately changing a PNG byte sequence must protect the installation from replacement.
 
-The path and address checks are heuristic. Review screenshots and history separately. These offline jobs never generate or upload images and do not open Studio. Run the [Studio cases](sunfin.md) manually on a fresh unpublished fixture. Record dimensions, device profile, input method, exact action and before/after state. Keep physical-device evidence separate.
+The screen trials use [Mothpost](../benchmarks/fixtures/mothpost/brief.txt) and [Driftglass](../benchmarks/fixtures/driftglass/brief.txt). The tests verify the shared fixture, art dimensions, text-only control, installed studies and the presence of the skill only in the enabled arm. The two concept boards belong to the installed UI skill. Benchmark files stay outside it. The normal 512 KiB file limit has a narrow allowance for the four exact, checksum-pinned [art inputs](visual-assets.md) up to 3 MiB each.
+
+The path and address checks are heuristic. PNGs use a restricted chunk set with CRC and end-of-file checks. Text chunks and EXIF are refused. Compressed pixel bytes are unsuitable for matching addresses. Review screenshots and history separately. These offline jobs never generate or upload images and do not open Studio. Run the [Studio cases](sunfin.md) manually on a fresh unpublished fixture. Record dimensions, device profile, input method, exact action and before/after state. Keep physical-device evidence separate.
 
 ### Tool licenses
 

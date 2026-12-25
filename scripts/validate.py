@@ -1,9 +1,11 @@
 """Validate the working tree, including new files. Run from any directory with the QA tools on PATH."""
 
+import hashlib
 import json
 import re
 import subprocess
 import tempfile
+import zlib
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
@@ -47,16 +49,19 @@ def metadata(folder):
     fm = yaml.load(match[1], Loader=UniqueLoader)
     check(isinstance(fm, dict) and {"name", "description"} <= fm.keys(), folder)
     check(
-        not fm.keys() - {"name", "description", "license", "compatibility", "metadata", "allowed-tools"},
+        not fm.keys()
+        - {"name", "description", "license", "compatibility", "metadata", "allowed-tools"},
         folder,
     )
     name = folder.name
     check(
-        fm["name"] == name and len(name) <= 64 and re.fullmatch("[a-z0-9]+(-[a-z0-9]+)*", name), folder
+        fm["name"] == name and len(name) <= 64 and re.fullmatch("[a-z0-9]+(-[a-z0-9]+)*", name),
+        folder,
     )
     desc = fm["description"]
     check(
-        isinstance(desc, str) and 1 <= len(desc.strip()) <= 1024 and not re.search("[<>]", desc), folder
+        isinstance(desc, str) and 1 <= len(desc.strip()) <= 1024 and not re.search("[<>]", desc),
+        folder,
     )
     if "metadata" in fm:
         check(
@@ -71,14 +76,18 @@ def metadata(folder):
     cfg = yaml.load((folder / "agents/openai.yaml").read_text(encoding="utf8"), Loader=UniqueLoader)
     ui = cfg["interface"]
     check(isinstance(ui["display_name"], str) and ui["display_name"].strip(), folder)
-    check(isinstance(ui["short_description"], str) and 25 <= len(ui["short_description"]) <= 64, folder)
+    check(
+        isinstance(ui["short_description"], str) and 25 <= len(ui["short_description"]) <= 64,
+        folder,
+    )
     if "default_prompt" in ui:
         check("$" + name in ui["default_prompt"], folder)
     if "policy" in cfg:
         check(isinstance(cfg["policy"]["allow_implicit_invocation"], bool), folder)
     sources = (folder / "references/sources.md").read_text(encoding="utf8")
     check(
-        re.search(r"\d{4}-\d{2}-\d{2}", sources) and "https://create.roblox.com/docs/" in sources, folder
+        re.search(r"\d{4}-\d{2}-\d{2}", sources) and "https://create.roblox.com/docs/" in sources,
+        folder,
     )
     return desc
 
@@ -90,14 +99,61 @@ PRIVATE = re.compile(
 )
 
 
+# Exact, original illustration files used by the shared trial. No general increase
+# in the document, code or screenshot limit.
+ILLUSTRATIONS = {
+    "Couriers.png": "f0b49608197338555fe2ff845e8cd9f9a3f9972d332bc52bd35daeb4a1f4c94a",
+    "Finishes.png": "4d03eabaeba72c657ac4f3a95064b41f0971c5fb00601aa20b4a75f4d7c8af1b",
+    "Paper.png": "519dac5e1bff2df01d4c9d5f6fe3cb2e9529079c5855f3b1f38e0a4aed464560",
+    "Valley.png": "24b56a58145c0486297522a3889d5c7bc89c252f19d9d3f4ad1136377e7e18ae",
+}
+
+
+def file_limit(path):
+    if path.parent == ROOT / "benchmarks/fixtures/mothpost" and path.name in ILLUSTRATIONS:
+        check(path.stat().st_size <= 3 * 1024 * 1024, path.name)
+        check(hashlib.sha256(path.read_bytes()).hexdigest() == ILLUSTRATIONS[path.name], path.name)
+        return 3 * 1024 * 1024
+    return 512 * 1024
+
+
+def privacy_check(path):
+    data = path.read_bytes()
+    if path.suffix.lower() != ".png":
+        check(not PRIVATE.search(data), f"Review possible private data in {path.name}")
+        return
+    # Compressed pixel streams can match short email patterns by accident.
+    # Reject free-form text, EXIF, foreign chunks and trailing data outright.
+    check(data.startswith(b"\x89PNG\r\n\x1a\n"), path.name)
+    allowed = {b"IHDR": 13, b"sRGB": 1, b"gAMA": 4, b"pHYs": 9, b"IEND": 0}
+    pos = 8
+    pixels = False
+    while pos + 12 <= len(data):
+        length = int.from_bytes(data[pos : pos + 4], "big")
+        kind = data[pos + 4 : pos + 8]
+        end = pos + 8 + length
+        check(end + 4 <= len(data), path.name)
+        check(kind == b"IDAT" or allowed.get(kind) == length, f"Review PNG metadata in {path.name}")
+        check(
+            zlib.crc32(data[pos + 4 : end]) == int.from_bytes(data[end : end + 4], "big"), path.name
+        )
+        check((pos == 8) == (kind == b"IHDR"), path.name)
+        pixels |= kind == b"IDAT" and length > 0
+        pos = end + 4
+        if kind == b"IEND":
+            check(pixels and pos == len(data), path.name)
+            return
+    raise ValueError(f"Incomplete PNG in {path.name}")
+
+
 def inspect_files(files, scratch):
     paths = {p.relative_to(ROOT).as_posix() for p in files}
     edges = {}
     luau = []
     for path in files:
         check(not path.is_symlink() and path.resolve().is_relative_to(ROOT), path)
-        check(0 < path.stat().st_size <= 512 * 1024, f"Empty or oversized file {path}")
-        check(not PRIVATE.search(path.read_bytes()), f"Review possible private data in {path.name}")
+        check(0 < path.stat().st_size <= file_limit(path), f"Empty or oversized file {path}")
+        privacy_check(path)
         if path.suffix == ".json":
             json.loads(path.read_text(encoding="utf8"))
         if path.suffix not in (".md", ".yml", ".yaml", ".py", ".luau", ".sh", ".ps1"):
@@ -124,7 +180,9 @@ def inspect_files(files, scratch):
             if url.scheme in ("https", "mailto") or not url.path:
                 continue
             dest = (path.parent / unquote(url.path)).resolve()
-            scope = SKILLS / path.relative_to(SKILLS).parts[0] if path.is_relative_to(SKILLS) else ROOT
+            scope = (
+                SKILLS / path.relative_to(SKILLS).parts[0] if path.is_relative_to(SKILLS) else ROOT
+            )
             check(
                 dest.is_relative_to(scope) and dest.relative_to(ROOT).as_posix() in paths,
                 f"{path} -> {ref}",
@@ -140,7 +198,7 @@ def inspect_files(files, scratch):
                 found.add(node)
                 pending.extend(edges.get(node, []))
         for p in files:
-            if p.is_relative_to(folder) and p.suffix in (".md", ".luau"):
+            if p.is_relative_to(folder) and p.suffix in (".md", ".luau", ".jpg", ".png"):
                 check(p in found, f"Unreachable from SKILL.md: {p}")
     return luau
 
@@ -165,7 +223,7 @@ def main():
         units = inspect_files(files, Path(tmp))
         print(f"{len(EXPECTED)} skills, {len(files)} files, {len(units)} Luau units", flush=True)
         run("luau-compile", "--null", *units)
-    run("stylua", "--check", "demo", "skills", "tests", "benchmarks/check_credit.luau")
+    run("stylua", "--check", "demo", "skills", "tests", "benchmarks")
     # The standalone analyzer has no Roblox engine type environment.
     logic = ["tests/logic.luau", "tests/profiles.luau", "tests/ui.luau"]
     run(
@@ -178,7 +236,11 @@ def main():
             if p.suffix == ".luau"
             and any(
                 p.is_relative_to(SKILLS / n / "assets/templates")
-                for n in ("luau-server-authority", "mcp-playtest-debugger", "roblox-datastore-profiles")
+                for n in (
+                    "luau-server-authority",
+                    "mcp-playtest-debugger",
+                    "roblox-datastore-profiles",
+                )
             )
         ),
     )

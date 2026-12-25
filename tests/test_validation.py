@@ -3,6 +3,7 @@ import re
 import subprocess
 import tempfile
 import unittest
+import zlib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -13,7 +14,9 @@ spec.loader.exec_module(checks)
 
 class ValidationTest(unittest.TestCase):
     def test_documented_shop(self):
-        source = (ROOT / "skills/luau-server-authority/references/shop.md").read_text(encoding="utf8")
+        source = (ROOT / "skills/luau-server-authority/references/shop.md").read_text(
+            encoding="utf8"
+        )
         (shop,) = re.findall(r"```luau\n(.*?)\n```", source, re.DOTALL)
         setup = """
 local function signal()
@@ -51,8 +54,29 @@ assert(not request.OnServerInvoke(player, "Lantern") and not profiles[player])
             demo.write_text(setup + shop + checks, encoding="utf8")
             subprocess.run(["luau", demo], check=True)
 
+    def test_png_metadata_and_trailing_data(self):
+        data = (ROOT / "benchmarks/fixtures/mothpost/Valley.png").read_bytes()
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "sample.png"
+            path.write_bytes(data)
+            checks.privacy_check(path)
+            content = b"tEXtComment\0private"
+            block = (
+                (len(content) - 4).to_bytes(4, "big")
+                + content
+                + zlib.crc32(content).to_bytes(4, "big")
+            )
+            for bad in (data[:-12] + block + data[-12:], data + b"note", data[:-1]):
+                path.write_bytes(bad)
+                with self.assertRaises(ValueError):
+                    checks.privacy_check(path)
+
     def test_private_data(self):
-        for sample in (b"C:/Users/" + b"name/path", b"/home/" + b"user/", b"person" + b"@example.org"):
+        for sample in (
+            b"C:/Users/" + b"name/path",
+            b"/home/" + b"user/",
+            b"person" + b"@example.org",
+        ):
             self.assertIsNotNone(checks.PRIVATE.search(sample))
         self.assertIsNone(checks.PRIVATE.search(b"game:GetService('Players')"))
 
@@ -79,7 +103,12 @@ assert(not request.OnServerInvoke(player, "Lantern") and not profiles[player])
             try:
                 checks.ROOT, checks.SKILLS = root, root / "skills"
                 page = root / "case.md"
-                for body in ("", "[Missing](absent.md)", "[Escape](../file.md)", "[TODO: write me]"):
+                for body in (
+                    "",
+                    "[Missing](absent.md)",
+                    "[Escape](../file.md)",
+                    "[TODO: write me]",
+                ):
                     with self.subTest(body=body):
                         page.write_text(body, encoding="utf8")
                         with self.assertRaises(ValueError):

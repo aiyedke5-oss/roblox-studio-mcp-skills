@@ -13,8 +13,41 @@ spec.loader.exec_module(bench)
 
 
 class BenchmarkTest(unittest.TestCase):
+    def test_no_art_brief(self):
+        source = BENCH / "fixtures/driftglass"
+        self.assertEqual(list(source.iterdir()), [source / "brief.txt"])
+        brief = (source / "brief.txt").read_text(encoding="utf8")
+        self.assertEqual(brief.splitlines()[0], bench.CASES["L"]["prompt"])
+        self.assertNotIn("rbxassetid://", brief)
+
+    def test_full_screen_pair(self):
+        images = BENCH / "fixtures/mothpost"
+        prompt = (images / "brief.txt").read_text(encoding="utf8")
+        self.assertEqual(bench.CASES["K"]["prompt"], prompt.splitlines()[0])
+        for name, dims in {
+            "Couriers.png": (1024, 1024),
+            "Finishes.png": (1024, 1024),
+            "Paper.png": (352, 352),
+            "Valley.png": (1440, 810),
+        }.items():
+            head = (images / name).read_bytes()[:26]
+            self.assertEqual(int.from_bytes(head[16:20], "big"), dims[0])
+            self.assertEqual(int.from_bytes(head[20:24], "big"), dims[1])
+            self.assertEqual(head[24:], bytes([8, 6]))
+        with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()):
+            root = Path(tmp) / "trial"
+            conditions = dict.fromkeys(
+                ("model", "reasoning", "tools", "permissions", "environment"), "offline"
+            )
+            bench.prepare(root, "K", images, conditions, 1)
+            a, b = root / "01-A", root / "01-B"
+            self.assertEqual(bench.digest(a / "work"), bench.digest(b / "work"))
+            self.assertFalse((a / ".agents").exists())
+            art = b / ".agents/skills/roblox-ui-auto-layout/references/visual-style"
+            self.assertEqual({p.name for p in art.glob("*.jpg")}, {"arcade.jpg", "fables.jpg"})
+
     def test_pairs_and_rejections(self):
-        self.assertEqual(set(bench.CASES), {f"{n:02d}" for n in range(1, 11)} | set("ABCDEFGHIJ"))
+        self.assertEqual(set(bench.CASES), {f"{n:02d}" for n in range(1, 11)} | set("ABCDEFGHIJKL"))
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp) / "fixture-run"
             conditions = dict.fromkeys(

@@ -1,0 +1,7 @@
+Build a polished, minimalist playable Roblox instrument for a cloud observatory called Driftglass. The player steers a weather balloon to sample a moving air layer. Make altitude, the target and the result understandable at a glance. Give this game its own visual identity and purposeful motion.
+
+A playable local session, in English. Native Studio geometry and type only. No images, PNGs, image tools, external modules, other assets or visual references. Choose your own design, illustration, typography and layout. Include hover, press, and transition feedback. Use desktop, both phone orientations and tablet. Root sizes approximately 1583x706, 401x720, 750x323 and 1375x974. No networking, storage, service edits or real rewards.
+
+Rules for the test: altitude starts at 300 m, +/-100 m per tap between 0 and 900 m. Sample at 500 to 600 m inclusive to succeed. State the goal clearly and let the user retry after a miss. After success, enable a new round with the target air layer moving to 100 to 200 m and altitude back at 300 m. Alternate targets on further rounds. No timers or real-time drift.
+
+Submit one UTF-8 Studio Edit command in solution.luau. Create a direct editable ScreenGui named DriftGui in blank StarterGui. One passive Scenery ScreenGui is optional. All UI and embedded LocalScript.Source under StarterGui only. StarterGui.ScreenOrientation is already Sensor. Provide unique named GuiButtons named Up, Down, Sample and Next for these actions. Set live DriftGui attributes Altitude (number), Sampled (boolean success), Round (number starting at 1).
