@@ -32,8 +32,7 @@ local function populate(mesh: EditableMesh, plan: Lathe.Plan)
     end
 end
 
-local function create(profile: { Lathe.Ring }, segments: number): Preview
-    local plan = Lathe.build(profile, segments)
+local function fromPlan(plan: Lathe.Plan): Preview
     local mesh = assert(assets:CreateEditableMesh(), "insufficient editable mesh budget")
     local part: MeshPart? = nil
     local disposed = false
@@ -69,4 +68,7 @@ local function create(profile: { Lathe.Ring }, segments: number): Preview
     return { part = result, mesh = mesh, destroy = destroy }
 end
 
-return { create = create }
+local function create(profile: { Lathe.Ring }, segments: number): Preview
+    return fromPlan(Lathe.build(profile, segments))
+end
+return { create = create, fromPlan = fromPlan }

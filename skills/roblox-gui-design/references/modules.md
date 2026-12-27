@@ -56,6 +56,17 @@ For other directions use `local S = Surface.withStyle({ink=outlineHex, shadow=ca
 - `Effects.merge(layer,extent,{first,second,third},hero,arrived?)` sends three socket images to a target. `Effects.ring(layer,extent,hero,tint?)` draws the award ripple with an optional Color3. Flights and scatter inherit image tint. Both return a stop function. Cancel flights before reflow or disposal. The arrival callback only confirms the visual arrival. Show the ring once the reveal phase and a successful authoritative reply are both ready.
 - `Effects.notice(scale,isVisible)` returns a stop function. `Effects.pager(scroll,page,Motion)` returns a function taking direction delta, current absolute scale, and a synchronous render callback. Give Page an offset width and a stable home. Its parent ScrollingFrame clips descendants. Keep content bindings outside the transient copy.
 
+## Native selection and confirmation
+
+Bind [Selection](../assets/templates/Selection.luau) to your own editable controls from a LocalScript. Supply a non-yielding local paint callback. Keep external purchases and authoritative changes behind a separate explicit request.
+
+- `tabs(owner, {{button=one,page=first}, {button=two,page=second}}, 1, changed)` returns `selectTab(index)` and `close()`. Style the selected tab using its SelectedTab attribute. The initial selection calls changed once. Switching a page with focused content moves focus back to a visible tab.
+- `slider(rail, fill, minus, plus, 10, 5, paint)` returns `set(tick)` and `close()`. Use a horizontal TextButton with an empty text field, a left-anchored fill and two selectable step buttons. The paint function receives integer ticks and a normalized fraction. Display a numeric label and give each target at least 44 logical pixels. Set the rail non-selectable and make the steps reachable without dragging.
+- `hint(button, label)` returns a disconnect function. The label follows both hover and selection. Repeat essential information in a permanently visible touch description.
+- `dialog(page, overlay, yes, no, decided)` returns `finish(accepted)` and `close()`. Use sibling containers. Cancel wins initial focus when a selection exists. Bind Back to `finish(false)`. Teardown is silent, restores page visibility and clears the handlers before any result callback. Suspend unrelated input contexts in the caller while the overlay is open.
+
+Call each close function on replacement, including mid-drag. Verify focus on a real controller, a second touch while dragging, window focus loss and release outside the rail. Programmatic selection alone cannot test those paths.
+
 ## Additional interaction helpers
 
 - `Motion.progress(fill,value,maximum,seconds?,arrived?)` clamps a horizontal fill to 0–1. A nonpositive maximum yields zero. The latest update cancels the previous callback. Default .47 Cubic Out uses the counter timing. Set seconds to zero for an immediate update.

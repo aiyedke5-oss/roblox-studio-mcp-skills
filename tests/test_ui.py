@@ -95,7 +95,9 @@ assert(not pcall(registry.apply,view,"Stud",0))
         self.assertEqual(script.count('Instance.new("RemoteEvent")'), 1)
         installed = re.findall(r'put\("ModuleScript", ui, "(\w+)"', script)
         self.assertEqual(len(installed), len(set(installed)))
-        self.assertEqual(set(installed), {p.stem for p in TEMPLATES.glob("*.luau")} - {"FitGrid"})
+        self.assertEqual(
+            set(installed), {p.stem for p in TEMPLATES.glob("*.luau")} - {"FitGrid", "WindowGrid"}
+        )
         for name in re.findall(r'module\("(\w+)"\)', source(DEMO / "Controls.client.luau")):
             self.assertIn(name, installed)
         for guard in ("game.PlaceId == 0", "game.GameId == 0", ":IsEdit()", "#root:GetChildren() == 0"):

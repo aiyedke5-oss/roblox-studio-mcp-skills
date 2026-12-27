@@ -1,6 +1,6 @@
 # Original art and provenance
 
-The built-in image generator produced these six independent works from text. No player screenshot, third-party art or input mockup was used as an image input. The committed derivatives were resampled for display with alpha retained on PNGs. The two JPEG boards are illustrations for learning, never rendered evidence. The four PNG files are components of the Mothpost experiment. Their source files are supplied under the repository's MIT terms. The service's access settings for hosted images are independent of the source-file license.
+The built-in image generator produced the six earlier works listed under Generation prompts from text. No player screenshot, third-party art or input mockup was used as an image input. The committed derivatives were resampled for display with alpha retained on PNGs. The two JPEG boards are illustrations for learning, never rendered evidence. The four PNG files are components of the Mothpost experiment. Their source files are supplied under the repository's MIT terms. The service's access settings for hosted images are independent of the source-file license.
 
 | File | Size in pixels | Use |
 | --- | --- | --- |
@@ -12,6 +12,12 @@ The built-in image generator produced these six independent works from text. No 
 | [Valley](../benchmarks/fixtures/mothpost/Valley.png) | 1440 × 810 | Painted background without any UI |
 
 For the source-to-ID mapping see the [test brief](../benchmarks/fixtures/mothpost/brief.txt). All four image instances passed preload and reported loaded in the local Studio Edit file. This check establishes neither a moderation verdict nor permission in other accounts or experiences. If needed, use your own authorized imports and replace the IDs in a private copy of the fixture before preparing both arms. Do not redistribute the user's input examples.
+
+## Tidebound
+
+The new [432 × 432 icon sheet](../demo/tidebound/Icons.png) contains nine original illustrations generated for the coastal game. Its three rows carry currency and navigation, the three swords, then a pearl, defensive crest and compass. [The builder](../demo/tidebound/build.py) checks the approved PNG digest and splits RGBA pixels into twelve bands. [Interface](../demo/tidebound/Interface.luau) binds them to a single local image and displays native text independently. The sheet ships in the source ZIP and its pixels in the standalone place. No private reference screenshots or videos ship with it.
+
+The [Tidebound gallery](../demo/tidebound/README.md) uses Studio screen captures and four full frames extracted from a local Studio Play recording. The artwork is separate from rendered evidence. See the [design study](reference-study.md) for the concepts that informed the game.
 
 ## Generation prompts
 

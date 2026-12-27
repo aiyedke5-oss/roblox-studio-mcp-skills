@@ -1,5 +1,7 @@
 # Playtest sources
 
+Reviewed 2026-12-27 for the QA workflow. [StudioTestService](https://create.roblox.com/docs/reference/engine/classes/StudioTestService) covers multiplayer starts, test arguments, extra clients and ending a run. Confirm availability in the connected security context. [Client-server boundary](https://create.roblox.com/docs/scripting/security/client-server-boundary) covers sender, numeric and rate checks. [GuiObject](https://create.roblox.com/docs/reference/engine/classes/GuiObject) and [on-screen containers](https://create.roblox.com/docs/ui/on-screen-containers) describe interactability, coordinates and inset behavior. [JSONEncode](https://create.roblox.com/docs/reference/engine/classes/HttpService#JSONEncode) can encode an empty table as an array and permit nonfinite values. Omit empty maps and reject nonfinite observations before evaluation.
+
 Checked 2026-12-25 against Roblox Creator Hub. These are API and documentation checks. Verify the current runtime before relying on a feature.
 
 - [Studio MCP](https://create.roblox.com/docs/studio/mcp), [Testing modes](https://create.roblox.com/docs/studio/testing-modes), [Developer console](https://create.roblox.com/docs/studio/developer-console). Studio state, Output, Test, Test Here, Run and Server & Clients. No mode selector in the observed start_stop_play schema. A successful transition does not prove game readiness.

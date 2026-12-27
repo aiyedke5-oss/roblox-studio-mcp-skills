@@ -1,0 +1,139 @@
+{
+  "id": "tidebound-coop",
+  "environment": {
+    "mode": "multiplayer",
+    "side": "Server",
+    "studio": "0.751.0.7511605"
+  },
+  "schema": 1,
+  "multiplayer": {
+    "connected": 2,
+    "clients": {
+      "A": {
+        "initial": {
+          "last": 0,
+          "moved": true,
+          "sameScreen": true,
+          "wins": 0,
+          "receipts": 0,
+          "coins": 0,
+          "foreign": 0,
+          "life": 1,
+          "health": 180,
+          "gold": 0,
+          "revision": 1,
+          "round": 1,
+          "grants": 0,
+          "reset": false
+        },
+        "daily": {
+          "last": 102,
+          "moved": true,
+          "sameScreen": true,
+          "wins": 0,
+          "receipts": 2,
+          "coins": 15,
+          "foreign": 0,
+          "life": 1,
+          "health": 180,
+          "gold": 15,
+          "revision": 2,
+          "round": 1,
+          "grants": 1,
+          "reset": false
+        },
+        "final": {
+          "last": 0,
+          "moved": true,
+          "sameScreen": true,
+          "wins": 0,
+          "receipts": 2,
+          "coins": 15,
+          "foreign": 0,
+          "life": 2,
+          "health": 180,
+          "gold": 15,
+          "revision": 2,
+          "round": 1,
+          "grants": 1,
+          "reset": true
+        }
+      },
+      "B": {
+        "initial": {
+          "last": 0,
+          "moved": true,
+          "sameScreen": true,
+          "wins": 0,
+          "receipts": 0,
+          "coins": 0,
+          "foreign": 0,
+          "life": 1,
+          "health": 180,
+          "gold": 0,
+          "revision": 1,
+          "round": 1,
+          "grants": 0,
+          "reset": false
+        },
+        "daily": {
+          "last": 202,
+          "moved": true,
+          "sameScreen": true,
+          "wins": 0,
+          "receipts": 2,
+          "coins": 15,
+          "foreign": 0,
+          "life": 1,
+          "health": 180,
+          "gold": 15,
+          "revision": 2,
+          "round": 1,
+          "grants": 1,
+          "reset": false
+        },
+        "final": {
+          "last": 202,
+          "moved": true,
+          "sameScreen": true,
+          "wins": 0,
+          "receipts": 2,
+          "coins": 15,
+          "foreign": 0,
+          "life": 1,
+          "health": 180,
+          "gold": 15,
+          "revision": 2,
+          "round": 1,
+          "grants": 1,
+          "reset": true
+        }
+      }
+    },
+    "phase": "complete",
+    "status": "PASS",
+    "server": {
+      "inputs": {
+        "A": {
+          "daily": 3,
+          "win": 1,
+          "invalid": 3,
+          "stale": 1,
+          "ready": 4
+        },
+        "B": {
+          "daily": 3,
+          "win": 1,
+          "invalid": 3,
+          "stale": 0,
+          "ready": 3
+        }
+      },
+      "health": 180,
+      "sameB": true,
+      "resetA": true,
+      "round": 1,
+      "moved": true
+    }
+  }
+}

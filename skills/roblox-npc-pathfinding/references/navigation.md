@@ -21,6 +21,25 @@ Invalidate the old goal generation before changing target or state. Never contin
 4. For continuous steering use `Humanoid:Move()` with a measured waypoint crossing plane and a lateral tolerance. For a point follower using `MoveTo`, monitor `MoveToFinished` and actual distance. Its eight-second timeout can occur before slow agents arrive. Set an independent progress deadline. Verify the index, goal generation and living rig on completion. Disconnect listeners and stop motion on cancellation. A failed movement or lack of decreasing distance triggers one queued replan.
 5. Maintain a fair queue with at most one pending goal per NPC. Limit starts per update and concurrent computations separately. Stagger sensing and chasing and prioritize active nearby agents without starving distant ones. Coalesce blocked notifications. Example policy for profiling is two retries with increasing delays, then Return. Split distant goals at reachable landmarks. Tune with measurements.
 
+## Flat arena controller
+
+Use one [Leash](../assets/templates/Leash.luau) per NPC. Check the whole arena for clear space, including the rig's footprint at the radius limit. This controller returns a position on the home plane. The caller owns the model, movement and cleanup.
+
+For wide actors set optional `spacing` between zero and the smaller of `stop` and `radius`. If a target crowds the actor, it backs away at the same bounded speed, using an inward goal when backing out would cross the leash. This cannot prevent a fast player crossing a frozen actor. The default zero preserves ordinary stop behavior.
+
+```luau
+local leash = require(script.Parent.Leash)
+local home = Vector3.new(0, 5, 0)
+local agent = leash.new(home, { Vector3.new(-8, 5, 0), Vector3.new(8, 5, 0) },
+    { radius = 24, aggro = 18, speed = 7, stop = 4 })
+local position, state, index = agent:step(0.05, { Vector3.new(10, 5, 0) }, false)
+assert(state == "Chase" and index == 1 and position.X > 0)
+```
+
+Pass elapsed seconds, a dense array of up to 256 eligible world positions and a boolean to freeze motion during a cast. Filter on the server for living actors, floor, sight and team. Vertical separation is ignored. Acquisition uses distance from the NPC and the leash radius uses distance from home. Ties favor the first entry. Map the resulting index back to the same array before any yield. Revalidate the actor at impact.
+
+The NPC advances up to one quarter second per update and stops at the requested gap. An absent target after a chase triggers Return. A new eligible target can interrupt it. Otherwise the NPC reaches home and resumes Patrol at its previous waypoint. Empty patrols allow Idle. Frozen never advances the patrol. Apply any cosmetic hover separately. If obstructions, hazards or moving platforms enter the route, switch to a checked follower. Test target loss, ties, huge time steps and casting near the edge.
+
 ## Test an isolated navigation scene
 
 - Add a wall ahead with one side passage. Assert no traversal through the wall, a new route and arrival. A block behind the current index must not restart movement.

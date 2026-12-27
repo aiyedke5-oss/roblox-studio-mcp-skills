@@ -18,6 +18,7 @@ Group static map models, spawn points, live NPCs and interactions separately in 
 
 - For a new area use [level design](references/level-design.md) to choose the loop, route tests and greybox. For surface, grid, connector or procedural placement, read [geometry](references/geometry.md) and adapt [Geometry](assets/templates/Geometry.luau).
 - For repeatable structures and stream boundaries see [the dock workflow](references/dock.md) and [Boardwalk](assets/templates/Boardwalk.luau).
+- For a seeded coastal kit with a part limit, see [Coast](references/coast.md). Measure a stationary layout in Edit or Server with the [read-only world audit](references/world-audit.md). Check declared collision roles, supports and route clearance before Play.
 - For voxel work use [terrain recovery](references/terrain.md) and [TerrainTile](assets/templates/TerrainTile.luau). Block risky writes until the precise region has a verified restorable backup.
 - For art, physics or finish use [assets and lighting](references/art.md). For capabilities and limits consult [sources](references/sources.md).
 

@@ -31,3 +31,21 @@ Call `sample(3, 2000, 1000 / 60)` for a three-second window with a cap and a pro
 Run A/B then B/A after warmup. Preserve input, camera, device and quality. Report overBudget / frames alongside p95, p99 and maximum. Fewer property writes with flat p95 establishes work removed. It cannot establish a faster frame rate. Inspect the outlier in MicroProfiler before assigning a cause.
 
 Check connected Studio guidance for rbx-perf-profiling for CPU/GPU work, rbx-scene-analysis for runtime scene deltas and rbx-luau-heap-profiling for retained Luau objects. Run privileged diagnostics only in the supported tooling context. Let animations and temporary references expire before each sample.
+
+## Rolling window
+
+For an ongoing diagnostic, require the pure [FrameStats module](../assets/templates/FrameStats.luau) and create one sampler per side and phase. After warmup, push only positive completed intervals in milliseconds. Ignore the interval spanning subscription. Record a report after a fixed number of frames or on demand. Never sort samples on every frame.
+
+```luau
+local sampler = FrameStats.new(600, 1000 / 60)
+sampler.push(dtSeconds * 1000)
+local report = sampler.report()
+if report then
+    print(report.frames, report.p50ms, report.p95ms, report.p99ms, report.maxMs,
+        report.overBudget, report.dropped)
+end
+```
+
+The sampler retains 2–10,000 intervals according to the selected capacity. Each push overwrites one slot after filling the ring. A report sorts a private copy and returns nil before the second interval. `capped` means the window is full and `dropped` counts evictions since `sampler.reset()`. All other metrics refer only to retained intervals. Report overall duration separately if frames were evicted. Disconnect the [PreRender](https://create.roblox.com/docs/reference/engine/classes/RunService#PreRender) signal on unmount and reset before changing conditions.
+
+Existing direct calls `FrameStats(samples, cap, budgetMs)` still summarize dense arrays. The v0.4 module is a callable table. Use `FrameStats.summarize` when passing the function to a typed callback or `pcall`.

@@ -39,6 +39,37 @@ Give each equip its own returned cleanup function. Call it on Tool.Unequipped, i
 
 PlayCue's `cancel()` rejects later markers immediately and requests fade-out. `active()` reports whether the action still accepts playback, without proving a frame rendered. `Ended` normally releases the track after fade. `destroy()` forces disposal on teardown. For repeating footsteps, bind each foot's marker once to the persistent track and disconnect both on replacement.
 
+## Layer a local action
+
+[ActionPose](../assets/templates/ActionPose.luau) is a client-side example for a named rig. Require it once, keep one binding per observed character, and release it when that character leaves. Give the binding exclusive ownership of its driven joints and any Trail beneath a descendant named `Glaive`. Adapt that filter before using the module with another effect system. The motion is additive over locomotion and independent of hit detection.
+
+```luau
+local pose = require(script.Parent.ActionPose)
+local function attach(rig)
+    local layer = pose.bind(rig)
+    return function(start, chain)
+        return layer.play("Slash", start, chain)
+    end, layer.stop, layer.destroy
+end
+return attach
+```
+
+Supply a validated finite start time from `workspace:GetServerTimeNow()` on the server. A late observer samples the elapsed fraction immediately. Earlier timestamps are refused. Equal timestamps can replay, so deduplicate by action ID before dispatch. Send `"Cancel"` with the newer timestamp to invalidate older queued actions. Local `stop()` releases the current pose without advancing that timestamp. Disconnect dispatch on removal, then call `destroy()`. Never accept raw client-selected times, combo numbers or action names as gameplay state.
+
+| Action | Wind-up / release / total in seconds | Visual check |
+| --- | --- | --- |
+| Slash | 0.14 / 0.18 / 0.47 | Chain 2 reverses the arc, chain 3 changes the finish. Watch the off hand. |
+| Guard | 0.10 / 0.72 / 0.99 | Hold the block, then release without a shoulder pop. |
+| Dash | 0.07 / 0.24 / 0.50 | Torso leans into travel. The movement controller supplies displacement. |
+| Parry / Recoil | 0.055 / 0.09 / 0.32 and 0.09 / 0.02 / 0.32 | Interrupt recovery and verify the next cue takes ownership. |
+| Wave | 0.32 / 0.26 / 1.30 | Check the larger arc at the shoulder and both extremes of the elbow. |
+
+Inspect `pose.sample("Slash", elapsed, 1)` at 0, 0.14, 0.23, 0.32 and 0.47 seconds. It returns local joint deltas, envelope weight and completion. The first and last weights should be zero. The envelope reaches one at the end of wind-up and eases out after release. Test interruption at the midpoint. These timings control presentation only.
+
+The module removes its previous result in PreAnimation if that result still owns the joint. It composes `base * delta` in [PreSimulation](https://create.roblox.com/docs/performance-optimization/microprofiler/task-scheduler) after the Animator updates the base. Compare a stationary rig over repeated actions to detect accumulation. Check [AnimationConstraint.IsKinematic](https://create.roblox.com/docs/reference/engine/classes/AnimationConstraint#IsKinematic) before binding. Physically driven joints need a separate test under load.
+
+For custom names pass a mapping such as `pose.bind(rig, { WingHinge = "arm", WingTip = "elbow" })`. Supported channels are `arm`, `off`, `elbow`, `waist`, `neck`, `left` and `right`. Standard names remain active. Every matching descendant receives the pose. The example treats Motor6D names with spaces and `RootJoint` as R6-style axes. Review that assumption, duplicate names and local joint limits before applying it to custom hinges. Use the [FBX transfer](transfer.md) for an authored Bone chain.
+
 ## Procedural motion and coordinated props
 
 - **IK** — parent IKControl to Humanoid or AnimationController. Start disabled, set Type, ChainRoot, EndEffector and a separate Target. For a hand grip use upper arm → hand, a grip Attachment and a pole to guide the elbow. Check reach at both extremes and behind the shoulder. Fade Weight down before changing targets and set Enabled to false when done. Weight zero can leave smoothing or pole influence. Release on target removal.

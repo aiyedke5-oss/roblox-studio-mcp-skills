@@ -1,0 +1,295 @@
+{
+  "studio": "0.751.0.7511605",
+  "scenario": "Studio Play solo. Idle at spawn after loading on emulated phone and then desktop. Additional samples from fresh desktop build at startup and at the end of each fight. Milliseconds and Studio client memory, not device RAM.",
+  "desktop": {
+    "memoryMiB": 2455.78515625,
+    "input": "KeyboardAndMouse",
+    "compact": false,
+    "viewport": [
+      1583,
+      764
+    ],
+    "frame": {
+      "maxMs": 6.426400039345026,
+      "dropped": 2554,
+      "p99ms": 5.999600049108267,
+      "frames": 600,
+      "fps": 238.90611589236642,
+      "p95ms": 5.1772999577224255,
+      "seconds": 2.5114467989187688,
+      "capped": true,
+      "budgetMs": 16.666666666666668,
+      "p50ms": 4.074099939316511,
+      "overBudget": 0
+    },
+    "world": 1658,
+    "effects": {
+      "refused": 0,
+      "cap": 132,
+      "active": 0,
+      "used": 0,
+      "pooled": 0,
+      "peak": 0,
+      "allocated": 0
+    }
+  },
+  "emulatedA06": {
+    "memoryMiB": 2470.23828125,
+    "input": "Touch",
+    "compact": true,
+    "viewport": [
+      705,
+      338
+    ],
+    "frame": {
+      "maxMs": 6.8339998833835125,
+      "dropped": 868,
+      "p99ms": 6.609399802982807,
+      "frames": 600,
+      "fps": 198.38633891383418,
+      "p95ms": 6.048200186342001,
+      "seconds": 3.0244017974473536,
+      "capped": true,
+      "budgetMs": 16.666666666666668,
+      "p50ms": 4.982800222933292,
+      "overBudget": 0
+    },
+    "world": 1658,
+    "effects": {
+      "refused": 0,
+      "cap": 58,
+      "active": 0,
+      "used": 0,
+      "pooled": 0,
+      "peak": 0,
+      "allocated": 0
+    }
+  },
+  "gui": {
+    "desktop": [
+      {
+        "visible": 17,
+        "buttons": 5,
+        "outside": [],
+        "open": false,
+        "safe": [
+          1583,
+          706
+        ],
+        "viewport": [
+          1583,
+          764
+        ],
+        "small": [],
+        "clip": [],
+        "overlap": []
+      },
+      {
+        "visible": 28,
+        "buttons": 7,
+        "outside": [],
+        "open": true,
+        "safe": [
+          1583,
+          706
+        ],
+        "viewport": [
+          1583,
+          764
+        ],
+        "small": [],
+        "clip": [],
+        "overlap": []
+      }
+    ],
+    "landscape": [
+      {
+        "visible": 13,
+        "buttons": 5,
+        "outside": [],
+        "open": false,
+        "safe": [
+          705,
+          280
+        ],
+        "viewport": [
+          705,
+          338
+        ],
+        "small": [],
+        "clip": [],
+        "overlap": []
+      },
+      {
+        "visible": 28,
+        "buttons": 7,
+        "outside": [],
+        "open": true,
+        "safe": [
+          705,
+          280
+        ],
+        "viewport": [
+          705,
+          338
+        ],
+        "small": [],
+        "clip": [],
+        "overlap": []
+      }
+    ],
+    "portrait": [
+      {
+        "visible": 13,
+        "buttons": 5,
+        "outside": [],
+        "open": false,
+        "safe": [
+          359,
+          660
+        ],
+        "viewport": [
+          359,
+          718
+        ],
+        "small": [],
+        "clip": [],
+        "overlap": []
+      },
+      {
+        "visible": 28,
+        "buttons": 7,
+        "outside": [],
+        "open": true,
+        "safe": [
+          359,
+          660
+        ],
+        "viewport": [
+          359,
+          718
+        ],
+        "small": [],
+        "clip": [],
+        "overlap": []
+      }
+    ]
+  },
+  "wake": [
+    {
+      "before": {
+        "refused": 730,
+        "cap": 132,
+        "active": 0,
+        "used": 0,
+        "allocated": 132,
+        "peak": 132,
+        "pooled": 132
+      },
+      "cycles": 100,
+      "after": {
+        "refused": 730,
+        "cap": 132,
+        "active": 0,
+        "used": 0,
+        "allocated": 0,
+        "peak": 132,
+        "pooled": 0
+      },
+      "compact": false
+    },
+    {
+      "before": {
+        "refused": 870,
+        "cap": 58,
+        "active": 0,
+        "used": 0,
+        "allocated": 58,
+        "peak": 58,
+        "pooled": 58
+      },
+      "cycles": 100,
+      "after": {
+        "refused": 870,
+        "cap": 58,
+        "active": 0,
+        "used": 0,
+        "allocated": 0,
+        "peak": 58,
+        "pooled": 0
+      },
+      "compact": true
+    }
+  ],
+  "slash": {
+    "span": 0.2859710000047926,
+    "finished": true,
+    "joint": "AnimationConstraint",
+    "peakRadiansFromIdle": 2.396967649459839,
+    "litSamples": 63
+  },
+  "firstFight": {
+    "memoryMiB": 2772.52734375,
+    "input": "KeyboardAndMouse",
+    "compact": false,
+    "viewport": [
+      1583,
+      764
+    ],
+    "frame": {
+      "maxMs": 6.378400139510632,
+      "dropped": 1254,
+      "p99ms": 6.001600064337254,
+      "frames": 600,
+      "fps": 213.3823680000081,
+      "p95ms": 5.491099786013365,
+      "seconds": 2.811853695427999,
+      "capped": true,
+      "budgetMs": 16.666666666666668,
+      "p50ms": 4.666199907660484,
+      "overBudget": 0
+    },
+    "world": 1658,
+    "effects": {
+      "refused": 0,
+      "cap": 132,
+      "active": 1,
+      "used": 30,
+      "pooled": 90,
+      "peak": 120,
+      "allocated": 120
+    }
+  },
+  "secondFightFrame": {
+    "maxMs": 73.12680035829544,
+    "seconds": 3.5341846926603466,
+    "p99ms": 15.314999967813492,
+    "frames": 600,
+    "fps": 169.77041444553137,
+    "p95ms": 9.033200331032276,
+    "capped": true,
+    "dropped": 6492,
+    "budgetMs": 16.666666666666668,
+    "p50ms": 5.1738000474870205,
+    "overBudget": 6
+  },
+  "launchFrame": {
+    "maxMs": 193.0564045906067,
+    "seconds": 2.745347504504025,
+    "p99ms": 43.09510067105293,
+    "frames": 397,
+    "fps": 144.60828705607602,
+    "p95ms": 7.484300062060356,
+    "capped": false,
+    "dropped": 0,
+    "budgetMs": 16.666666666666668,
+    "p50ms": 5.29380002990365,
+    "overBudget": 12
+  },
+  "fallback": {
+    "labels": 14,
+    "clipped": 0,
+    "displayedCoins": 12,
+    "olderCoins": 9
+  }
+}

@@ -11,4 +11,6 @@ description: Build and troubleshoot Roblox world-space VFX for combat cues, aura
 4. Set budgets before multiplying effects. For a one-shot particle burst, pair [Impact](assets/templates/Impact.luau) with [BurstBudget](assets/templates/BurstBudget.luau). Follow [lifecycle and tests](references/lifecycle.md) for usage, reduced effects, cancellation and camera-safe teardown.
 5. Inspect cold and warm Client captures at onset, peak and tail. Replay a crowded scene, cancel at each stage and check resource counts after expiry. Compare frame times on the same route. Report skipped devices, missing assets and anything inferred from code alone.
 
+For a client-side combat cue drawn from reusable parts, follow the [Wake example](references/wake.md). It includes cancellation, distance limits, a compact tier and a teardown check. Use an existing effect owner if the project already provides one.
+
 See [sources](references/sources.md) for engine semantics. Delegate rig playback to the animation controller and hit calculation to the combat system.

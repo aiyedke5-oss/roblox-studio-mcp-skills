@@ -1,0 +1,54 @@
+{
+  "id": "stock-race",
+  "multiplayer": {
+    "connected": 2,
+    "clients": {
+      "A": {
+        "foreign": 0,
+        "revision": 2,
+        "owned": true,
+        "late": 1,
+        "receipts": 2,
+        "coins": 70
+      },
+      "B": {
+        "foreign": 0,
+        "revision": 2,
+        "owned": false,
+        "late": 1,
+        "receipts": 2,
+        "coins": 200
+      }
+    },
+    "phase": "complete",
+    "status": "PASS",
+    "server": {
+      "A": {
+        "start": 100,
+        "owned": true,
+        "coins": 70,
+        "decisions": [
+          "shape",
+          "granted",
+          "replay"
+        ]
+      },
+      "B": {
+        "start": 200,
+        "owned": false,
+        "coins": 200,
+        "decisions": [
+          "shape",
+          "denied",
+          "denied"
+        ]
+      }
+    }
+  },
+  "schema": 1,
+  "environment": {
+    "mode": "multiplayer",
+    "side": "Server",
+    "studio": "0.751.0.7511605"
+  }
+}

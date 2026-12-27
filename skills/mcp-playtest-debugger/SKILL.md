@@ -1,6 +1,6 @@
 ---
 name: mcp-playtest-debugger
-description: Run Roblox Studio MCP playtests to reproduce gameplay bugs, trace Luau errors across client and server, and verify fixes in a fresh session.
+description: Run Roblox Studio MCP playtests, diagnose client and server bugs, inspect UI and gameplay evidence, reconcile interrupted edits and verify fixes.
 ---
 
 # MCP playtest debugger
@@ -10,6 +10,8 @@ Compare the authored Edit path with Server and Client clones before diagnosing c
 Use [the test matrix](references/triage.md) for mode choice, intermittent failures, lifecycle and input bugs. Check [sources](references/sources.md) when a mode or tool is uncertain. When input succeeds but the view stays stale, follow [device and race probes](references/probes.md). For a state-based regression, adapt [the pickup assertion](assets/templates/PickupCheck.luau).
 
 ## Set up a reproducible run
+
+Use [structured QA](references/qa.md) for a read-only capture, Luau source review, state assertions, progression checks, multiplayer trials or JSON and Markdown reports. For a timed-out edit, wrong target or uncertain retry, preserve the original plan and follow [recovery](references/recovery.md) before attempting any further writes.
 
 1. Define the initial state, player action, expected observable result and a bounded wait for it. Use isolated test data. Check for live data store writes or external calls before starting an unfamiliar game. Stop does not reverse external effects.
 2. Call `list_roblox_studios`, match the file or place ID and pass its `studio_id` to subsequent calls. Follow any server instructions for Roblox skills and best practices. Check `get_studio_state` for play state and available data models. If disconnected or ambiguous, report the missing prerequisite and continue with available logs or source.
