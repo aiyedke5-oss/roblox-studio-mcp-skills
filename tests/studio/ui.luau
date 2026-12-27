@@ -34,7 +34,9 @@ for i = 1, 48 do
     table.insert(tiles, button)
 end
 screen.Parent = gui
-local disconnect = fit(scroll, grid)
+local scale = Instance.new("UIScale")
+scale.Parent = scroll
+local disconnect = fit(scroll, grid, scale)
 local function check()
     task.wait(0.45)
     local width = scroll.AbsoluteSize.X
@@ -60,6 +62,14 @@ local function check()
         "last row"
     )
     scroll.CanvasPosition = Vector2.zero
+    for _, factor in { 0.8, 1.15, 1 } do
+        scale.Scale = factor
+        task.wait(0.18)
+        assert(grid.AbsoluteCellCount.X == columns, "double-scaled column count")
+        local lastTile = tiles[columns]
+        local edge = lastTile.AbsolutePosition.X + lastTile.AbsoluteSize.X - scroll.AbsolutePosition.X
+        assert(edge <= scroll.AbsoluteSize.X + 1 and edge >= scroll.AbsoluteSize.X - 24, "scaled grid edge")
+    end
     return {
         viewport = tostring(workspace.CurrentCamera.ViewportSize),
         columns = columns,

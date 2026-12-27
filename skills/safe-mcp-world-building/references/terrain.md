@@ -11,3 +11,9 @@ Use TerrainTile as an Edit-time ModuleScript in ServerStorage. Only operate in a
 5. For a cell with bottom y, use `clamp((height-y)/4, 0, 1)` as a starting occupancy. Keep protected cells unchanged. Prefer explicit channel patches where water or neighbors matter. FillBlock and FillBall are useful for bounded masses on a copy. Account for brush extent and voxelization. Do not use Terrain:Clear() to reset a patch.
 6. Recheck preconditions, write one disjoint tile, read back the actual quantized result, compare with the intended mask and record the verified post-image. Inspect water, slopes and chunk joins by walking and raycasting. Yield between tiles.
 7. To restore, confirm the slot mapping and compare the current tile with the recorded post-image. `Tile.restore` returns false on drift or failed verification. Stop on an exception or false result. On interruption do not treat the unknown current image as an expected write. Reconcile against the backup before proceeding. Never restore the whole place over concurrent work.
+
+## When bytes match but the shore changed
+
+Tile.read captures base material, variant name and tint from GetMaterialSlot once per distinct index. Tile.restore verifies both snapshot mappings. An undefined slot stops the read. Check MaterialVariant instances and maps separately because a replacement can keep the same name. Tile.same compares voxel bytes only.
+
+For a local variation choose a free editable slot and a matching base material. Write SolidMaterialIndex and occupancy on a small test patch. Build a fresh dictionary with only the intended channels. ReadVoxelChannels also returns Size, which WriteVoxelChannels rejected in Studio. ReadVoxels can report custom slots as Grass. Check border and liquid channels. Restore cells before releasing a newly allocated slot. Never reset a slot used elsewhere.

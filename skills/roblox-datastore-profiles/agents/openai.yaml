@@ -1,3 +1,4 @@
 interface:
   display_name: "Roblox DataStore Profiles"
   short_description: "Protect player saves, session locks, and migrations"
+  default_prompt: "Use $roblox-datastore-profiles to test a lost purchase reply and a second server joining before the first saves."

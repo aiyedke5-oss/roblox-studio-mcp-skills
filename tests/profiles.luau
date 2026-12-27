@@ -122,3 +122,21 @@ assert(retry(clock, now + 10, allowed, function()
     error("transport")
 end) == "uncertain")
 print("DATA02 PASS migration, malformed and future schema, backoff, budget and deadline")
+
+for _, value in { 0, 41 } do
+    local proposed = Profile.update(takeover, "B", takeover.Revision, 131, 20, function(p)
+        if value == 0 then
+            p.Receipts = {}
+        else
+            p.Receipts["evt-1"] = value
+        end
+        return true
+    end, false)
+    assert(not proposed, "stale save replaced committed receipt history")
+    assert(takeover.Receipts["evt-1"] == 40)
+end
+assert(retry(clock, now + 1, function()
+    now += 2
+    return true
+end, fail) == "deadline" and tries == 5, "attempt started after budget check expired")
+print("DATA03 PASS preserved receipts and post-budget deadline")

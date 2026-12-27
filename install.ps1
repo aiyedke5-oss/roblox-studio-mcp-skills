@@ -1,6 +1,6 @@
 [CmdletBinding()]
 param(
-    [Parameter(Position=0)][ValidateSet("list","install","update","remove")]
+    [Parameter(Position=0)][ValidateSet("list","install","check","update","remove")]
     [string] $Action = "list",
     [ValidateNotNullOrEmpty()][string] $Skill,
     [ValidateNotNullOrEmpty()][string] $Root

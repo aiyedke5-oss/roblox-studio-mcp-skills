@@ -17,7 +17,18 @@ Repeating acquisition with the same live token returns the current record withou
 - For buffered play, snapshot pending changes, serialize saves and acknowledge only the generation actually committed. Keep later mutations dirty. Stagger autosaves and coalesce only redundant saves. Inspect `GetRequestBudgetForRequestType` for the operation and account for both read and write pressure. Throttle background work before exhausting the lease window.
 - For a bounded outer loop install [Retry](../assets/templates/Retry.luau) beside Profile. Inject a clock (`now`, `sleep`, `jitter` returning a fraction), a monotonic deadline, a budget predicate and a single-attempt adapter. Return `ok` on success, `denied` for a definitive rejection, `uncertain` if commit state is unknown and `retry` only on a known transient non-commit. A deadline bounds new attempts, not in-flight network calls. Retry transient failures in order with capped exponential backoff and jitter outside callbacks. Example delay in seconds is uniform from zero to `min(8, 0.5 * 2^attempt)` for at most four retries, bounded by remaining lease and shutdown time. Stop on invalid data or lost ownership. A network failure can follow a successful commit. Reconcile with a fresh authoritative transform or an uncached read and revision check. Never blindly replay a non-idempotent mutation.
 - Have PlayerRemoving and BindToClose join the **same** close operation per key. Stop new actions, drain accepted changes, write final state and release the owned lease in one transform. Close distinct keys with bounded parallelism and a deadline. If final persistence is uncertain, record the failure, do not report success or forcibly clear a rival lease. A crash can still lose unsaved changes.
-- For developer products use server-side ProcessReceipt. Resolve the recipient and product on the server. Use PurchaseId as durable identity, record it with the benefit and acknowledge only after confirming that record. Pending or ambiguous commits need reconciliation. Keep proof for all still-replayable receipts. Plan archival before record growth approaches service limits. Cross-key writes require a separate reconciliation protocol.
+
+## Receipt decision
+
+Register one server-side `MarketplaceService.ProcessReceipt` for all developer products. Resolve `PlayerId` and `ProductId` independently of prompt state. A Store tab purchase can arrive on join and two servers can process the same receipt concurrently. Route all grants through the profile writer and verify the committed operation before acknowledging it.
+
+| Evidence | Return value and recovery |
+| --- | --- |
+| Valid product and recipient, grant and `PurchaseId` confirmed in the same committed revision | Return `Enum.ProductPurchaseDecision.PurchaseGranted`. |
+| Matching prior grant already persisted | Return the same success decision without another grant. |
+| Unknown product, unavailable session, conflicting identity, lost lease or uncertain commit | Return `Enum.ProductPurchaseDecision.NotProcessedYet`. Diagnose the conflict or reconcile the key. Never depend on a timed retry. |
+
+Bind durable proof to the recipient, product and granted benefit. Keep historical product mappings stable. The sample records only a soft-currency amount per trusted operation ID. Its normal update rejects any change that drops or alters earlier receipts, including a stale snapshot with an empty ledger. Keep proof for every replayable receipt. Measure serialized size and the cost of scanning the ledger before growth requires a separate archival protocol. Cross-key recovery needs explicit reconciliation.
 
 ## Mock checks
 

@@ -1,3 +1,4 @@
 interface:
   display_name: "Roblox Combat Hitbox"
   short_description: "Resolve melee, area, and projectile hits on the server"
+  default_prompt: "Use $roblox-combat-hitbox to diagnose why my sword hits through a shield on the same rig."

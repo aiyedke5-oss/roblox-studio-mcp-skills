@@ -1,4 +1,7 @@
 __pycache__/
 *.py[cod]
 .venv/
+.DS_Store
+Thumbs.db
+/.scratch/
 .ruff_cache/

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Roblox Visual Effects"
+  short_description: "Stage and budget client effects with clean teardown"
+  default_prompt: "Use $roblox-vfx to build a mobile-friendly impact burst and verify cleanup after a barrage."

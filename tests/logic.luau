@@ -74,3 +74,12 @@ print(
     #invalid,
     "invalid purchases, 100 burst attempts, separate budgets, cooldown, replay, award and logs"
 )
+
+local conflict = fresh()
+conflict.lastSequence, conflict.lastItem = 1, "Lantern"
+local accepted, status = shop.buy(conflict, limiter(1, 1, 0), 0, request)
+assert(not accepted and status == "conflict", "orphaned sequence acknowledged a missing grant")
+assert(conflict.coins == 100 and not conflict.owned.Lantern)
+assert(not shop.settleRound(conflict, 2 ^ 53, true, 10))
+assert(conflict.coins == 100 and conflict.lastRound == 0)
+print("AUTH02 PASS missing unlock on replay and inexact round identifier")

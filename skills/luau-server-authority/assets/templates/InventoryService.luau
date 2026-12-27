@@ -28,6 +28,9 @@ return function(decode: Decode, priceFor: Price, catalog: Catalog)
             return false, "shape"
         end
         if req.sequence == session.lastSequence and req.itemId == session.lastItem then
+            if session.owned[req.itemId] ~= true then
+                return false, "conflict"
+            end
             return true, "replay"
         end
         if req.sequence ~= session.lastSequence + 1 then
@@ -45,7 +48,10 @@ return function(decode: Decode, priceFor: Price, catalog: Catalog)
     end
 
     local function settleRound(session: Session, round: number, eligible: boolean, amount: number): boolean
-        if not session.active or not eligible or round <= session.lastRound or round % 1 ~= 0 then
+        if not session.active or not eligible then
+            return false
+        end
+        if not (round > session.lastRound and round <= 9007199254740991 and round % 1 == 0) then
             return false
         end
         if

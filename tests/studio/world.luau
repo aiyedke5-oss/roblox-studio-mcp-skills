@@ -160,4 +160,32 @@ assert(tile.same(tile.read(terrain, region), baseline))
 terrain:FillBlock(CFrame.new(82, 2, 2), cell, Enum.Material.Air)
 terrain:FillBlock(CFrame.new(86, 2, 2), cell, Enum.Material.Air)
 assert(tile.same(tile.read(terrain, border), initial))
-return "WORLD01 geometry, WORLD03 arena retry and WORLD02 channel restore, drift and border PASS"
+-- A free local slot can change while voxel bytes are unchanged.
+local slot = nil
+for index = 23, 63 do
+    if terrain:GetMaterialSlot(index) == nil then
+        slot = index
+        break
+    end
+end
+assert(slot)
+local tint = Color3.fromRGB(129, 108, 90)
+local original = tile.read(terrain, region)
+terrain:SetMaterialSlot(slot, Enum.Material.Rock, "", tint)
+local patch = terrain:ReadVoxelChannels(region, 4, { "SolidMaterialIndex", "SolidOccupancy" })
+patch.SolidMaterialIndex[1][1][1] = slot
+patch.SolidOccupancy[1][1][1] = 1
+terrain:WriteVoxelChannels(
+    region,
+    4,
+    { SolidMaterialIndex = patch.SolidMaterialIndex, SolidOccupancy = patch.SolidOccupancy }
+)
+local post = tile.read(terrain, region)
+assert(post.SolidMaterialIndex[1][1][1] == slot)
+terrain:SetMaterialSlot(slot, Enum.Material.Rock, "", Color3.fromRGB(54, 40, 60))
+assert(not tile.restore(terrain, region, original, post), "slot drift ignored")
+terrain:SetMaterialSlot(slot, Enum.Material.Rock, "", tint)
+assert(tile.restore(terrain, region, original, post))
+terrain:ResetMaterialSlot(slot)
+assert(terrain:GetMaterialSlot(slot) == nil and tile.same(tile.read(terrain, border), initial))
+return "WORLD05 material slot drift, WORLD01 geometry, WORLD03 arena retry and WORLD02 channel restore, drift and border PASS"

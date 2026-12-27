@@ -1,6 +1,6 @@
 ---
 name: luau-server-authority
-description: Design, audit, or fix server-side validation of Roblox Luau RemoteEvents, RemoteFunctions, player permissions, currency, and inventory transactions. Excludes physics prediction setup.
+description: Design or audit server-side validation of Roblox Luau RemoteEvents, RemoteFunctions, player permissions, currency, inventory, vehicle controls and cross-server matchmaking with MemoryStore and MessagingService. Excludes physics prediction setup.
 ---
 
 # Luau server authority
@@ -25,6 +25,11 @@ Trace each client request to the server mutation it can cause. Preserve the proj
 For field checks, cooldowns, distance, abuse logging and a tested server-only purchase flow, read [remote contracts](references/contracts.md). Use [sources](references/sources.md) for API and trust boundaries. Keep persistent locks and saves in the profile layer. Combat owns contact, team and damage rules.
 
 For a concrete RemoteEvent purchase and RemoteFunction quote with shared rate limiting, read [the Luau shop example](references/shop.md).
+
+## Follow the action across systems
+
+- For queue contention, late joins or missed match notifications, use [cross-server ticket assignment](references/matchmaking.md) with [MatchTicket](assets/templates/MatchTicket.luau). Keep persistent rewards in the profile service.
+- For seat ownership, steering and packet loss, use [vehicle controls](references/vehicles.md) with [VehicleInput](assets/templates/VehicleInput.luau). Identify the physics mode before choosing the controller.
 
 ## Verify the boundary
 

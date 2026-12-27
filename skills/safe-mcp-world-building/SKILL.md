@@ -17,6 +17,7 @@ Group static map models, spawn points, live NPCs and interactions separately in 
 ## Choose the relevant design pass
 
 - For a new area use [level design](references/level-design.md) to choose the loop, route tests and greybox. For surface, grid, connector or procedural placement, read [geometry](references/geometry.md) and adapt [Geometry](assets/templates/Geometry.luau).
+- For repeatable structures and stream boundaries see [the dock workflow](references/dock.md) and [Boardwalk](assets/templates/Boardwalk.luau).
 - For voxel work use [terrain recovery](references/terrain.md) and [TerrainTile](assets/templates/TerrainTile.luau). Block risky writes until the precise region has a verified restorable backup.
 - For art, physics or finish use [assets and lighting](references/art.md). For capabilities and limits consult [sources](references/sources.md).
 

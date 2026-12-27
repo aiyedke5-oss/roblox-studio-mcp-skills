@@ -34,7 +34,8 @@ class InstallTest(unittest.TestCase):
         self.assertEqual(list(self.root.iterdir()), [self.dest])
         self.assertIn("Skipped", self.call("install", "--skill", NAME))
         self.call("update")
-        self.assertEqual(self.call("list").count("managed"), 8)
+        self.assertEqual(self.call("list").count("managed"), 12)
+        self.assertEqual(self.call("check").count("Verified"), 12)
         self.call("remove", success=False)
         self.call("remove", "--skill", "../outside", success=False)
         self.call("remove", "--skill", NAME)
@@ -141,4 +142,4 @@ class InstallTest(unittest.TestCase):
                     capture_output=True,
                 )
                 self.assertTrue((target / NAME / "SKILL.md").is_file())
-                self.assertEqual(len(list(target.iterdir())), 8)
+                self.assertEqual(len(list(target.iterdir())), 12)

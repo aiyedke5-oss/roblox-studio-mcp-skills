@@ -10,7 +10,7 @@ return function(
 ): { Humanoid }
     local results: { Humanoid } = {}
     local source = attacker:FindFirstChildOfClass("Humanoid")
-    if not source or source.Health <= 0 or not attacker:IsDescendantOf(workspace) then
+    if not source or not (source.Health > 0) or not attacker:IsDescendantOf(workspace) then
         return results
     end
     assert(size.X > 0 and size.Y > 0 and size.Z > 0 and size.Magnitude < math.huge)
@@ -21,7 +21,7 @@ return function(
     rays.ExcludeInstances = { attacker }
     for _, part in workspace:GetPartBoundsInBox(box, size, params) do
         local target = registered[part]
-        if not target or seen[target] or target == source or target.Health <= 0 then
+        if not target or seen[target] or target == source or not (target.Health > 0) then
             continue
         end
         local rig = target.Parent
@@ -41,7 +41,8 @@ return function(
             continue
         end
         local hit = workspace:Raycast(frame.Position, delta, rays)
-        if hit and hit.Instance:IsDescendantOf(rig) and eligible(target) then
+        -- A shield or accessory may share the rig. Only this sampled hurtbox proves visibility.
+        if hit and hit.Instance == part and eligible(target) == true then
             seen[target] = true
             table.insert(results, target)
         end

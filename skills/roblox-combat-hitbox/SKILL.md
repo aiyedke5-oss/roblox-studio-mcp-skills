@@ -11,7 +11,7 @@ Keep damage, clocks and eligibility in ServerScriptService. Put reviewed animati
 2. Reject untrusted origins, hit lists, damage, timing and state. Verify the equipped weapon, living attacker, accepted pose, cooldown and action sequence on the server. Apply admission limits before spatial work.
 3. Choose a query and reconciliation policy from [contact decisions](references/contact.md). For a box attack use [Melee](assets/templates/Melee.luau) in ServerScriptService. Supply trusted server combatants and a fresh hit set per accepted attack.
 4. Recheck reach, visibility, team, life, defenses and active window at resolution. Cancel stale attacks on stun, weapon loss, death or respawn. Apply damage once per permitted target and replicate the outcome. Keep VFX responsive locally.
-5. Test multi-limb contact, exact range, cover, allied and dead targets, simultaneous defenses, replay and delayed inputs. Compare server health deltas with visual feedback. Report simulation vs network evidence. Read [sources](references/sources.md) for query limits.
+5. Test multi-limb contact, exact range, world cover, a shield parented to the target rig, allied and dead targets, simultaneous defenses, replay and delayed inputs. Compare server health deltas with visual feedback. Report simulation vs network evidence. Read [sources](references/sources.md) for query limits.
 
 For MCP tests identify the isolated place with `list_roblox_studios` and check `get_studio_state` before sampling Server and Client. With no live server, report only the source review and test plan.
 

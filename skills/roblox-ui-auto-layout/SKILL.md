@@ -1,11 +1,13 @@
 ---
 name: roblox-ui-auto-layout
-description: Design, build and critique editable Roblox Studio interfaces, from original art direction and illustrated inventory, shop or loadout screens to responsive HUDs, themed icons, materials, animation, accessibility and screenshot-based repairs.
+description: Design and critique native Roblox screen composition, safe areas, responsive grids, scroll clipping, focus, accessibility and localization. Use for full-screen art direction, adaptive HUDs and layout repairs across devices.
 ---
 
 # Design and verify native Roblox UI
 
 ## Pick the task
+
+For a whole screen choose the layout here. For individual effects or classic simulator components consider roblox-gui-design if installed. Keep one controller for each input and tween target.
 
 - **New screen or visual redesign** — use [art direction](references/visual-style/direction.md) before coding and [finish review](references/visual-style/review.md) on the result. Use the [style studies](references/visual-style/studies.md) for the relevant genre. For a reference-free task, derive the direction from the mechanic and skip visual examples.
 - **Focused change** — keep the existing identity. Read only the relevant recipe for [composition and component choice](references/design.md), [layout and FitGrid](references/layout.md), [icons, texture and uploads](references/artwork.md), [interaction and motion](references/interaction.md) or [client modules](references/modules.md).

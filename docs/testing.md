@@ -15,11 +15,13 @@ python -m unittest discover -s tests -v
 
 The optional bootstrap downloads checksum-pinned x64 Windows or Linux release binaries to that directory. Other platforms can supply equivalent commands on PATH. Check each exit code before continuing. Run `stylua demo skills tests` to apply formatting intentionally. If the Codex skill-creator validator is installed, run `python path/to/quick_validate.py skills/NAME` for each folder as an extra check.
 
+The generated test kit is also executed with a small Luau instance mock. It rejects nonzero place or universe IDs and a repeated installation. The CLI checks the exported OBJ indices and height, then exercises a held button through disable, disposal and rebinding.
+
 The [workflow](../.github/workflows/validate.yml) runs on pushes and pull requests with read-only repository access. Validation covers skill structure, metadata, local links, file sizes, syntax of templates and Luau fences, formatting of standalone Luau files, pure-module type analysis, mock logic tests, workflow lint and a working-tree secret scan. It does not verify Roblox engine types, remote URLs, historical secrets, UI rendering or Studio behavior. Checks can miss unknown credential formats. Treat any exposed credential as compromised.
 
 ### UI and placement regression checks
 
-The same workflow now checks all eight standalone copies of the audit and guide, the demo sources and assembled command, image digests and RGBA headers, registry crop bounds and asset IDs, common personal path and address patterns, and installation of a single UI package. The Luau CLI exercises layout math, a synthetic Explorer tree, image preloader completion and timeout, and rejected shop requests with a mock signal and clock. Deliberately changing a PNG byte sequence must protect the installation from replacement.
+The same workflow checks the eight original standalone copies of the audit and guide, the demo sources and assembled command, image digests and RGBA headers, registry crop bounds and asset IDs, common personal path and address patterns, and installation of a single UI package. The Luau CLI exercises layout math, a synthetic Explorer tree, image preloader completion and timeout, and rejected shop requests with a mock signal and clock. Deliberately changing a PNG byte sequence must protect the installation from replacement.
 
 The screen trials use [Mothpost](../benchmarks/fixtures/mothpost/brief.txt) and [Driftglass](../benchmarks/fixtures/driftglass/brief.txt). The tests verify the shared fixture, art dimensions, text-only control, installed studies and the presence of the skill only in the enabled arm. The two concept boards belong to the installed UI skill. Benchmark files stay outside it. The normal 512 KiB file limit has a narrow allowance for the four exact, checksum-pinned [art inputs](visual-assets.md) up to 3 MiB each.
 
@@ -40,12 +42,18 @@ Use a workstation with a trusted Studio installation and an authorized local MCP
 
 The offline suites can also run in isolated Studio by mapping their relative module imports to identically named test ModuleScripts in ServerStorage. Keep mock services injected. In particular, do not turn on Studio API access to test profiles.
 
+### Assemble the modules
+
+Run `python scripts/studio_fixture.py all` to print an Edit command for 15 test ModuleScripts. It reads fixed paths and only prints source. Review the generated command and run it once through authorized Edit execution in a new unpublished test place. It stages modules off-tree and refuses an existing TestKit. Alternatively choose one pack with `world`, `kiln`, `combat`, `animation`, `ui` or `performance`. For multiple packs use all in a fresh file. Skip manual module installation for the packs already present.
+
+Run the [boardwalk](../tests/studio/boardwalk.luau) and [mesh](../tests/studio/mesh.luau) checks in Edit. Use a separate copy for [Kiln](kiln.md). Run [systems](../tests/studio/systems.luau) on Play Server after combat and navigation with the combat pack. Run [animation and effects](../tests/studio/animation.luau) on Play Client with the animation pack. See the [GUI probes](../tests/README.md) for the two in-memory client bundles. The [field report](field-report.md) records the latest conditions and untested paths.
+
 ### Fixture map
 
 - **Edit before Play** — Start with an empty Workspace (no baseplate). Install [Geometry](../skills/safe-mcp-world-building/assets/templates/Geometry.luau) and [TerrainTile](../skills/safe-mcp-world-building/assets/templates/TerrainTile.luau) in ServerStorage.TestKit. Back up the file. Run [world](../tests/studio/world.luau) in Edit only. It needs open space at the origin and untouched voxels near (80, 0, 0). On any error discard the scratch copy. Never use a live map.
 - **Bootstrap** — Add an anchored 120 × 1 × 100 SpawnLocation centered at (0, −0.5, 0). For both orientations use Sensor on StarterGui. Create the two remotes and server Script from [the shop](../skills/luau-server-authority/references/shop.md). Optionally insert a clearly tagged test error **after** the bindings in this local copy only, capture the stack, remove it, compare the complete source and start fresh.
 - **Server** — Install Melee and Route in ServerStorage.TestKit. In Play run [melee](../tests/studio/melee.luau) and [navigation](../tests/studio/navigation.luau) separately on Server. The latter needs empty space around (180, 32, 0), several seconds for pathfinding and an unobstructed test platform. Record blocked event count separately from successful replanning.
-- **Client** — Place FitGrid and FrameSample in ReplicatedStorage.TestKit. Run [ui](../tests/studio/ui.luau) on Client once per device. Inspect InventoryFixture, remove it before the next capture, and restore the simulator. Run [performance](../tests/studio/performance.luau) alone at a fixed viewpoint. Repeat both cases with identical settings.
+- **Client** — Place FitGrid, FrameSample and its required sibling FrameStats in ReplicatedStorage.TestKit. Run [ui](../tests/studio/ui.luau) on Client once per device. Inspect InventoryFixture, remove it before the next capture, and restore the simulator. Run [performance](../tests/studio/performance.luau) alone at a fixed viewpoint. Repeat both cases with identical settings.
 - **Mocks** — Run [logic](../tests/logic.luau) and [profiles](../tests/profiles.luau) with the CLI or map each relative import to its server-side test module. These tests never connect to Roblox storage.
 
 See the [dated verification record](verification.md) for observations, failed attempts, limits and unexecuted cases.

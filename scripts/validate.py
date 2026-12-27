@@ -13,7 +13,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 SKILLS = ROOT / "skills"
-EXPECTED = {
+EXPLORER_SKILLS = {
     "safe-mcp-world-building",
     "mcp-playtest-debugger",
     "luau-server-authority",
@@ -22,6 +22,14 @@ EXPECTED = {
     "roblox-combat-hitbox",
     "roblox-npc-pathfinding",
     "roblox-performance-optimizer",
+}
+
+
+EXPECTED = EXPLORER_SKILLS | {
+    "roblox-gui-design",
+    "roblox-mesh-materials",
+    "roblox-character-animation",
+    "roblox-vfx",
 }
 
 
@@ -109,7 +117,27 @@ ILLUSTRATIONS = {
 }
 
 
+def showcase_files():
+    root = ROOT / "showcase"
+    shots = "claim daily details fusion locked result selection tooltip updates v2 v3 v4".split()
+    known = {root / "screenshots" / (name + ".jpg") for name in shots}
+    for name in ("daily", "fusion", "updates"):
+        known.update({root / (name + ".mp4"), root / (name + ".gif")})
+    return known
+
+
 def file_limit(path):
+    if path.is_relative_to(ROOT / "showcase") and path != ROOT / "showcase/README.md":
+        check(path in showcase_files(), f"Unlisted media: {path}")
+        check(path.stat().st_size < 10_000_000, path)
+        data = path.read_bytes()
+        if path.suffix == ".gif":
+            check(data[:6] == b"GIF89a" and data[-1:] == b";", path)
+        elif path.suffix == ".mp4":
+            check(data[4:8] == b"ftyp" and b"moov" in data and b"mdat" in data, path)
+        else:
+            check(data.startswith(b"\xff\xd8") and data.endswith(b"\xff\xd9"), path)
+        return 10_000_000
     if path.parent == ROOT / "benchmarks/fixtures/mothpost" and path.name in ILLUSTRATIONS:
         check(path.stat().st_size <= 3 * 1024 * 1024, path.name)
         check(hashlib.sha256(path.read_bytes()).hexdigest() == ILLUSTRATIONS[path.name], path.name)
@@ -166,6 +194,8 @@ def inspect_files(files, scratch):
         )
         if path.is_relative_to(SKILLS):
             check("[TODO:" not in body, path)
+        if path.is_relative_to(SKILLS / "roblox-gui-design"):
+            check(not re.search(r"(?i)showcase/|rbxassetid://\d+|assets/(art|examples)|!\[", body), path)
         if path.suffix == ".luau":
             luau.append(path)
         if path.suffix != ".md":
@@ -198,7 +228,7 @@ def inspect_files(files, scratch):
                 found.add(node)
                 pending.extend(edges.get(node, []))
         for p in files:
-            if p.is_relative_to(folder) and p.suffix in (".md", ".luau", ".jpg", ".png"):
+            if p.is_relative_to(folder) and p.suffix in (".md", ".luau", ".jpg", ".png", ".py"):
                 check(p in found, f"Unreachable from SKILL.md: {p}")
     return luau
 
@@ -206,7 +236,7 @@ def inspect_files(files, scratch):
 def shared_resources():
     for rel in ("references/explorer-architecture.md", "scripts/ExplorerAudit.luau"):
         canonical = (SKILLS / "roblox-ui-auto-layout" / rel).read_bytes()
-        for name in EXPECTED:
+        for name in EXPLORER_SKILLS:
             path = SKILLS / name / rel
             check(path.read_bytes() == canonical, f"Standalone copy differs: {path}")
 
@@ -217,19 +247,33 @@ def main():
     )
     files = [ROOT / s.decode("utf8") for s in listing.split(b"\0") if s]
     check({d.name for d in SKILLS.iterdir() if d.is_dir()} == EXPECTED, "Unexpected skill set")
-    check(len({metadata(SKILLS / n) for n in EXPECTED}) == 8, "Duplicate descriptions")
+    descriptions = {metadata(SKILLS / n) for n in EXPECTED}
+    check(len(descriptions) == len(EXPECTED), "Duplicate descriptions")
     shared_resources()
+    check(showcase_files() <= set(files), "Missing showcase media")
+    from install import NAMES
+
+    check(set(NAMES) == EXPECTED and len(NAMES) == len(EXPECTED), "Installer catalog differs")
+    readme = (ROOT / "README.md").read_text(encoding="utf8")
+    for skill in EXPECTED:
+        check(f"](skills/{skill}/SKILL.md)" in readme, f"Not in catalog: {skill}")
     with tempfile.TemporaryDirectory() as tmp:
         units = inspect_files(files, Path(tmp))
         print(f"{len(EXPECTED)} skills, {len(files)} files, {len(units)} Luau units", flush=True)
         run("luau-compile", "--null", *units)
     run("stylua", "--check", "demo", "skills", "tests", "benchmarks")
     # The standalone analyzer has no Roblox engine type environment.
-    logic = ["tests/logic.luau", "tests/profiles.luau", "tests/ui.luau"]
+    suites = ("logic", "profiles", "ui", "systems", "mesh", "animation", "frames")
+    logic = [f"tests/{name}.luau" for name in suites]
     run(
         "luau-analyze",
         *logic,
         SKILLS / "roblox-ui-auto-layout/assets/templates/ResponsiveLayout.luau",
+        SKILLS / "roblox-mesh-materials/assets/templates/Lathe.luau",
+        SKILLS / "roblox-mesh-materials/scripts/export_urn.luau",
+        SKILLS / "roblox-character-animation/assets/templates/CueGate.luau",
+        SKILLS / "roblox-vfx/assets/templates/BurstBudget.luau",
+        SKILLS / "roblox-performance-optimizer/assets/templates/FrameStats.luau",
         *(
             p
             for p in files

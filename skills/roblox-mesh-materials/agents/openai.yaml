@@ -1,0 +1,4 @@
+interface:
+  display_name: "Roblox Meshes and Materials"
+  short_description: "Build procedural meshes and verify PBR imports"
+  default_prompt: "Use $roblox-mesh-materials to prototype a flared urn with a clean UV seam and validate its collision geometry."

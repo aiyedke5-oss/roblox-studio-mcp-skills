@@ -4,6 +4,15 @@ Checked 2026-12-25 on Windows. Studio reported `0.751.0.7511605` in a disposable
 
 The [Sunfin run](sunfin.md) verified local image handles, two approved uploads and local Edit and Play rendering separately. These observations do not establish moderation status or public access. For local imports use Asset Manager or a currently supported workflow. Never treat a temporary tool URI as a persistent content ID.
 
+## Recheck on 2026-12-27
+
+A fresh Windows Studio connection exposed the same 50 names. The original table below is a schema inventory. The [field report](field-report.md) records the new Edit and Play checks. Opening a local unpublished file, checking Studio state, inspecting the tree, creating a script through multi_edit, running Luau in Edit, Server and Client, mouse input, console output, viewport capture and returning to Edit were exercised. The device simulator was accessed through Luau in this build. It had no separate preset tool. A reported input success could still miss the target.
+
+- **Startup**. With no file open the connected skill list returned a place error. Match the intended instance, open only a scoped file or template, re-list and check the returned ID. Read the available skill list and best practices before implementation.
+- **External effects**. The connected rbx-generate-animation guidance warns that external-client generation also attempts to publish a new Animation. Confirm scope before every new job, including regeneration. Inspect publishedAssetId and publishError separately. Local temporary clip registration was sufficient for the tests.
+- **Import**. Use the Importer for local OBJ. In this schema the Open Cloud file types included FBX, glTF and GLB. Check [Open Cloud through Studio](https://create.roblox.com/docs/studio/mcp-open-cloud) and permissions before an authorized upload. A temporary IMAGEID handle does not grant an asset ID. Never publish a place to satisfy a check.
+- **Troubleshooting**. See [device and race probes](../skills/mcp-playtest-debugger/references/probes.md). The [older standalone bridge](https://github.com/Roblox/studio-rust-mcp-server/releases) is archived. Use current Studio Assistant settings to configure the built-in server.
+
 ## Connection contract
 
 1. Call `list_roblox_studios` first. Match file or place and re-list after closing, switching or losing a connection. Pass the returned `studio_id` to every other call. Inspect available Roblox guidance and best practices when required by the server.

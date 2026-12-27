@@ -2,6 +2,7 @@
 
 import argparse
 import hashlib
+import json
 import os
 import shutil
 import sys
@@ -27,7 +28,15 @@ PREVIOUS = {
     "roblox-ui-auto-layout": "94a591884489cb678053f6e601d1f9a72ffba0e4f5f32bf154cf203e4bff2be8",
     "safe-mcp-world-building": "b75b0e761909e56045718b14af54da0f9c3c522dafecc8ead393450366002039",
 }
-NAMES = sorted(PREVIOUS)
+NAMES = sorted([
+    *PREVIOUS,
+    "roblox-gui-design",
+    "roblox-mesh-materials",
+    "roblox-character-animation",
+    "roblox-vfx",
+])
+GUI_RECEIPT = ".gui-install.json"
+GUI_DIGEST = "2362820c889750faad60b37a1455125637a29613c3e9a4ed00f6e7ff32e034ab"
 
 
 def reject_links(path):
@@ -36,7 +45,7 @@ def reject_links(path):
             raise ValueError(f"Refusing link or junction: {part}")
 
 
-def digest(folder):
+def digest(folder, *, standalone=False):
     reject_links(folder)
     if not folder.is_dir() or not (folder / "SKILL.md").is_file():
         raise ValueError(f"Not a skill directory: {folder}")
@@ -48,12 +57,33 @@ def digest(folder):
         if not item.is_file():
             raise ValueError(f"Unsupported file: {item}")
         rel = item.relative_to(folder).as_posix()
-        if rel != MARKER:
+        if rel != MARKER and not (standalone and rel == GUI_RECEIPT):
             data = item.read_bytes()
-            if item.suffix in {".md", ".luau", ".yaml", ".yml"}:
+            if item.suffix in {".md", ".luau", ".yaml", ".yml", ".py"}:
                 data = data.replace(b"\r\n", b"\n")
             tree.update(rel.encode() + b"\0" + hashlib.sha256(data).digest())
     return tree.hexdigest()
+
+
+def standalone_gui(path):
+    # Only migrate the unchanged standalone build, including its complete directory inventory.
+    receipt = path / GUI_RECEIPT
+    if path.name != "roblox-gui-design" or not receipt.is_file():
+        return False
+    if digest(path, standalone=True) != GUI_DIGEST or receipt.stat().st_size > 16384:
+        return False
+    try:
+        original = json.loads(receipt.read_text(encoding="utf8"))
+    except (ValueError, RecursionError):
+        return False
+    files = {}
+    for item in path.rglob("*"):
+        key = item.relative_to(path).as_posix()
+        if item.is_dir():
+            files[key + "/"] = None
+        elif item != receipt:
+            files[key] = hashlib.sha256(item.read_bytes()).hexdigest()
+    return original == {"name": path.name, "files": files}
 
 
 def state(path):
@@ -66,7 +96,9 @@ def state(path):
     marker = path / MARKER
     if marker.is_file() and marker.read_text(encoding="utf8").strip() == actual:
         return "managed"
-    if not marker.exists() and actual in (LEGACY.get(path.name), PREVIOUS.get(path.name)):
+    if not marker.exists() and (
+        actual in (LEGACY.get(path.name), PREVIOUS.get(path.name)) or standalone_gui(path)
+    ):
         return "legacy"
     return "protected"
 
@@ -81,6 +113,10 @@ def perform(action, root, names):
         current = state(dst)
         if action == "list":
             print(f"{name}: {current}")
+        elif action == "check":
+            if current != "managed" or digest(dst) != digest(SOURCE / name):
+                raise ValueError(f"Not current ({current}): {dst}")
+            print(f"Verified {name}")
         elif action == "install" and current != "absent":
             print(f"Skipped {name} ({current})")
         elif action == "remove" and current == "absent":
@@ -92,9 +128,9 @@ def perform(action, root, names):
             if current == "managed" and digest(dst) == expected:
                 print(f"Current {name}")
                 continue
-            plan.append((dst, current, expected))
+            plan.append((dst, current, expected, digest(dst) if current != "absent" else None))
 
-    for dst, current, expected in plan:
+    for dst, current, expected, original in plan:
         root.mkdir(parents=True, exist_ok=True)
         reject_links(root)
         # Sibling staging prevents Codex from discovering a partial copy.
@@ -107,7 +143,7 @@ def perform(action, root, names):
                 raise ValueError(f"Source changed during copy, inspect {work}")
             with (staged / MARKER).open("x", encoding="utf8") as out:
                 out.write(expected + "\n")
-        if state(dst) != current:
+        if state(dst) != current or (original is not None and digest(dst) != original):
             raise ValueError(f"Destination changed, inspect {work}")
         if current != "absent":
             dst.rename(backup)
@@ -128,7 +164,7 @@ def main():
     if sys.version_info < (3, 12):
         raise SystemExit("Python 3.12 or newer is required for junction detection.")
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=["list", "install", "update", "remove"])
+    parser.add_argument("action", choices=["list", "install", "check", "update", "remove"])
     parser.add_argument("--skill", choices=NAMES)
     parser.add_argument("--root", default=str(Path.home() / ".agents" / "skills"))
     args = parser.parse_args()

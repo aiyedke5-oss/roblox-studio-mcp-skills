@@ -5,10 +5,13 @@ type Clock = { now: () -> number, sleep: (number) -> (), jitter: () -> number }
 
 return function(clock: Clock, deadline: number, budget: () -> boolean, attempt: () -> Status): string
     for n = 0, 4 do
-        if clock.now() >= deadline then
+        if not (clock.now() < deadline) then
             return "deadline"
         end
         if budget() then
+            if not (clock.now() < deadline) then
+                return "deadline"
+            end
             local success, status = pcall(attempt)
             -- A thrown error might have happened after commit. Reconcile first.
             if not success then

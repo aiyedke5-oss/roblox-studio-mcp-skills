@@ -29,5 +29,15 @@ jobs:
           python scripts/toolchain.py $bin
           if ($LASTEXITCODE) { throw "Tool installation failed" }
           Add-Content -LiteralPath $env:GITHUB_PATH -Value $bin
-      - run: python scripts/validate.py
-      - run: python -m unittest discover -s tests -v
+      - name: Validate skills, compile Luau and run logic cases
+        run: python scripts/validate.py
+      - name: Check installers, demos, Studio bundles and negative cases
+        run: python -m unittest discover -s tests -v
+      - name: Verify the documented collection install in a temporary root
+        shell: pwsh
+        run: |
+          $root = Join-Path $env:RUNNER_TEMP "collection check/skills"
+          ./install.ps1 install -Root $root
+          if ($LASTEXITCODE) { throw "Install failed" }
+          ./install.ps1 check -Root $root
+          if ($LASTEXITCODE) { throw "Installed content differs" }

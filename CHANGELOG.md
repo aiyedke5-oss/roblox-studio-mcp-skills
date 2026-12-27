@@ -2,6 +2,14 @@
 
 ## Unreleased · v0.3.0 development
 
+### Collection update · 2026-12-27
+
+- Added mesh and material, character animation and VFX skills. Integrated the separate classic GUI toolkit and [three Play recordings](showcase/README.md). The collection now contains twelve independent packages.
+- Added [Kiln](docs/kiln.md), a local four-map EditableMesh demonstration, Blender and Three.js transfer checks, adjustable boardwalk geometry, matchmaking and vehicle adapters, device diagnosis and [fresh Studio evidence](docs/field-report.md).
+- Fixed stale inventory acknowledgments, receipt loss, retry deadlines, rig-mounted cover, obsolete path progress, material-slot drift, scaled grid sizing and held-control disposal.
+- **Migration**. Copy FrameStats alongside FrameSample. Pass the exact returned points to Route.advance for stale-event protection. The optional third FitGrid argument is a single UIScale. Use the installer check command to detect version drift.
+- Added an offline generator for isolated Studio fixtures, contribution and security policies and a [release checklist](docs/releasing.md).
+
 ### Added
 
 - Standalone Explorer placement guidance and a bounded, read-only Luau audit in all eight skills. Results include severity, paths, reasoning and a migration plan. CI checks the copies for drift.

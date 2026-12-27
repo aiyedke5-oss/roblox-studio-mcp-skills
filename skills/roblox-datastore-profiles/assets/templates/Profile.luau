@@ -154,6 +154,12 @@ function Profile.update(
     if not valid(p) then
         return nil
     end
+    -- Reject a stale snapshot that drops an earlier credit or changes its meaning.
+    for id, amount in value.Receipts do
+        if p.Receipts[id] ~= amount then
+            return nil
+        end
+    end
     return p
 end
 

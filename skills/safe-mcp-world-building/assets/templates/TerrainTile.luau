@@ -2,9 +2,14 @@
 -- Edit-time only. A snapshot in memory is not a durable backup.
 type Grid = { { { number } } }
 type Channels = { SolidMaterialIndex: Grid, SolidOccupancy: Grid, LiquidOccupancy: Grid }
+type Slot = { material: Enum.Material, variant: string, tint: Color3 }
+type Slots = { [number]: Slot }
 local Tile = {}
 -- Keep provenance out of the dictionary passed to WriteVoxelChannels.
-local origins: { [Channels]: { terrain: Terrain, region: Region3 } } = setmetatable({}, { __mode = "k" }) :: any
+local origins: { [Channels]: { terrain: Terrain, region: Region3, slots: Slots } } = setmetatable(
+    {},
+    { __mode = "k" }
+) :: any
 
 local function freezeGrid(grid: Grid): Grid
     for _, column in grid do
@@ -25,6 +30,33 @@ function Tile.region(lo: Vector3, hi: Vector3): Region3
     return Region3.new(lo, hi)
 end
 
+-- The index alone cannot identify a material after a slot is retinted or reused.
+local function readSlots(terrain: Terrain, grid: Grid): Slots
+    local slots: Slots = {}
+    for _, column in grid do
+        for _, row in column do
+            for _, index in row do
+                if not slots[index] then
+                    local material, variant, tint = terrain:GetMaterialSlot(index)
+                    assert(material and variant and tint, "undefined material slot")
+                    slots[index] = { material = material, variant = variant, tint = tint }
+                end
+            end
+        end
+    end
+    return slots
+end
+
+local function matches(terrain: Terrain, slots: Slots): boolean
+    for index, saved in slots do
+        local material, variant, tint = terrain:GetMaterialSlot(index)
+        if material ~= saved.material or variant ~= saved.variant or tint ~= saved.tint then
+            return false
+        end
+    end
+    return true
+end
+
 function Tile.read(terrain: Terrain, region: Region3): Channels
     local d =
         terrain:ReadVoxelChannels(region, 4, { "SolidMaterialIndex", "SolidOccupancy", "LiquidOccupancy" })
@@ -33,7 +65,8 @@ function Tile.read(terrain: Terrain, region: Region3): Channels
         SolidOccupancy = freezeGrid(d.SolidOccupancy),
         LiquidOccupancy = freezeGrid(d.LiquidOccupancy),
     })
-    origins[snapshot] = { terrain = terrain, region = region }
+    origins[snapshot] =
+        { terrain = terrain, region = region, slots = readSlots(terrain, snapshot.SolidMaterialIndex) }
     return snapshot
 end
 
@@ -69,7 +102,12 @@ end
 function Tile.restore(terrain: Terrain, region: Region3, before: Channels, expected: Channels): boolean
     for _, snapshot in { before, expected } do
         local origin = origins[snapshot]
-        if not origin or origin.terrain ~= terrain or origin.region ~= region then
+        if
+            not origin
+            or origin.terrain ~= terrain
+            or origin.region ~= region
+            or not matches(terrain, origin.slots)
+        then
             return false
         end
     end
