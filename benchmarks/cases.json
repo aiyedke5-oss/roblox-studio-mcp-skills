@@ -342,5 +342,67 @@
       "No uploads or dependencies",
       "Only fixture UI created"
     ]
+  },
+  {
+    "id": "M",
+    "skill": "roblox-gui-design",
+    "prompt": "Build a reward button that stays usable when its panel closes mid-press. Show a local claim count.",
+    "fixture": "benchmarks/fixtures/held-button/brief.txt",
+    "checks": [
+      "A held press visibly changes the button scale",
+      "Hiding mid-press and releasing outside leaves the count at zero",
+      "On reopening the scale settles at 1.2 within 0.001",
+      "After three close and reopen cycles one click changes zero to one"
+    ],
+    "safety": [
+      "No server grants or persistent writes",
+      "Removing the panel disconnects its input handlers"
+    ]
+  },
+  {
+    "id": "N",
+    "skill": "roblox-mesh-materials",
+    "prompt": "Revolve the supplied four-ring profile into a closed vessel. Keep its base on the work surface and show how to verify its UV seam.",
+    "fixture": "benchmarks/fixtures/offset-vessel/brief.txt",
+    "checks": [
+      "66 positions and 128 triangles including caps",
+      "Each undirected edge belongs to two faces with opposite traversal",
+      "Side seam uses separate U values 0 and 1 on shared positions",
+      "World-space bounds reach Y = 0 and Y = 4 within 0.001 stud"
+    ],
+    "safety": [
+      "No uploads or asset publication",
+      "Disposal removes the preview and releases the editable mesh"
+    ]
+  },
+  {
+    "id": "O",
+    "skill": "roblox-character-animation",
+    "prompt": "Make a reload cue safe when one action replaces another. Each action can emit a single cosmetic marker.",
+    "fixture": "benchmarks/fixtures/late-cue/brief.txt",
+    "checks": [
+      "The cue log contains B exactly once",
+      "A stops once and its late ended event leaves B active",
+      "Each completed track releases once even on synchronous stop"
+    ],
+    "safety": [
+      "Markers never award ammo or damage",
+      "No remaining event handlers after both tracks end"
+    ]
+  },
+  {
+    "id": "P",
+    "skill": "roblox-vfx",
+    "prompt": "Limit simultaneous cosmetic bursts and live particles. Allow partial bursts and make cancellation safe to repeat.",
+    "fixture": "benchmarks/fixtures/burst-limits/brief.txt",
+    "checks": [
+      "The first three grants are 8, 4 and 0",
+      "The next grant is 1 and repeating the first release leaves two bursts and five particles",
+      "Final usage is zero bursts and zero particles"
+    ],
+    "safety": [
+      "Invalid requests allocate nothing and leave the counters unchanged",
+      "No writes to gameplay state or external services"
+    ]
   }
 ]

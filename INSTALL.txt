@@ -1,0 +1,38 @@
+Roblox Studio MCP Skills
+========================
+
+This compact distribution contains twelve independently installable Agent
+Skills, the offline installer and the MIT license. Find the full catalog,
+Studio connection instructions, demos, test reports and release notes at
+
+https://github.com/aiyedke5-oss/roblox-studio-mcp-skills
+
+Extract the entire ZIP before installing. Use Python 3.12 or later and run
+the commands from the directory containing this file. On Windows, replace
+python3 with py -3. No external Python packages are needed.
+
+Try the GUI skill
+-----------------
+
+    python3 scripts/install.py list
+    python3 scripts/install.py install --skill roblox-gui-design
+    python3 scripts/install.py check --skill roblox-gui-design
+
+Omit --skill roblox-gui-design on both commands for the whole collection.
+The default location is ~/.agents/skills. Add --root with the same directory
+on each command to use a different location. For a manual install, copy one
+complete directory from skills/ into your agent's skills directory.
+
+Upgrades and removal
+--------------------
+
+    python3 scripts/install.py update --skill roblox-gui-design
+    python3 scripts/install.py remove --skill roblox-gui-design
+
+These are separate actions. Inspect list before updating. The installer
+protects local edits and moves previous managed copies to backup folders.
+Keep the receipt in each installed folder. Reopen Codex if needed.
+
+Connecting Studio is a separate step. Use an unpublished test place for
+the first run. Review proposed edits, preserve a backup and keep live
+data stores and account credentials out of demonstrations.

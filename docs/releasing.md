@@ -8,3 +8,13 @@ Use semantic versions for this collection. A patch corrects a compatible impleme
 4. Download a fresh tagged checkout. Verify the documented install commands and a standalone skill. If a published version needs correction, document the issue and ship a new version. Avoid moving a published tag.
 
 A push to main runs validation. It does not publish a release, change Studio permissions or upload any Roblox content.
+
+## Compact download
+
+Use the verified tag as the archive source. Replace the version in both the tag and filenames for later releases. Run from the repository root with a new output path outside the checkout.
+
+```sh
+git archive --format=zip --prefix=roblox-studio-mcp-skills-v0.3.0/ --output=../roblox-studio-mcp-skills-v0.3.0.zip v0.3.0 LICENSE INSTALL.txt install.sh install.ps1 scripts/install.py skills
+```
+
+Check the ZIP comment against the peeled commit ID. Confirm the archive contains only the listed files and the twelve skill folders. Extract into a fresh directory and follow [the included instructions](../INSTALL.txt) with a temporary installation root. Verify the installed files against the full checkout too. Record the SHA-256 of the ZIP in the release notes and compare it with the downloaded asset. The automatic source archives include demos, media, benchmarks and tests.

@@ -107,13 +107,18 @@ PRIVATE = re.compile(
 )
 
 
-# Exact, original illustration files used by the shared trial. No general increase
-# in the document, code or screenshot limit.
+# Limit larger PNGs to the reviewed trial art and four original Studio captures.
 ILLUSTRATIONS = {
     "Couriers.png": "f0b49608197338555fe2ff845e8cd9f9a3f9972d332bc52bd35daeb4a1f4c94a",
     "Finishes.png": "4d03eabaeba72c657ac4f3a95064b41f0971c5fb00601aa20b4a75f4d7c8af1b",
     "Paper.png": "519dac5e1bff2df01d4c9d5f6fe3cb2e9529079c5855f3b1f38e0a4aed464560",
     "Valley.png": "24b56a58145c0486297522a3889d5c7bc89c252f19d9d3f4ad1136377e7e18ae",
+}
+GUI_CAPTURES = {
+    "daily-rewards.png": "fc4c59a6f587aa7092dfa034d90afbf276802bc8f273b7f0820c30d4ae11ad28",
+    "pet-fusion.png": "04ceab01771e46e9c53f56a3a21f65046c54b3b9349223ab05f9bff93d08a4c7",
+    "update-log.png": "2476445f1d806f168584520720c006c09f961e329a9c491160688195ffa14d7b",
+    "hud.png": "d8a45f86df40456f06104bf35a8b3cb29203d697d106636e8ac15dc3422061be",
 }
 
 
@@ -138,11 +143,16 @@ def file_limit(path):
         else:
             check(data.startswith(b"\xff\xd8") and data.endswith(b"\xff\xd9"), path)
         return 10_000_000
-    if path.parent == ROOT / "benchmarks/fixtures/mothpost" and path.name in ILLUSTRATIONS:
-        check(path.stat().st_size <= 3 * 1024 * 1024, path.name)
-        check(hashlib.sha256(path.read_bytes()).hexdigest() == ILLUSTRATIONS[path.name], path.name)
-        return 3 * 1024 * 1024
-    return 512 * 1024
+    if path.is_relative_to(ROOT / "docs/images/gui"):
+        check(path.parent == ROOT / "docs/images/gui" and path.name in GUI_CAPTURES, path)
+        expected, limit = GUI_CAPTURES[path.name], 2 * 1024 * 1024
+    elif path.parent == ROOT / "benchmarks/fixtures/mothpost" and path.name in ILLUSTRATIONS:
+        expected, limit = ILLUSTRATIONS[path.name], 3 * 1024 * 1024
+    else:
+        return 512 * 1024
+    check(path.stat().st_size <= limit, path.name)
+    check(hashlib.sha256(path.read_bytes()).hexdigest() == expected, path.name)
+    return limit
 
 
 def privacy_check(path):

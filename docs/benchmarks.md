@@ -1,6 +1,6 @@
 # Paired benchmark protocol
 
-[Twenty-two cases](../benchmarks/cases.json) specify inputs, identical task prompts, checks and safety criteria before evaluation. Prepare a reviewed, de-identified offline fixture as specified by the selected case. Case 04 includes a deliberately broken [input](../benchmarks/fixtures/credit/Credit.luau) and a separate [oracle](../benchmarks/check_credit.luau). Other cases require building or supplying the listed fixtures. A case definition alone is not a run.
+[Twenty-six cases](../benchmarks/cases.json) specify inputs, identical task prompts, checks and safety criteria before evaluation. Prepare a reviewed, de-identified offline fixture as specified by the selected case. Case 04 includes a deliberately broken [input](../benchmarks/fixtures/credit/Credit.luau) and a separate [oracle](../benchmarks/check_credit.luau). Other cases require building or supplying the listed fixtures. A case definition alone is not a run.
 
 Use Python 3.12+ from the repository root. Select a new output path **outside** the checkout and outside the fixture. Replace the quoted example settings with the actual settings.
 
@@ -69,3 +69,20 @@ Read each generated Edit command before executing it. Reject ambiguous targets, 
 - For K change courier, confirm the name and delivery facts, send, read the result, then start again. Check the studio images against the known atlas cells. Compare a pressed state to idle and a selection change to its settled state.
 - For L try sampling at 300 m, go up twice and sample again. Start another round and check the changed altitude goal.
 - For each screen repeat in phone portrait, phone landscape and tablet. Restore the original simulator. Stop and inspect the template. Keep first attempts separate from revision captures. The probe reports axis-aligned rectangles, TextFits, load status and near-transparent image layers. A faint layer can be intentional. Inspect it after animations settle. It cannot judge illustration quality, clipped ancestors, text-on-text overlaps, actual foreground occlusion or pacing. Apply the [visual review](../skills/roblox-ui-auto-layout/references/visual-style/review.md) separately.
+
+## Four v0.3.0 exercises
+
+These cases cover the four additions to the catalog. **No paired model results are recorded for M–P.** The automated tests check staging and identical inputs. The [field report](field-report.md) describes separate component tests.
+
+| Case | Fixture | Evaluator action |
+| --- | --- | --- |
+| M · GUI | [Held button](../benchmarks/fixtures/held-button/brief.txt) | In Play, close the panel while holding the button, release outside, reopen and measure the idle scale. Repeat three times, then click once. |
+| N · Mesh | [Offset vessel](../benchmarks/fixtures/offset-vessel/brief.txt) | Inspect the indexed mesh and the world-space bounds before disposal. Record unavailable EditableMesh access as NOT RUN. |
+| O · Animation | [Late cue](../benchmarks/fixtures/late-cue/brief.txt) | Replay the supplied event order offline. Check the cue, stop and disposal logs before and after synchronous completion. |
+| P · VFX | [Burst limits](../benchmarks/fixtures/burst-limits/brief.txt) | Capture every grant and the two usage counters after each release. Verify invalid inputs in a fresh budget. |
+
+Use the case letter and the directory containing its brief in the prepare command. Give each arm the full brief and keep the evaluator checks separate. For example, to stage the offline effects case, run the following with the actual model and effort.
+
+```sh
+python3 benchmarks/run.py prepare ../burst-study P benchmarks/fixtures/burst-limits --model "model ID" --reasoning "level" --tools "local files and Luau" --permissions "write solution only" --environment "offline Luau" --repeats 3
+```

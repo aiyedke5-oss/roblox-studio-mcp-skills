@@ -1,0 +1,53 @@
+name: Field report
+description: Share a real task, what helped, what failed and any measured results.
+title: "[Field report] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Successful, mixed and blocked attempts are all useful. Share only public, sanitized information.
+        Omit personal data, credentials, private projects, raw session logs and restricted media.
+  - type: input
+    id: skill
+    attributes:
+      label: Skill name and release or commit
+      placeholder: roblox-ui-auto-layout, v0.3.0
+    validations:
+      required: true
+  - type: textarea
+    id: task
+    attributes:
+      label: What were you trying to do?
+      description: Summarize the prompt, setting and expected outcome. Mention the tool or workflow you used before if relevant.
+    validations:
+      required: true
+  - type: input
+    id: setup
+    attributes:
+      label: Test setup
+      description: Mention agent, Studio build, platform and device or emulator. Offline tests are welcome.
+    validations:
+      required: true
+  - type: dropdown
+    id: outcome
+    attributes:
+      label: Outcome
+      options:
+        - Worked
+        - Partly worked
+        - Failed
+        - Blocked before testing
+    validations:
+      required: true
+  - type: textarea
+    id: observations
+    attributes:
+      label: What did you observe?
+      description: Describe the result and how you checked it. Include any fixes or steps that needed manual intervention.
+    validations:
+      required: true
+  - type: textarea
+    id: measurements
+    attributes:
+      label: Optional measurements
+      description: If measured, include attempts, time, tool calls and results with and without the skill. Note any differences in conditions. Leave unknown values blank.

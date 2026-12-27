@@ -1,0 +1,3 @@
+Limit simultaneous cosmetic bursts and live particles. Allow partial bursts and make cancellation safe to repeat.
+
+Use standalone Luau with two burst slots and a total of 12 particles. Request 8, 8 and 1 in order. Release the first burst, request 1 again and repeat the first release. End all remaining bursts. Also try a negative, fractional and infinite request on an empty budget. Provide a usage readout. No Studio or external services.

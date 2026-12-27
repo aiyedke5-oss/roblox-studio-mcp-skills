@@ -1,30 +1,35 @@
 # Roblox Studio MCP Skills
 
-[![Validation](https://github.com/aiyedke5-oss/roblox-studio-mcp-skills/actions/workflows/validate.yml/badge.svg)](https://github.com/aiyedke5-oss/roblox-studio-mcp-skills/actions/workflows/validate.yml)
-[Install](#install) · [Catalog](#choose-a-skill) · [Demos](#see-it-in-studio) · [Test results](docs/field-report.md) · [MCP capabilities](docs/compatibility.md) · [Changes](CHANGELOG.md)
+[![Validation](https://github.com/aiyedke5-oss/roblox-studio-mcp-skills/actions/workflows/validate.yml/badge.svg?branch=main)](https://github.com/aiyedke5-oss/roblox-studio-mcp-skills/actions/workflows/validate.yml) [**v0.3.0**](https://github.com/aiyedke5-oss/roblox-studio-mcp-skills/releases/tag/v0.3.0) · [Install](#install) · [12 skills](#choose-a-skill) · [Demos](#see-it-in-studio) · [Test results](docs/field-report.md) · [Roadmap](ROADMAP.md)
 
-Twelve independent [Agent Skills](https://agentskills.io/specification) for coding agents working with Roblox Studio. Each starts with a short workflow and links to focused references, reusable Luau and verification steps. The collection uses Studio’s built-in MCP server for live work. You can also review code and test the pure modules offline.
+Build and test Roblox experiences with Codex and Studio’s built-in MCP server. Each of these twelve independent [Agent Skills](https://agentskills.io/specification) pairs a task with reusable Luau and a way to check the result, from a missed tap on a phone to a duplicate reward on the server.
 
-[![Three ceramic vessels created with procedural meshes and four material maps each, in Roblox Studio](docs/images/kiln.jpg)](docs/kiln.md)
+Created and maintained by [**aiyedke5-oss**](https://github.com/aiyedke5-oss) with AI assistance from **GPT-6.3 Astra** in Codex.
 
-**Kiln study** · [Run the demo](docs/kiln.md) · [Inspect the mesh generator](skills/roblox-mesh-materials/assets/templates/Lathe.luau) · [Reproduce the Blender and Three.js checks](skills/roblox-mesh-materials/references/import.md)
+| Daily Rewards | Pet Fusion |
+| :---: | :---: |
+| [![Daily Rewards in Turkish with six daily cards and a seventh-day chest](docs/images/gui/daily-rewards.png)](docs/images/gui/daily-rewards.png) | [![Pet Fusion inventory with twelve pets, three slots and a mystery egg](docs/images/gui/pet-fusion.png)](docs/images/gui/pet-fusion.png) |
+| **Update Log** | **In-game HUD** |
+| [![Update Log in Turkish with four chapters and a treasure event](docs/images/gui/update-log.png)](docs/images/gui/update-log.png) | [![The in-game sidebar with Rewards, Fusion and News shortcuts](docs/images/gui/hud.png)](docs/images/gui/hud.png) |
+
+[Watch the Studio recordings](showcase/README.md) · [Explore the GUI components](skills/roblox-gui-design/SKILL.md) · [Compare two screen designs with and without a skill](docs/visual-trials.md)
 
 ## Install
 
-Clone the repository and install one skill with Git and Python 3.12+. On Windows substitute `py -3` for `python3`. The installer needs only the standard library and works offline.
+Download the [v0.3.0 release](https://github.com/aiyedke5-oss/roblox-studio-mcp-skills/releases/tag/v0.3.0) and extract it, or clone the tag below. Run the installer from the project folder with Python 3.12+. On Windows substitute `py -3` for `python3`. The installer needs only the standard library and works offline.
 
 ```sh
-git clone https://github.com/aiyedke5-oss/roblox-studio-mcp-skills.git
+git clone --depth 1 --branch v0.3.0 https://github.com/aiyedke5-oss/roblox-studio-mcp-skills.git
 cd roblox-studio-mcp-skills
-python3 scripts/install.py install --skill roblox-mesh-materials
-python3 scripts/install.py check --skill roblox-mesh-materials
+python3 scripts/install.py install --skill roblox-gui-design
+python3 scripts/install.py check --skill roblox-gui-design
 ```
 
 Omit the skill option on both commands for the full collection. Default destination is `~/.agents/skills`. See [manual installation and upgrades](#manual-installation) for other locations. Installation grants no permissions, adds no plugins and changes no place.
 
 After [connecting Studio](#connect-roblox-studio), try this in a disposable place.
 
-> $roblox-mesh-materials Build a local glazed urn preview. Use four profile rings and 16 segments. Verify 66 vertices, 128 faces, the UV seam and the base height. Keep all assets local.
+> $roblox-gui-design Build a daily reward button with a local counter. Press and hold it, close the panel, then reopen it. Verify that the scale resets and one tap increments the counter once. Keep all rewards local to this preview.
 
 ## Choose a skill
 
@@ -47,14 +52,15 @@ For a shop use UI Auto Layout for screen composition and safe areas, then GUI De
 
 ## See it in Studio
 
-| [Sunfin Bay](docs/sunfin.md) | [Pet Fusion, Daily Rewards and Update Log](showcase/README.md) |
-| --- | --- |
-| [![Surf shop interface](docs/images/shop-desktop.jpg)](docs/sunfin.md) | [![Three illustrated pet slots in Studio](showcase/screenshots/fusion.jpg)](showcase/fusion.mp4) |
-| Editable shop, inventory and settings. Hosted images require access or replacements. | [Fusion video](showcase/fusion.mp4) · [Rewards video](showcase/daily.mp4) · [Chapters video](showcase/updates.mp4) |
+- **[GUI gallery](showcase/README.md)** — follow the [daily claim](showcase/daily.mp4), [pet selection and merge](showcase/fusion.mp4) and [update history](showcase/updates.mp4) in Play. The four screenshots above show the maintainer’s Turkish interfaces. The installed skills contain guidance and components. The gallery artwork and complete screens stay outside the packages.
+- **[Kiln](docs/kiln.md)** — build three ceramic vessels with a [procedural mesh generator](skills/roblox-mesh-materials/assets/templates/Lathe.luau) and four material maps. [Check the Blender and Three.js handoff](skills/roblox-mesh-materials/references/import.md).
+- **[Sunfin Bay](docs/sunfin.md)** — inspect an editable [surf shop](docs/images/shop-desktop.jpg), inventory and settings. The two hosted images require access or replacements.
 
-Explore the [eight style studies](skills/roblox-ui-auto-layout/references/visual-style/studies.md), [illustration provenance](docs/visual-assets.md) and [side-by-side trials](docs/visual-trials.md). Gallery media, benchmarks and demos stay outside the installed packages.
+For more UI examples, see the [eight style studies](skills/roblox-ui-auto-layout/references/visual-style/studies.md) and [illustration provenance](docs/visual-assets.md).
 
 ## More examples
+
+> $roblox-mesh-materials Build a local glazed urn preview. Use four profile rings and 16 segments. Verify 66 vertices, 128 faces, the UV seam and the base height. Keep all assets local.
 
 > $safe-mcp-world-building Extend a pier by 16 studs without moving its shore socket. Preview overlaps and the recovery plan before editing.
 
@@ -118,8 +124,15 @@ The [shop example](skills/luau-server-authority/references/shop.md) uses session
 
 ## Evidence and participation
 
-Read the [per-skill audit and live results](docs/field-report.md), [test guide](docs/testing.md) and [22-case comparison protocol](docs/benchmarks.md). The [earlier Studio record](docs/verification.md) and [visual trials](docs/visual-trials.md) are historical evidence. Small paired trials cannot establish a general advantage. CI validates the checkout without a Roblox account.
+| Question | Where to look |
+| --- | --- |
+| What actually ran? | The [field report](docs/field-report.md) records each skill’s checks and limitations. For example, the inventory test covered 48 cells at four viewport sizes. |
+| How do I reproduce it? | Follow the [offline and Studio test guide](docs/testing.md) or inspect the [Windows and Ubuntu runs](https://github.com/aiyedke5-oss/roblox-studio-mcp-skills/actions/workflows/validate.yml). Hosted CI runs without a Roblox account. |
+| Does a skill help? | The [26-case protocol](docs/benchmarks.md) separates tasks from measured results. Both conditions passed all three credit-repair trials. The [visual trials](docs/visual-trials.md) include first attempts and revisions. |
+| Which tools are available? | Compare the [Studio MCP capability audit](docs/compatibility.md) with the tools in your session. See the [earlier verification record](docs/verification.md) for historical results. |
 
-[Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Release procedure](docs/releasing.md) · [MIT license](LICENSE)
+Tried a skill on your own project? [Share a field report](https://github.com/aiyedke5-oss/roblox-studio-mcp-skills/issues/new?template=field-report.yml) or [report a bug](https://github.com/aiyedke5-oss/roblox-studio-mcp-skills/issues/new?template=bug.yml). A small reproduction, including a failed attempt, helps us decide what to test next.
+
+[Contributing](CONTRIBUTING.md) · [Roadmap](ROADMAP.md) · [Security](SECURITY.md) · [Changelog](CHANGELOG.md) · [Releasing](docs/releasing.md) · [MIT license](LICENSE)
 
 Independent community project, unaffiliated with Roblox or OpenAI. Original code and illustrations are covered by the repository license. Roblox hosting permissions, platform content and third-party tools retain their respective terms.

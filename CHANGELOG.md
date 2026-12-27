@@ -1,21 +1,22 @@
 # Changelog
 
-## Unreleased · v0.3.0 development
+## v0.3.0 · 2026-12-27
 
-### Collection update · 2026-12-27
+### Highlights
 
 - Added mesh and material, character animation and VFX skills. Integrated the separate classic GUI toolkit and [three Play recordings](showcase/README.md). The collection now contains twelve independent packages.
 - Added [Kiln](docs/kiln.md), a local four-map EditableMesh demonstration, Blender and Three.js transfer checks, adjustable boardwalk geometry, matchmaking and vehicle adapters, device diagnosis and [fresh Studio evidence](docs/field-report.md).
 - Fixed stale inventory acknowledgments, receipt loss, retry deadlines, rig-mounted cover, obsolete path progress, material-slot drift, scaled grid sizing and held-control disposal.
-- **Migration**. Copy FrameStats alongside FrameSample. Pass the exact returned points to Route.advance for stale-event protection. The optional third FitGrid argument is a single UIScale. Use the installer check command to detect version drift.
+- **Upgrading from v0.2.0** — Copy FrameStats alongside FrameSample. Pass the exact returned points to Route.advance for stale-event protection. The optional third FitGrid argument is a single UIScale. Use the installer check command to detect version drift.
 - Added an offline generator for isolated Studio fixtures, contribution and security policies and a [release checklist](docs/releasing.md).
 
 ### Added
 
-- Standalone Explorer placement guidance and a bounded, read-only Luau audit in all eight skills. Results include severity, paths, reasoning and a migration plan. CI checks the copies for drift.
+- A [four-screen gallery](README.md), [installation guide](INSTALL.txt), [roadmap](ROADMAP.md) and forms for reproducible bug reports and feedback from developers.
+- Standalone Explorer placement guidance and a bounded, read-only Luau audit in the eight original skills. Results include severity, paths, reasoning and a migration plan. CI checks the copies for drift.
 - Ten reusable client-side UI modules alongside FitGrid. They cover theme roles, a central icon registry, bounded preload waiting, button and panel tweens, modal focus, notifications, cleanup, responsive sizing and layout inspection.
 - [Sunfin Bay](docs/sunfin.md), a native Studio demo with a menu, HUD, shop, bag, settings, two original PNGs, nine icon crops, a tiled stud surface and real Studio captures. Both hosted images are restricted. The assembler supports replacements.
-- Cases A–L alongside the original ten [benchmarks](docs/benchmarks.md), offline asset, layout, server and installer checks, plus local Studio observations and a small paired UI exercise.
+- Cases A–P alongside the original ten [benchmarks](docs/benchmarks.md). All twelve skills now have comparison tasks. The latest four have input and staging checks only. Published results cover a subset of the catalog.
 - [Eight visual studies](skills/roblox-ui-auto-layout/references/visual-style/studies.md) and guidance for original composition, material choices, adaptive layouts, motion and screenshot review. The [Mothpost and Driftglass trials](docs/visual-trials.md) compare actual Studio captures with and without the skill. Mothpost includes four original PNGs for the comparison.
 
 ### Changed

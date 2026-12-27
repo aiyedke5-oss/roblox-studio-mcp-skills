@@ -46,8 +46,34 @@ class BenchmarkTest(unittest.TestCase):
             art = b / ".agents/skills/roblox-ui-auto-layout/references/visual-style"
             self.assertEqual({p.name for p in art.glob("*.jpg")}, {"arcade.jpg", "fables.jpg"})
 
+    def test_case_catalog(self):
+        ids = {f"{n:02d}" for n in range(1, 11)} | set("ABCDEFGHIJKLMNOP")
+        cases = json.loads((BENCH / "cases.json").read_text(encoding="utf8"))
+        self.assertCountEqual([c["id"] for c in cases], ids)
+        skills = {p.parent.name for p in (BENCH.parent / "skills").glob("*/SKILL.md")}
+        self.assertEqual({c["skill"] for c in cases}, skills)
+        for case in cases:
+            for key in ("checks", "safety"):
+                self.assertTrue(case[key])
+                self.assertEqual(len(case[key]), len(set(case[key])))
+
+    def test_new_comparison_inputs(self):
+        conditions = dict.fromkeys(("model", "reasoning", "tools", "permissions", "environment"), "test")
+        with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()):
+            for case_id in "MNOP":
+                case = bench.CASES[case_id]
+                brief = BENCH.parent / case["fixture"]
+                self.assertEqual(brief.read_text(encoding="utf8").splitlines()[0], case["prompt"])
+                root = Path(tmp) / case_id
+                bench.prepare(root, case_id, brief.parent, conditions, 1)
+                a, b = root / "01-A", root / "01-B"
+                self.assertEqual(bench.digest(a / "work"), bench.digest(b / "work"))
+                self.assertFalse((a / ".agents").exists())
+                skills = b / ".agents/skills"
+                self.assertEqual(list(skills.iterdir()), [skills / case["skill"]])
+                self.assertTrue((skills / case["skill"] / "SKILL.md").is_file())
+
     def test_pairs_and_rejections(self):
-        self.assertEqual(set(bench.CASES), {f"{n:02d}" for n in range(1, 11)} | set("ABCDEFGHIJKL"))
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp) / "fixture-run"
             conditions = dict.fromkeys(

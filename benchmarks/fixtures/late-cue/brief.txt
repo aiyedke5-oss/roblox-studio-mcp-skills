@@ -1,0 +1,3 @@
+Make a reload cue safe when one action replaces another. Each action can emit a single cosmetic marker.
+
+Use standalone Luau and a mock track with marker, stop and ended events. Record cue IDs, stops and releases. Start A then replace it with B before any marker. Deliver a late marker for A, two markers for B, two ended events for A and one for B. Finish with a marker for B after it ended. Also test a stop that emits ended synchronously. No Studio or external services.

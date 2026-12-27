@@ -1,0 +1,37 @@
+name: Bug report
+description: Reproduce a failure in a skill, installer, demo or check.
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use a disposable fixture. Remove account and place IDs, local paths, tokens and private assets.
+        For a security issue, follow the [security policy](https://github.com/aiyedke5-oss/roblox-studio-mcp-skills/blob/main/SECURITY.md).
+  - type: input
+    id: component
+    attributes:
+      label: Skill or component and version
+      placeholder: roblox-gui-design, v0.3.0
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Include OS, client and Studio build if relevant. Distinguish Edit, Play Client, Play Server and offline tests.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Minimal reproduction
+      description: Give the starting state, sanitized prompt or command, then the exact actions.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected and observed results
+      description: What happened on the first attempt and after a retry? Include a redacted error or measurement if available.
+    validations:
+      required: true
