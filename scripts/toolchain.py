@@ -3,12 +3,14 @@
 import hashlib
 import io
 import platform
-import shutil
 import sys
 import tarfile
 import urllib.request
 import zipfile
 from pathlib import Path
+
+MAX_ARCHIVE = 64 * 1024**2
+MAX_EXECUTABLE = 128 * 1024**2
 
 # Each entry pairs upstream release archives with their published SHA-256 digests.
 RELEASES = {
@@ -50,11 +52,20 @@ RELEASES = {
 }
 
 
+def read_limited(stream, limit):
+    data = stream.read(limit + 1)
+    if len(data) > limit:
+        raise ValueError("QA download or executable exceeds its size limit")
+    return data
+
+
 def install(target):
     if platform.machine().lower() not in ("x86_64", "amd64") or sys.platform not in ("win32", "linux"):
         raise SystemExit(
             "Supply native Luau, StyLua, actionlint and Gitleaks on PATH for this platform."
         )
+    if ".." in target.parts or any(p.is_symlink() or p.is_junction() for p in target.absolute().parents):
+        raise ValueError("Use an unlinked destination without '..'")
     target.mkdir(parents=True, exist_ok=False)
     windows = sys.platform == "win32"
     for release, (names, linux_asset, windows_asset) in RELEASES.items():
@@ -63,7 +74,9 @@ def install(target):
         url = f"https://github.com/{repo}/releases/download/{tag}/{archive}"
         print(f"Verifying {archive}", flush=True)
         with urllib.request.urlopen(url, timeout=60) as response:
-            data = response.read()
+            if not response.geturl().startswith("https://"):
+                raise ValueError("Refusing non-HTTPS redirect")
+            data = read_limited(response, MAX_ARCHIVE)
         if hashlib.sha256(data).hexdigest() != digest:
             raise SystemExit(f"Checksum mismatch for {archive}")
         zipped = archive.endswith(".zip")
@@ -71,16 +84,19 @@ def install(target):
         with zipfile.ZipFile(stream) if zipped else tarfile.open(fileobj=stream) as bundle:
             for name in names:
                 dest = target / (name + (".exe" if windows else ""))
-                member = dest.name
-                if not zipped:
-                    member = next(
-                        m for m in bundle.getmembers() if m.isfile() and Path(m.name).name == dest.name
-                    )
-                with (
-                    bundle.open(member) if zipped else bundle.extractfile(member) as src,
-                    dest.open("xb") as out,
-                ):
-                    shutil.copyfileobj(src, out)
+                # Only read an exact expected member. No archive paths reach the filesystem.
+                if zipped:
+                    member = bundle.getinfo(dest.name)
+                    src = bundle.open(member)
+                else:
+                    member = bundle.getmember(dest.name)
+                    if not member.isfile():
+                        raise ValueError(f"Expected a regular file for {name}")
+                    src = bundle.extractfile(member)
+                with src:
+                    payload = read_limited(src, MAX_EXECUTABLE)
+                with dest.open("xb") as out:
+                    out.write(payload)
                 dest.chmod(0o755)
 
 
