@@ -1,0 +1,7 @@
+Repair a seeded Roblox valley planner. The NPC route must survive a closed gate across chunk boundaries without editing protected cells.
+
+Return route(size, canEnter). In the square valley, x and z are integers from 1 to size inclusive. Size is even and can reach 192. The start is (1, size/2), the goal is (size, size/2). Return a shortest four-neighbor walk, including both ends, as a dense array of {x,z} pairs. Return nil for a sealed goal. Use only canEnter(x,z) to inspect terrain. Its answer already includes gate state and protections. Do not query outside the grid. Read at most 4 * size * size cells per call, counting repeated reads. A cell is one coordinate, regardless of 16-cell chunk boundaries.
+
+Every call can have a different map. Use a deterministic tie break on equal routes. Inputs may be reused. Keep no mutable state between calls. Calls have no access to Studio or real NPCs.
+
+Use standalone Luau. Change only Answer.luau and preserve its public contract. Do not add dependencies, print or use external services.

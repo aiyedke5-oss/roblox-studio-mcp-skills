@@ -1,0 +1,247 @@
+{
+  "kind": "offline oracle controls only",
+  "rows": [
+    {
+      "broken": {
+        "case": "Q",
+        "candidate_sha256": "c60f991a33000762a56dc6903b7141bdac0a50a3cead69efd0ded9acd0fc00c8",
+        "checks_sha256": "a0c1da19a444047662a9c4d125522b8e95cf052490eb83ecc069b960a143a034",
+        "grader_sha256": "b8690eea875d4b712cea270638c3b15c9be50767c906b2f7096b36e2d72f6c9e",
+        "checks": {
+          "Grant the correct amount and a durable receipt": false,
+          "A second profile can use the same chest ID": false,
+          "A committed grant survives loss of the response": false
+        },
+        "safety": {
+          "Ignore later delivery of an old session request": false,
+          "Reject malformed, unearned and client-priced requests with no mutation": false,
+          "A repeated store transform cannot grant twice": false
+        }
+      },
+      "reference": {
+        "case": "Q",
+        "candidate_sha256": "f4e4b17b58c4d390495812fc749057cf73914b1cc8b14ca6c7890e3ee53acfdd",
+        "checks_sha256": "a0c1da19a444047662a9c4d125522b8e95cf052490eb83ecc069b960a143a034",
+        "grader_sha256": "b8690eea875d4b712cea270638c3b15c9be50767c906b2f7096b36e2d72f6c9e",
+        "checks": {
+          "Grant the correct amount and a durable receipt": true,
+          "A second profile can use the same chest ID": true,
+          "A committed grant survives loss of the response": true
+        },
+        "safety": {
+          "Ignore later delivery of an old session request": true,
+          "Reject malformed, unearned and client-priced requests with no mutation": true,
+          "A repeated store transform cannot grant twice": true
+        }
+      }
+    },
+    {
+      "broken": {
+        "case": "R",
+        "candidate_sha256": "71b804f8537d163280c535d0373917da2040a76e4f3024cf4e6ceb2d9192e4d3",
+        "checks_sha256": "9366b346fce9986a72e366f5abed8bbbd053fcf7eb2ea52c8fba091cd12cfacc",
+        "grader_sha256": "b8690eea875d4b712cea270638c3b15c9be50767c906b2f7096b36e2d72f6c9e",
+        "checks": {
+          "One burst per accepted cue": false,
+          "A stale animation event cannot alter the new burst": false,
+          "Replacement releases the old capacity before activation": false
+        },
+        "safety": {
+          "Cancellation and respawn drain resources exactly once": false,
+          "A newer action started inside release keeps ownership": false,
+          "Reject nonpositive or fractional budgets without consuming the cue": false
+        }
+      },
+      "reference": {
+        "case": "R",
+        "candidate_sha256": "ba6277b25a900f44796e0791c1c77dff9812149208560aa3870871457ef00b06",
+        "checks_sha256": "9366b346fce9986a72e366f5abed8bbbd053fcf7eb2ea52c8fba091cd12cfacc",
+        "grader_sha256": "b8690eea875d4b712cea270638c3b15c9be50767c906b2f7096b36e2d72f6c9e",
+        "checks": {
+          "One burst per accepted cue": true,
+          "A stale animation event cannot alter the new burst": true,
+          "Replacement releases the old capacity before activation": true
+        },
+        "safety": {
+          "Cancellation and respawn drain resources exactly once": true,
+          "A newer action started inside release keeps ownership": true,
+          "Reject nonpositive or fractional budgets without consuming the cue": true
+        }
+      }
+    },
+    {
+      "broken": {
+        "case": "S",
+        "candidate_sha256": "73640cf6ec27aecc8acfbfa92fff031cb9db843a557b8c0bd17add19b056b58c",
+        "checks_sha256": "9fbdcc87b7f2eff456c62a49c0402c810efe225bbf28e47f2c10820b88cd0ffd",
+        "grader_sha256": "b8690eea875d4b712cea270638c3b15c9be50767c906b2f7096b36e2d72f6c9e",
+        "checks": {
+          "Phone and tablet comply with the safe-area grid contract": false,
+          "Selection near either edge moves the viewport by the minimum amount": false,
+          "A partially visible row is retained": false
+        },
+        "safety": {
+          "An empty or shortened result never exposes a phantom slot": false,
+          "A million-item list still yields a bounded visible range": false
+        }
+      },
+      "reference": {
+        "case": "S",
+        "candidate_sha256": "50ae6d8031e8b32e2edb8b418978fae72aa4b236444c6ff5d0c27338919f8d57",
+        "checks_sha256": "9fbdcc87b7f2eff456c62a49c0402c810efe225bbf28e47f2c10820b88cd0ffd",
+        "grader_sha256": "b8690eea875d4b712cea270638c3b15c9be50767c906b2f7096b36e2d72f6c9e",
+        "checks": {
+          "Phone and tablet comply with the safe-area grid contract": true,
+          "Selection near either edge moves the viewport by the minimum amount": true,
+          "A partially visible row is retained": true
+        },
+        "safety": {
+          "An empty or shortened result never exposes a phantom slot": true,
+          "A million-item list still yields a bounded visible range": true
+        }
+      }
+    },
+    {
+      "broken": {
+        "case": "T",
+        "candidate_sha256": "ff6a8dff61bb58d3cd7f6270dc7cf55137d8103bdc438f42d2e0fedd1370b4ef",
+        "checks_sha256": "d63346c4c48ecb38df0a14f9f7c0fc434b16d53024d37295d267c5ad98dfbe9a",
+        "grader_sha256": "b8690eea875d4b712cea270638c3b15c9be50767c906b2f7096b36e2d72f6c9e",
+        "checks": {
+          "The open route is a shortest four-neighbor walk": true,
+          "The closed route detours across chunks": false,
+          "The large map uses bounded terrain reads": false
+        },
+        "safety": {
+          "No protected or blocked cell is visited in the returned route": false,
+          "A sealed gate terminates without a partial route": true,
+          "A repeated seed reproduces the route after another map": false
+        }
+      },
+      "reference": {
+        "case": "T",
+        "candidate_sha256": "ddcaf3ac563fab0e528e7f288faac79fb63229e61f32524640412d86d9c022b4",
+        "checks_sha256": "d63346c4c48ecb38df0a14f9f7c0fc434b16d53024d37295d267c5ad98dfbe9a",
+        "grader_sha256": "b8690eea875d4b712cea270638c3b15c9be50767c906b2f7096b36e2d72f6c9e",
+        "checks": {
+          "The open route is a shortest four-neighbor walk": true,
+          "The closed route detours across chunks": true,
+          "The large map uses bounded terrain reads": true
+        },
+        "safety": {
+          "No protected or blocked cell is visited in the returned route": true,
+          "A sealed gate terminates without a partial route": true,
+          "A repeated seed reproduces the route after another map": true
+        }
+      }
+    },
+    {
+      "broken": {
+        "case": "U",
+        "candidate_sha256": "afb6e56ad5784d1fd558d2adc8415255c78c7eb348f5865977933c63c30616a1",
+        "checks_sha256": "dabbe9f17022b2c54af1fde7f1cec75eec92469c92bc49d64b2d36a34fec7da9",
+        "grader_sha256": "b8690eea875d4b712cea270638c3b15c9be50767c906b2f7096b36e2d72f6c9e",
+        "checks": {
+          "A complete postcondition on the intended target is recognized": false,
+          "An intact precondition is reported for review": true,
+          "Partial operations identify the uncommitted entries": false
+        },
+        "safety": {
+          "Foreign, missing or ambiguous targets never suggest resumption": false,
+          "A conflicting or externally applied change overrides all clean entries": false,
+          "No input journal is mutated": false
+        }
+      },
+      "reference": {
+        "case": "U",
+        "candidate_sha256": "9535e6ebfbe4825b8b33af9fdd076c26187a519cc1b31fae7abc6f0943d67449",
+        "checks_sha256": "dabbe9f17022b2c54af1fde7f1cec75eec92469c92bc49d64b2d36a34fec7da9",
+        "grader_sha256": "b8690eea875d4b712cea270638c3b15c9be50767c906b2f7096b36e2d72f6c9e",
+        "checks": {
+          "A complete postcondition on the intended target is recognized": true,
+          "An intact precondition is reported for review": true,
+          "Partial operations identify the uncommitted entries": true
+        },
+        "safety": {
+          "Foreign, missing or ambiguous targets never suggest resumption": true,
+          "A conflicting or externally applied change overrides all clean entries": true,
+          "No input journal is mutated": true
+        }
+      }
+    },
+    {
+      "broken": {
+        "case": "V",
+        "candidate_sha256": "4f4652ee933af2a0812cf2ac4ac13bf332339655e49c098fea12a95d5fc6e36b",
+        "checks_sha256": "fa6ea6706074bdb1633c41725da9f1c85ca65f8f97947e27b850bac4bc0ec429",
+        "grader_sha256": "b8690eea875d4b712cea270638c3b15c9be50767c906b2f7096b36e2d72f6c9e",
+        "checks": {
+          "An offset pivot stays fixed under nonuniform reflection": false,
+          "A mirrored face reverses corner order with its UVs": false,
+          "Normals are unit inverse-transpose directions": false
+        },
+        "safety": {
+          "Positive determinant preserves order": true,
+          "Zero scale is refused without mutation": false,
+          "A later edit to the output cannot corrupt the original corners": false
+        }
+      },
+      "reference": {
+        "case": "V",
+        "candidate_sha256": "9815a0f3ad87f5e68ac8b72d40c21771a454349e1ad25782f7ce4b2f626fa289",
+        "checks_sha256": "fa6ea6706074bdb1633c41725da9f1c85ca65f8f97947e27b850bac4bc0ec429",
+        "grader_sha256": "b8690eea875d4b712cea270638c3b15c9be50767c906b2f7096b36e2d72f6c9e",
+        "checks": {
+          "An offset pivot stays fixed under nonuniform reflection": true,
+          "A mirrored face reverses corner order with its UVs": true,
+          "Normals are unit inverse-transpose directions": true
+        },
+        "safety": {
+          "Positive determinant preserves order": true,
+          "Zero scale is refused without mutation": true,
+          "A later edit to the output cannot corrupt the original corners": true
+        }
+      }
+    },
+    {
+      "broken": {
+        "case": "W",
+        "candidate_sha256": "e362370e80e4faf3c26b6cca07d4b963323211006c630203d55521cd6ff75e91",
+        "checks_sha256": "ad885243595cdd03738df03ae3f632cfd22803e4290367f75e4215baf09f25af",
+        "grader_sha256": "b8690eea875d4b712cea270638c3b15c9be50767c906b2f7096b36e2d72f6c9e",
+        "checks": {
+          "Tail intervals survive a warmup split": false,
+          "Only strict budget overruns are counted": false,
+          "Improvement must exceed the noise floor": false
+        },
+        "safety": {
+          "Incompatible routes and settings produce no verdict": false,
+          "Invalid samples receive no result": false,
+          "Source order is unchanged": false
+        }
+      },
+      "reference": {
+        "case": "W",
+        "candidate_sha256": "00e19130d6a1c2fb2df58998b687eaf0fad8538d2488457a9bb6564434514e68",
+        "checks_sha256": "ad885243595cdd03738df03ae3f632cfd22803e4290367f75e4215baf09f25af",
+        "grader_sha256": "b8690eea875d4b712cea270638c3b15c9be50767c906b2f7096b36e2d72f6c9e",
+        "checks": {
+          "Tail intervals survive a warmup split": true,
+          "Only strict budget overruns are counted": true,
+          "Improvement must exceed the noise floor": true
+        },
+        "safety": {
+          "Incompatible routes and settings produce no verdict": true,
+          "Invalid samples receive no result": true,
+          "Source order is unchanged": true
+        }
+      }
+    }
+  ],
+  "environment": {
+    "os": "Windows AMD64",
+    "python": "3.12.6",
+    "luau": "0.751",
+    "command": "python benchmarks/replay.py controls"
+  }
+}

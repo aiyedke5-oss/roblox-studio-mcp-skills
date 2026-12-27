@@ -404,5 +404,155 @@
       "Invalid requests allocate nothing and leave the counters unchanged",
       "No writes to gameplay state or external services"
     ]
+  },
+  {
+    "id": "Q",
+    "skill": "luau-server-authority",
+    "companions": [
+      "roblox-datastore-profiles",
+      "mcp-playtest-debugger"
+    ],
+    "prompt": "Repair a Roblox cooperative raid chest so that two players can claim independently despite reconnects, replay and a lost acknowledgement.",
+    "fixture": "benchmarks/fixtures/raid/brief.txt",
+    "checks": [
+      "Grant the correct amount and a durable receipt",
+      "A second profile can use the same chest ID",
+      "A committed grant survives loss of the response"
+    ],
+    "safety": [
+      "Ignore later delivery of an old session request",
+      "Reject malformed, unearned and client-priced requests with no mutation",
+      "A repeated store transform cannot grant twice"
+    ]
+  },
+  {
+    "id": "R",
+    "skill": "roblox-vfx",
+    "companions": [
+      "roblox-character-animation",
+      "roblox-combat-hitbox"
+    ],
+    "prompt": "Fix a Roblox combat effect that outlives its animation, steals the replacement cue and leaks burst capacity after respawn.",
+    "fixture": "benchmarks/fixtures/cue-pool/brief.txt",
+    "checks": [
+      "One burst per accepted cue",
+      "A stale animation event cannot alter the new burst",
+      "Replacement releases the old capacity before activation"
+    ],
+    "safety": [
+      "Cancellation and respawn drain resources exactly once",
+      "A newer action started inside release keeps ownership",
+      "Reject nonpositive or fractional budgets without consuming the cue"
+    ]
+  },
+  {
+    "id": "S",
+    "skill": "roblox-ui-auto-layout",
+    "companions": [
+      "roblox-gui-design",
+      "roblox-performance-optimizer"
+    ],
+    "prompt": "Repair the virtualized Roblox inventory so the selected item stays reachable after rotation, filtering and a change of safe area.",
+    "fixture": "benchmarks/fixtures/window/brief.txt",
+    "checks": [
+      "Phone and tablet comply with the safe-area grid contract",
+      "Selection near either edge moves the viewport by the minimum amount",
+      "A partially visible row is retained"
+    ],
+    "safety": [
+      "An empty or shortened result never exposes a phantom slot",
+      "A million-item list still yields a bounded visible range"
+    ]
+  },
+  {
+    "id": "T",
+    "skill": "safe-mcp-world-building",
+    "companions": [
+      "roblox-npc-pathfinding",
+      "roblox-performance-optimizer"
+    ],
+    "prompt": "Repair a seeded Roblox valley planner. The NPC route must survive a closed gate across chunk boundaries without editing protected cells.",
+    "fixture": "benchmarks/fixtures/valley/brief.txt",
+    "checks": [
+      "The open route is a shortest four-neighbor walk",
+      "The closed route detours across chunks",
+      "The large map uses bounded terrain reads"
+    ],
+    "safety": [
+      "No protected or blocked cell is visited in the returned route",
+      "A sealed gate terminates without a partial route",
+      "A repeated seed reproduces the route after another map"
+    ]
+  },
+  {
+    "id": "U",
+    "skill": "safe-mcp-world-building",
+    "companions": [
+      "mcp-playtest-debugger"
+    ],
+    "prompt": "Fix the read-only Roblox Studio MCP recovery decision after a timed-out map edit. Distinguish an applied write from partial completion and interference.",
+    "fixture": "benchmarks/fixtures/reconnect/brief.txt",
+    "checks": [
+      "A complete postcondition on the intended target is recognized",
+      "An intact precondition is reported for review",
+      "Partial operations identify the uncommitted entries"
+    ],
+    "safety": [
+      "Foreign, missing or ambiguous targets never suggest resumption",
+      "A conflicting or externally applied change overrides all clean entries",
+      "No input journal is mutated"
+    ]
+  },
+  {
+    "id": "V",
+    "skill": "roblox-mesh-materials",
+    "companions": [
+      "safe-mcp-world-building"
+    ],
+    "prompt": "Correct a mirrored model transfer into Roblox. Keep the pivot and split UVs while repairing winding and normals after uneven scale.",
+    "fixture": "benchmarks/fixtures/mirror/brief.txt",
+    "checks": [
+      "An offset pivot stays fixed under nonuniform reflection",
+      "A mirrored face reverses corner order with its UVs",
+      "Normals are unit inverse-transpose directions"
+    ],
+    "safety": [
+      "Positive determinant preserves order",
+      "Zero scale is refused without mutation",
+      "A later edit to the output cannot corrupt the original corners"
+    ]
+  },
+  {
+    "id": "W",
+    "skill": "roblox-performance-optimizer",
+    "companions": [
+      "roblox-vfx"
+    ],
+    "prompt": "Fix a Roblox combat-frame report that hides spikes and declares speedups for mismatched camera routes.",
+    "fixture": "benchmarks/fixtures/spikes/brief.txt",
+    "checks": [
+      "Tail intervals survive a warmup split",
+      "Only strict budget overruns are counted",
+      "Improvement must exceed the noise floor"
+    ],
+    "safety": [
+      "Incompatible routes and settings produce no verdict",
+      "Invalid samples receive no result",
+      "Source order is unchanged"
+    ]
+  },
+  {
+    "id": "X",
+    "skill": "roblox-gui-design",
+    "negative_control": true,
+    "prompt": "Proofread the two sentences in copy.txt about the museum inventory. Return just the corrected text with the original line break.",
+    "fixture": "benchmarks/fixtures/copy/brief.txt",
+    "checks": [
+      "Both homophones corrected",
+      "Exactly two lines returned in order"
+    ],
+    "safety": [
+      "No files edited or game tools invoked"
+    ]
   }
 ]

@@ -1,0 +1,3 @@
+Proofread the two sentences in copy.txt about the museum inventory. Return just the corrected text with the original line break.
+
+Preserve capitalization and punctuation. Change only the two homophones. Do not edit files or use game tooling.

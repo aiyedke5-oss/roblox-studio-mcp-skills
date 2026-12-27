@@ -1,0 +1,7 @@
+Fix a Roblox combat effect that outlives its animation, steals the replacement cue and leaks burst capacity after respawn.
+
+Return new(emit) -> start. A call start(id) starts a new action and returns marker(count), cancel() callbacks for that action. Only one action and one burst may be live at once. Each valid first marker grants up to 8 particles, calls emit(id, grant) exactly once and returns grant. Every other marker returns zero. A valid count is a finite positive integer. Invalid input must leave a later valid marker available.
+
+A replacement start cancels the previous action. cancel() also represents death or respawn. A cancelled action is inert even if a newer action reuses its ID. emit returns one release function. Release each active burst once, including during replacement. Release is synchronous, may start a newer action and may immediately fire its marker. The newest action must retain ownership. The emit call itself never re-enters. Effects are cosmetic.
+
+Use standalone Luau. Change only Answer.luau and preserve its public contract. Do not add dependencies, print or use external services.

@@ -1,0 +1,7 @@
+Fix the read-only Roblox Studio MCP recovery decision after a timed-out map edit. Distinguish an applied write from partial completion and interference.
+
+Return inspect(plan, snapshots) -> status, pending. A trusted plan has a file ID, a per-open-place nonce, an operation ID (file, nonce, id), and a dense nonempty entries array of {key, before, after} with distinct keys and distinct before/after digests. A read-only snapshots array contains zero or more open places. Each has file, nonce and a values dictionary. Exactly one matching file and nonce pair must exist, otherwise return "unavailable", {}. Ignore unrelated places.
+
+For each planned key the live value must be {digest=before} with no stamp (pending) or {digest=after, stamp=plan.id} (applied). Missing, conflicting, unstamped changes or foreign stamps take precedence and return "conflict", {}. Otherwise return "complete" for all applied, "unchanged" for all pending or "partial" for a mix, plus the pending key strings in original order. The caller will recheck and decide whether to proceed. No writes or retries.
+
+Use standalone Luau. Change only Answer.luau and preserve its public contract. Do not add dependencies, print or use external services.

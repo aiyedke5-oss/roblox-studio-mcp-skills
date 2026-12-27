@@ -1,0 +1,7 @@
+Repair the virtualized Roblox inventory so the selected item stays reachable after rotation, filtering and a change of safe area.
+
+Return layout(width, height, left, right, top, bottom, count, scroll, selected). Inputs are logical integer pixels. Insets and count are nonnegative. After safe insets and a 56 px header, the viewport is at least 72 by 80. Items occupy equal 80 px rows. Each column takes at least 72 px. Use as many full columns as fit up to a maximum of eight. Items fill rows from the left.
+
+Return four integers columns, offset, first, last. Clamp scroll to the valid pixel range. If selected is a valid one-based item index, adjust the offset just enough to show its complete row. The inclusive first and last visible item indices include partially visible rows, with no overscan. For zero items, return offset, first and last all zero. Invalid or nil selections are ignored. Use constant space and time in item count.
+
+Use standalone Luau. Change only Answer.luau and preserve its public contract. Do not add dependencies, print or use external services.

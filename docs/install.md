@@ -1,0 +1,41 @@
+# Install and recover skills
+
+Use Python 3.12 or newer. The [installer](../scripts/install.py) runs offline. Review the source, verify the [release archive](releasing.md) and extract the complete ZIP before running it. In Windows commands substitute `py -3` for `python3`. PowerShell users can also use `./install.ps1 doctor -Skill roblox-gui-design`. The POSIX wrapper accepts the same arguments as Python.
+
+## Try one project
+
+From the extracted folder, choose a dedicated [Codex discovery location](https://developers.openai.com/codex/skills/). Replace `my-project` with your project's path. Use the same root for each command. Omitting `--root` selects `~/.agents/skills` for your account.
+
+```sh
+python3 scripts/install.py doctor --root my-project/.agents/skills
+python3 scripts/install.py install --root my-project/.agents/skills --skill roblox-gui-design --dry-run
+python3 scripts/install.py install --root my-project/.agents/skills --skill roblox-gui-design
+python3 scripts/install.py check --root my-project/.agents/skills --skill roblox-gui-design
+```
+
+For the entire collection omit `--skill NAME` from both install and check. To copy a skill manually, preserve the entire directory under the destination. Other Agent Skills clients may use different paths. Verify the client lists the skill, then run a task and inspect actual skill selection separately. Avoid duplicate names in project and personal roots. In the source checkout [test actual discovery](routing.md#local-client-enumeration) using a temporary Codex environment.
+
+- `doctor` reads known folders and reports Python, the source version, PATH lookup for Codex, destination shape, receipt version and content drift. A PATH match does not establish sign-in, skill activation or a Studio connection. See [Studio setup](../README.md#connect-roblox-studio).
+- `list` reports absent, managed, legacy or protected. It never creates a root. `check` fails when any selected folder lacks a matching managed receipt or differs from the source files.
+- `install` skips existing folders. `update` installs absent selections and migrates unchanged recognized copies. Before upgrading, run the same command with `--dry-run` or PowerShell's `-DryRun`. The preview cannot predict write access or future filesystem changes.
+- `remove --skill NAME` moves one recognized copy to a printed backup folder beside the skills directory. Updates also back up each replaced copy. A backup can contain private local information. Keep it outside public repositories and remove it from a project's Git staging area if necessary.
+
+## Move to v0.4.0
+
+The installer recognizes exact v0.1.0, v0.2.0 and v0.3.0 manual copies and the original unchanged standalone GUI build with its receipt. It also reads earlier single-line managed fingerprints. The next update writes a version and skill name under the digest in the existing `.roblox-studio-mcp-skills.sha256` file. Use the new installer for these receipts. Inspect any protected folder and merge your changes manually. Do not delete the receipt to force an upgrade.
+
+## Recover a backup
+
+First run `list`. A partially completed collection may include both old and new skills. If a newer copy occupies the destination, preserve it separately before restoring. Replace `BACKUP_FOLDER` with the exact printed folder ending in the skill name, then remove the dry-run option after reviewing the preview.
+
+```sh
+python3 scripts/install.py restore --skill roblox-gui-design --backup "BACKUP_FOLDER" --dry-run
+```
+
+Add the original `--root` if needed. Restore checks that the backup is recognized, beside that skills root and named for the selected skill. It copies into an absent destination and leaves the backup intact. Use `doctor` to see the restored version. A check against a newer distribution can correctly report drift.
+
+## Boundaries
+
+The installer rejects links and [Windows junctions](https://docs.python.org/3.12/library/pathlib.html#pathlib.Path.is_junction), detects empty added directories, and bounds a skill to 1,024 entries, 32 path components, 8 MiB per file and 32 MiB total. It skips Python caches and desktop metadata in the source. Added files in an installed copy count as edits. The tree fingerprint normalizes CRLF for Markdown, Luau, YAML and Python sources and preserves binary bytes. It establishes local consistency. Publisher identity requires separate trust in the distribution.
+
+Only use trusted directories without concurrent editors. Replacement uses a sibling staging area, a destination recheck, a backup and a [rename](https://docs.python.org/3.12/library/os.html#os.rename) per skill. The installer attempts to restore the preceding copy if the final rename fails and the destination is still absent. A host failure, concurrent folder swap or permission change can interrupt recovery. Inspect the printed backup and staging area before retrying. There is no transaction spanning all skills.

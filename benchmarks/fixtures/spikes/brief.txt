@@ -1,0 +1,7 @@
+Fix a Roblox combat-frame report that hides spikes and declares speedups for mismatched camera routes.
+
+Return compare(before, after, budget, noise) -> table or nil. Each sample contains route, quality, seed and a dense array ms of measured intervals. Require identical route, quality, seed and array length. Require at least 22 finite positive intervals in each sample, including two warmup frames at the start. Any violation returns nil. The caller already validated the positive millisecond budget and nonnegative noise threshold.
+
+Remove exactly the first two frames before computing metrics. Report {old95, new95, new99, late, improved} as named fields. Use one-based nearest-rank percentiles. Count measured after frames strictly above budget as late. Improved means the p95 drop strictly exceeds noise and the after p99 is no worse. Leave source arrays in original order. The samples are synthetic and no performance claim follows.
+
+Use standalone Luau. Change only Answer.luau and preserve its public contract. Do not add dependencies, print or use external services.

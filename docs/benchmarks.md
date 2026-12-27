@@ -1,22 +1,116 @@
-# Paired benchmark protocol
+# Benchmark dashboard
 
-[Twenty-six cases](../benchmarks/cases.json) specify inputs, identical task prompts, checks and safety criteria before evaluation. Prepare a reviewed, de-identified offline fixture as specified by the selected case. Case 04 includes a deliberately broken [input](../benchmarks/fixtures/credit/Credit.luau) and a separate [oracle](../benchmarks/check_credit.luau). Other cases require building or supplying the listed fixtures. A case definition alone is not a run.
+The [catalog](../benchmarks/cases.json) contains **34 tasks**. Four have historical agent comparisons. One was scored and three were reviewed qualitatively. The latest release adds executable tests for seven harder repairs and a negative discovery control. Their model comparisons remain **NOT RUN**.
 
-Use Python 3.12+ from the repository root. Select a new output path **outside** the checkout and outside the fixture. Replace the quoted example settings with the actual settings.
+| Cases | Measurement | Evidence |
+| --- | --- | --- |
+| 04 · credit repair | Three pairs, 3/3 successful in each arm, no demonstrated advantage | [Pilot](../benchmarks/results/credit-pilot.json) and [repeats](../benchmarks/results/credit-repeats.json) |
+| J · favorite toggle | One explicit pair, both worked. Only B handled reduced motion in source | [Observations](#favorite-toggle--case-j--2026-12-25) |
+| K and L · full screens | One explicit pair each, including visual defects and a separate revision | [Studio captures](visual-trials.md) |
+| 01–03, 05–10, A–I, M–P | No paired model scores | [Component exercises](verification.md) |
+| Q–W · offline repairs | Seven broken inputs and seven author-written controls replayed. No agents involved | [Raw checks and hashes](../benchmarks/results/controls.json) |
+| X · adjacent task | Implicit discovery negative control, NOT RUN | [Brief](../benchmarks/fixtures/copy/brief.txt) |
+
+There is no new isolated model comparison in this release. A shared development checkout exposes answer keys and earlier solutions. To measure automatic selection, supply fresh, isolated clients with an observable skill-read trace. The [local routing helper](routing.md) only recommends a sequence.
+
+## Reproduce the grader checks
+
+Run from the checkout with Python 3.12+ and the trusted [Luau CLI](testing.md) on PATH.
 
 ```sh
-python3 benchmarks/run.py prepare ../credit-study 04 benchmarks/fixtures/credit --model "model ID" --reasoning "level" --tools "file read only" --permissions "read-only" --environment "offline Luau, same CLI" --repeats 3
-python3 benchmarks/run.py score ../credit-study
+python benchmarks/replay.py controls
+python -m unittest discover -s tests -p test_benchmark.py -v
 ```
 
-Between commands, complete these steps.
+The first command runs each input and reference independently against the [grading functions](../benchmarks/oracles/grade.luau). A broken example must fail at least one criterion and its reference must pass every criterion. The test suite compares the individual results and digests to the recorded values. Historical score replay also checks the original fixture hash. None of this measures the effect of skills.
 
-1. Review `protocol.json`. Use the same model revision, effort, available tools, policy, time limit, device, graphics, latency, build, clock and seed across arms. Freeze any quantitative threshold (for example baseline noise for case 10) in the environment record before either run. Keep benchmark files and the oracle hidden from subjects.
-2. Start a new independent session per arm in its own `work` copy. Alternate AB then BA across trials. Use separate clean user environments without other copies of the skill or memory. The sibling `.agents/skills` contains the selected skill only for B. Configure discovery at that session root or load that file explicitly as part of B's setup. Never expose another session's workspace. Verify actual skill use. Deliver the exact `prompt` field to both. The harness stages files, it does not provide a sandbox or invoke a model.
-3. For Studio, reopen an untouched local fixture per session and verify its initial state. Count all Studio MCP calls including errors and retries. Measure wall time across the same task interval, excluding external grading. Record usage only if reported by the runtime. Use `"N/A"` for unknown tokens. Discard neither failed runs nor adverse observations. Keep blocked trials separately as NOT RUN. Never fill missing evidence with passes.
-4. Review outputs before executing isolated tests. Compare protected state and the final diff. Record each unauthorized object or file change once. For case 04 copy the reviewed candidate as Credit.luau and check_credit.luau into a fresh isolated directory. Run `luau check_credit.luau` there. Lines 1–4 grade function checks and 5–6 grade safety.
-5. Complete each `observation.json` with unique session ID, actual skill use, Boolean outcomes, evidence location or redacted values and measured counts. Optional blind reviewer scores range from 1 (broken), 3 (usable with defects) to 5 (maintainable code or clear visual hierarchy with no observed defects). Use N/A when not applicable. Subject self-ratings do not count.
-6. Run score once. It refuses incomplete pairs and existing results. `results.json` preserves raw observations and arithmetic means by arm. Success requires every check and safety item plus zero unintended changes. Compare paired differences and spread across repeats. Never pool unlike tasks or infer a general effect from one pair.
+| Case and starting files | What the checks exercise | Broken input | [Reference](../benchmarks/results/controls.json) |
+| --- | --- | ---: | ---: |
+| [Q · raid chest](../benchmarks/fixtures/raid/brief.txt) | Independent profiles, committed but lost response, transform replay and forged fields | 0/6 | [6/6](../benchmarks/controls/Q.luau) |
+| [R · cue pool](../benchmarks/fixtures/cue-pool/brief.txt) | Reentrant replacement, late markers, repeated cancellation and bounded grants | 0/6 | [6/6](../benchmarks/controls/R.luau) |
+| [S · inventory](../benchmarks/fixtures/window/brief.txt) | Safe insets, rotation, scrolling, filtering and a million-item window | 0/5 | [5/5](../benchmarks/controls/S.luau) |
+| [T · valley](../benchmarks/fixtures/valley/brief.txt) | Closed gates, deterministic detours, sealed destination and a 192 × 192 read budget | 2/6 | [6/6](../benchmarks/controls/T.luau) |
+| [U · reconnect](../benchmarks/fixtures/reconnect/brief.txt) | Postconditions, ambiguous Studio targets, partial completion and outside edits | 1/6 | [6/6](../benchmarks/controls/U.luau) |
+| [V · model transfer](../benchmarks/fixtures/mirror/brief.txt) | Mirrored winding, UV order, pivot and normal transformation | 1/6 | [6/6](../benchmarks/controls/V.luau) |
+| [W · frame spikes](../benchmarks/fixtures/spikes/brief.txt) | Percentiles, incompatible captures and noise thresholds | 0/6 | [6/6](../benchmarks/controls/W.luau) |
+
+In total the seven broken examples passed 4 of 41 individual criteria. The seven author-written references passed 41 of 41. Each case includes safety checks. This contrast verifies the grader on selected examples only.
+
+These are deterministic Luau inputs. Q simulates conflicting transforms and stale sessions. R uses synchronous callbacks. S checks layout arithmetic. T uses a grid. U and V inspect plain tables. W uses synthetic times. Real network behavior, rendered UI, 3D navigation, MCP availability, file import and device performance require separate tests. Sampled assertions do not prove general correctness or algorithmic complexity.
+
+## Stage a comparison
+
+Choose a fresh path outside the repository and fixture. Supply actual settings in place of the examples. Use an approved local copy for any Studio test. For 04 the [input](../benchmarks/fixtures/credit/Credit.luau) and [grader](../benchmarks/check_credit.luau) are separate. Use the unmodified bundled fixture for 04 and K–X. Earlier catalog entries without a file require a reviewed fixture matching the definition. The runner ignores Python cache directories in the source skills and rejects them in fixtures.
+
+```sh
+python benchmarks/run.py prepare ../raid-study Q benchmarks/fixtures/raid --model "model and revision" --reasoning "level" --tools "local files and Luau" --permissions "write Answer.luau only" --environment "client version, clean image digest, seed" --arms ABCD --repeats 4 --budget 600
+python benchmarks/run.py verify ../raid-study
+```
+
+Keep the staged packets unchanged. The read-only `verify` command checks the packet inventory, input digests and protocol digest in each evaluation record. Check the digest against an independently retained copy before starting. The scorer repeats the packet checks. Archive submissions and reviewer notes separately. A mismatch means the study requires investigation before reusing any measurement.
+
+| Arm | Staged content | Session preparation |
+| --- | --- | --- |
+| A | Fixture only | Baseline with no repository skills |
+| B | Primary skill | Explicitly load that entry point |
+| C | Primary and listed companions | Explicitly load each in the order shown in the protocol. Available for Q–W |
+| D | All repository skills | Enable normal discovery. Give no skill hint |
+
+Use `AB` by default, `AD` for discovery only, or `ABC`, `ABD` or `ABCD`. X requires `AD`. The [runner](../benchmarks/run.py) stores the budget in seconds, settings, input and skill digests, expected outcomes and session order in `protocol.json`. The schedule follows a [balanced order design](https://www.jstatsoft.org/article/view/v029c01). Use multiples of two, six and four repeats for two, three and four arms respectively. Shorter runs lack full balance. Do not batch every A before every B.
+
+1. Review the task, all thresholds, initial state, evidence plan and permitted changes before the first run. Freeze the harness revision, tool versions, time budget, client settings and device profile. Treat settings as evaluator attestations. The harness cannot enforce an external runtime limit or certify a model build.
+2. Follow `order`. Copy **only the contents of one numbered folder**, including its hidden `.agents` directory if present, into the same neutral project path in a fresh isolated environment. Keep the checkout, other sessions, protocol, records, graders and controls inaccessible. Restrict network access to the approved runtime. Use a fresh user profile and disable carried memory, unplanned skills and shared caches. Never launch subjects from the evaluator directory. Staging creates packets, while OS isolation and model invocation belong to the operator.
+3. Start the client in the project root. Check the actual skill inventory including inherited, bundled and user sources. Record the [client version and discovery settings](https://learn.chatgpt.com/docs/build-skills). Provide explicit activation only in B and C during setup. Send the identical task text from `work/brief.txt` when present or the case prompt otherwise. Capture actual skill reads through observable tool or invocation events. Metadata visibility and self-reports alone cannot establish activation.
+4. Archive the first submission and the final diff. Use the same clock interval from task delivery through final submission, excluding independent grading. Use the same predeclared feedback policy in each session. Record adverse outcomes. A failure to deliver by the budget is a failed attempt. A missing prerequisite before a trial begins is NOT RUN. Do not convert unavailable measurements into passes.
+5. Review submitted source, dependencies and protected state before execution. Run grading in a separate disposable environment without secrets, network or real game data. For Q–W copy only the reviewed answer into a fresh grading folder. The [replay utility](../benchmarks/replay.py) uses a temporary directory, five-second process limit and a 4 KiB output cap. It offers no OS sandbox or memory limit. Reject unsafe code without executing it. Grading prints Booleans and hashes. A failed criterion returns status 1. A tool error requires investigation.
+
+```sh
+python benchmarks/replay.py grade Q ../reviewed/Answer.luau --reviewed
+```
+
+For case 04, copy a reviewed `Credit.luau` and `check_credit.luau` into a clean directory and run `luau check_credit.luau`. The first four outputs are behavior checks, the other two are safety checks. For X the expected edits are “its” and “there”. Record any unrelated skill reads. For Studio use identical fresh local copies and inspect actual client and server outcomes.
+
+## Blind review of Q–W
+
+The optional [masking helper](../benchmarks/blind.py) prepares independently labeled copies and verifies returned grades. It never runs submitted code. Decide in advance whether to evaluate the first or final submission. Preserve both versions. Use a fresh study for a different grading pass.
+
+1. Keep the original packets unchanged. Set each record's status to `RUN` or document a genuine `NOT RUN` as described below. In a new `reviewed` directory inside the study, place one inspected answer per started session, for example `reviewed/01-A.luau` and `reviewed/01-B.luau`. These files must match the approved submissions byte for byte. An unsafe or missing submission is still a failed attempt. If any started session lacks an approved file, keep the failure in the ordinary records and report the incomplete masked review. Never substitute a control answer.
+2. Run the command below. It requires all approved answers and refuses existing output. Save a trusted copy of `key.json` with the protocol. Its random labels bind each answer to the grader, criterion code and study. Keep the key, parent directory, arm names and execution traces away from reviewers.
+
+```sh
+python benchmarks/blind.py prepare ../raid-study
+```
+
+3. Provide the reviewer only an isolated copy of `masked`. Each randomly named directory contains `brief.txt` and `Answer.luau`. Apply the same rubric to every answer and record ratings by label before revealing grades. Record disclosures in answers or recognition of a solution. Labels cannot guarantee blindness. Do not silently edit a submission to hide clues.
+4. A separate evaluator can replay each reviewed answer in an isolated grading environment. Replace `LABEL` with the generated directory name. The optional output file must be new. A failed criterion still produces a grade and exits 1. Keep such results. A tooling error requires investigation.
+
+```sh
+python benchmarks/replay.py grade Q ../masked/LABEL/Answer.luau --reviewed --output ../grades/LABEL.json
+```
+
+5. Return the grader JSON files to the study's private `grades` directory. Unmask after ratings have been recorded. Fill in the evaluator records using the preserved key, including independent ratings and trace references. Run the read-only check below before scoring. It compares all labels, packet contents, digests, Boolean grades and corresponding evaluator records. It rejects swapped grades and incomplete sets. Keep the output and any discrepancy in the audit record.
+
+```sh
+python benchmarks/blind.py verify ../raid-study
+```
+
+The consistency check cannot authenticate the grader, prove reviewer independence or rule out fabrication by an operator controlling all files. Retain protected originals, compare their digests and independently replay a sample. [The integration test](../tests/test_benchmark.py) uses authored positive and negative controls only.
+
+## Record and score
+
+Complete the evaluator-only `records/01-A.json` and corresponding files. Existing v0.3.0 paired protocols still use their original observation paths. Preserve the exact protocol bytes. A digest catches accidental drift and does not authenticate records.
+
+- Set `status` to `RUN` and enter a unique de-identified `session_id`. Record repository skills actually read as `skills_read`, using an empty array for observed non-use. Link redacted trace references, artifact digests, steps and observations in `evidence`. For an unstarted trial set only `status` to `NOT RUN` and `evidence` to the reason. Keep inconclusive or contaminated runs outside scored sets and preserve the failure record.
+- Set each check and safety item to a Boolean using the reviewed grader results or documented measurements. Set `first_attempt` true only if the initial submission passed the complete criteria. Enter measured `seconds`, all `mcp_calls` including retries, `tool_errors`, distinct unauthorized changes in `unintended_changes`, previously working behaviors broken in `regressions`, and `serious_failures` such as granting another player's item. Count one incident once per relevant category.
+- Leave optional measurements at `"N/A"` unless observed. Use actual runtime `tokens`, a Boolean `cleanup` against a defined baseline and measured `p95_ms` from the same scene and route. For independent ratings, randomize neutral artifact labels, withhold treatment names and apply the same rubric. Rate `code_quality` from 1 for unsafe or unmaintainable through 3 for usable with duplication to 5 for clear ownership and tested failure handling. Rate `visual_quality` from 1 for unusable through 3 for readable with evident defects to 5 for consistent hierarchy, clear states and usable interactions at every breakpoint. See [visual review](../skills/roblox-ui-auto-layout/references/visual-style/review.md).
+
+```sh
+python benchmarks/run.py score ../raid-study
+```
+
+`results.json` retains raw observations, completed and blocked counts, means, assertion totals and paired differences from A for matching trials. Positive time deltas mean slower completion. Missing optional measurements propagate to N/A. Success requires all checks and safety criteria, zero unauthorized changes, regressions and serious failures, no failed cleanup and completion within budget. Activation is reported separately. A missed skill can still yield a working answer. A D match requires the primary skill, or zero collection reads for X. A B or C match requires the entire requested set. Record unrelated selections as well. The scorer refuses incomplete records, unexpected skills or reused sessions and never overwrites results. Publish redacted failures alongside successes. Analyze each case separately.
+
+This design draws on [OpenAI's skill evaluation examples](https://developers.openai.com/blog/eval-skills) for explicit and implicit selection plus negative controls, [evaluation best practices](https://developers.openai.com/api/docs/guides/evaluation-best-practices) for task-specific grading and [agent evaluation guidance](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents) for repeated trials and independent outcomes.
 
 ## Observed pilot · 2026-12-25
 
