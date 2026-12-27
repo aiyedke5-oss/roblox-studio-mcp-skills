@@ -1,11 +1,13 @@
 # Verification guide
 
+For this release start with the [engineering report](v0.4.0.md), [two-client and single-player probes](qa.md) and [game walkthrough](../demo/tidebound/README.md). The earlier fixtures below remain available for targeted checks.
+
 ## Offline suite
 
 Use Python 3.12, PyYAML, Git, PowerShell 7 and Bash. The QA toolchain uses Luau CLI, StyLua, actionlint and Gitleaks. From the repository root with a **new** temporary path for tools, for example in PowerShell in an activated virtual environment, run the following.
 
 ```powershell
-python -m pip install PyYAML==6.0.5
+python -m pip install --require-hashes --only-binary :all: -r .github/workflows/qa-requirements.txt
 $bin = Join-Path ([IO.Path]::GetTempPath()) ("skill-tools-" + [guid]::NewGuid())
 python scripts/toolchain.py $bin
 $env:PATH = "$bin$([IO.Path]::PathSeparator)$env:PATH"
@@ -46,7 +48,7 @@ The offline suites can also run in isolated Studio by mapping their relative mod
 
 Run `python scripts/studio_fixture.py all` to print an Edit command for 15 test ModuleScripts. It reads fixed paths and only prints source. Review the generated command and run it once through authorized Edit execution in a new unpublished test place. It stages modules off-tree and refuses an existing TestKit. Alternatively choose one pack with `world`, `kiln`, `combat`, `animation`, `ui` or `performance`. For multiple packs use all in a fresh file. Skip manual module installation for the packs already present.
 
-Run the [boardwalk](../tests/studio/boardwalk.luau) and [mesh](../tests/studio/mesh.luau) checks in Edit. Use a separate copy for [Kiln](kiln.md). Run [systems](../tests/studio/systems.luau) on Play Server after combat and navigation with the combat pack. Run [animation and effects](../tests/studio/animation.luau) on Play Client with the animation pack. See the [GUI probes](../tests/README.md) for the two in-memory client bundles. The [field report](field-report.md) records the latest conditions and untested paths.
+Run the [boardwalk](../tests/studio/boardwalk.luau) and [mesh](../tests/studio/mesh.luau) checks in Edit. Use a separate copy for [Kiln](kiln.md). Run [systems](../tests/studio/systems.luau) on Play Server after combat and navigation with the combat pack. Run [animation and effects](../tests/studio/animation.luau) on Play Client with the animation pack. See the [GUI probes](../tests/README.md) for the two in-memory client bundles. The [field report](field-report.md) records the v0.3.0 conditions and untested paths.
 
 ### Fixture map
 

@@ -2,7 +2,9 @@
 
 import hashlib
 import json
+import os
 import re
+import shutil
 import subprocess
 import tempfile
 import zlib
@@ -120,6 +122,9 @@ GUI_CAPTURES = {
     "update-log.png": "2476445f1d806f168584520720c006c09f961e329a9c491160688195ffa14d7b",
     "hud.png": "d8a45f86df40456f06104bf35a8b3cb29203d697d106636e8ac15dc3422061be",
 }
+TIDEBOUND_IMAGES = {
+    "Icons.png": "0eaf7774db498f45ac9b912dafd3dce3d8d687f95be9c4105d96512821ce61b7",
+}
 
 
 def showcase_files():
@@ -131,11 +136,13 @@ def showcase_files():
     return known
 
 
-def file_limit(path):
+def file_limit(path, *, data=None):
     if path.is_relative_to(ROOT / "showcase") and path != ROOT / "showcase/README.md":
         check(path in showcase_files(), f"Unlisted media: {path}")
-        check(path.stat().st_size < 10_000_000, path)
-        data = path.read_bytes()
+        if data is None:
+            check(path.stat().st_size < 10_000_000, path)
+            data = path.read_bytes()
+        check(len(data) < 10_000_000, path)
         if path.suffix == ".gif":
             check(data[:6] == b"GIF89a" and data[-1:] == b";", path)
         elif path.suffix == ".mp4":
@@ -143,20 +150,25 @@ def file_limit(path):
         else:
             check(data.startswith(b"\xff\xd8") and data.endswith(b"\xff\xd9"), path)
         return 10_000_000
-    if path.is_relative_to(ROOT / "docs/images/gui"):
+    if path.parent == ROOT / "demo/tidebound" and path.name in TIDEBOUND_IMAGES:
+        expected, limit = TIDEBOUND_IMAGES[path.name], 512 * 1024
+    elif path.is_relative_to(ROOT / "docs/images/gui"):
         check(path.parent == ROOT / "docs/images/gui" and path.name in GUI_CAPTURES, path)
         expected, limit = GUI_CAPTURES[path.name], 2 * 1024 * 1024
     elif path.parent == ROOT / "benchmarks/fixtures/mothpost" and path.name in ILLUSTRATIONS:
         expected, limit = ILLUSTRATIONS[path.name], 3 * 1024 * 1024
     else:
         return 512 * 1024
-    check(path.stat().st_size <= limit, path.name)
-    check(hashlib.sha256(path.read_bytes()).hexdigest() == expected, path.name)
+    if data is None:
+        check(path.stat().st_size <= limit, path.name)
+        data = path.read_bytes()
+    check(len(data) <= limit and hashlib.sha256(data).hexdigest() == expected, path.name)
     return limit
 
 
-def privacy_check(path):
-    data = path.read_bytes()
+def privacy_check(path, *, data=None):
+    if data is None:
+        data = path.read_bytes()
     if path.suffix.lower() != ".png":
         check(not PRIVATE.search(data), f"Review possible private data in {path.name}")
         return
@@ -189,7 +201,13 @@ def inspect_files(files, scratch):
     edges = {}
     luau = []
     for path in files:
-        check(not path.is_symlink() and path.resolve().is_relative_to(ROOT), path)
+        ancestors = (ROOT / rel for rel in reversed(path.relative_to(ROOT).parents))
+        check(
+            not any(parent.is_junction() or parent.is_symlink() for parent in ancestors)
+            and not path.is_symlink()
+            and path.resolve().is_relative_to(ROOT),
+            path,
+        )
         check(0 < path.stat().st_size <= file_limit(path), f"Empty or oversized file {path}")
         privacy_check(path)
         if path.suffix == ".json":
@@ -238,7 +256,9 @@ def inspect_files(files, scratch):
                 found.add(node)
                 pending.extend(edges.get(node, []))
         for p in files:
-            if p.is_relative_to(folder) and p.suffix in (".md", ".luau", ".jpg", ".png", ".py"):
+            if p.is_relative_to(folder) and p.suffix in (
+                ".md", ".luau", ".jpg", ".png", ".py", ".json"
+            ):
                 check(p in found, f"Unreachable from SKILL.md: {p}")
     return luau
 
@@ -251,6 +271,25 @@ def shared_resources():
             check(path.read_bytes() == canonical, f"Standalone copy differs: {path}")
 
 
+def scan_secrets(files):
+    # Mirror precisely what we validated, including untracked candidates. Git-ignored
+    # scratch files, tool installs and local test captures do not belong in the scan.
+    with tempfile.TemporaryDirectory() as directory:
+        stage = Path(directory).resolve()
+        for path in files:
+            relative = path.relative_to(ROOT)
+            check(relative.parts[0] != ".scratch", "Private scratch files are tracked")
+            check(path.name not in {".gitleaks.toml", ".gitleaksignore"}, "Unexpected scan override")
+            target = stage / relative
+            target.parent.mkdir(exist_ok=True, parents=True)
+            shutil.copyfile(path, target)
+        env = {k: v for k, v in os.environ.items() if not k.upper().startswith("GITLEAKS_")}
+        subprocess.run(
+            ["gitleaks", "dir", "--redact", "--no-banner", "--ignore-gitleaks-allow", "."],
+            cwd=stage, env=env, timeout=120, check=True,
+        )
+
+
 def main():
     listing = subprocess.check_output(
         ["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard"], cwd=ROOT
@@ -261,7 +300,12 @@ def main():
     check(len(descriptions) == len(EXPECTED), "Duplicate descriptions")
     shared_resources()
     check(showcase_files() <= set(files), "Missing showcase media")
-    from install import NAMES
+    for name in TIDEBOUND_IMAGES:
+        check(ROOT / "demo/tidebound" / name in files, f"Missing Tidebound image: {name}")
+    if __package__:
+        from .install import NAMES
+    else:
+        from install import NAMES
 
     check(set(NAMES) == EXPECTED and len(NAMES) == len(EXPECTED), "Installer catalog differs")
     readme = (ROOT / "README.md").read_text(encoding="utf8")
@@ -270,15 +314,21 @@ def main():
     with tempfile.TemporaryDirectory() as tmp:
         units = inspect_files(files, Path(tmp))
         print(f"{len(EXPECTED)} skills, {len(files)} files, {len(units)} Luau units", flush=True)
-        run("luau-compile", "--null", *units)
+        # Keep fully qualified command lines below Windows process limits.
+        for index in range(0, len(units), 60):
+            run("luau-compile", "--null", *units[index : index + 60])
     run("stylua", "--check", "demo", "skills", "tests", "benchmarks")
     # The standalone analyzer has no Roblox engine type environment.
-    suites = ("logic", "profiles", "ui", "systems", "mesh", "animation", "frames")
+    suites = (
+        "logic", "profiles", "ui", "systems", "mesh", "animation", "frames",
+        "encounter", "curves", "expedition", "pulse",
+    )
     logic = [f"tests/{name}.luau" for name in suites]
     run(
         "luau-analyze",
         *logic,
         SKILLS / "roblox-ui-auto-layout/assets/templates/ResponsiveLayout.luau",
+        SKILLS / "roblox-ui-auto-layout/assets/templates/WindowGrid.luau",
         SKILLS / "roblox-mesh-materials/assets/templates/Lathe.luau",
         SKILLS / "roblox-mesh-materials/scripts/export_urn.luau",
         SKILLS / "roblox-character-animation/assets/templates/CueGate.luau",
@@ -300,7 +350,7 @@ def main():
     )
     run("luau", *logic, "tests/terrain.luau", "tests/architecture.luau")
     run("actionlint", ".github/workflows/validate.yml")
-    run("gitleaks", "dir", "--redact", "--no-banner", ".")
+    scan_secrets(files)
     print("Static checks and offline logic tests passed. Studio was not run by this command.")
 
 

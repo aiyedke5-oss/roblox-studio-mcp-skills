@@ -1,5 +1,20 @@
 # Changelog
 
+## v0.4.0 · Verified Roblox Development Framework
+
+Local release candidate. See the [engineering report and release notes](docs/v0.4.0.md) for tested conditions, migration and limitations.
+
+- Added [Tidebound](demo/tidebound/README.md), a buildable Studio game with an original island, two beacons, the Sunken Regent, combat, equipment, rewards and responsive controls.
+- Added [routing](docs/routing.md), shared-resource checks, a structured [QA evaluator](docs/qa.md), interrupted-operation review, environment probes and three local multiplayer fixtures.
+- Added procedural arena construction and auditing, swept horns, an animated Blender transfer, layered avatar poses, pooled effects, a flat-arena NPC leash, combat windows, projectile interval checks, session progression, native selection controls, virtual grids and rolling frame summaries.
+- Fixed boundary and recovery defects including stale projectile hits, parry timing, close-range camera obstruction, cramped landscape controls, shape checks on incoming requests and installer recovery after a failed rename.
+- Expanded the [benchmark catalog](docs/benchmarks.md) from 26 to 34. Added deterministic controls, case staging, trace checks and masked review. No fresh paired model scores.
+- Added an optional [Codex discovery test](scripts/check_discovery.py), offline diagnostics, dry runs, versioned receipts, guarded restore and [migration instructions](docs/install.md). Rebuild both archives and the standalone place using [the release guide](docs/releasing.md). All twelve skill names remain stable.
+
+### Upgrade
+
+Use the v0.4.0 installer for receipts written by this release. Inspect `doctor` and `update --dry-run` before applying updates. Preserve unmanaged edits and resolve protected destinations manually. No service configuration or asset migration is required.
+
 ## v0.3.0 · 2026-12-27
 
 ### Highlights

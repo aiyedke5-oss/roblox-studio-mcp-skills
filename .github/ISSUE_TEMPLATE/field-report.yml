@@ -7,11 +7,12 @@ body:
       value: |
         Successful, mixed and blocked attempts are all useful. Share only public, sanitized information.
         Omit personal data, credentials, private projects, raw session logs and restricted media.
+        Use the [security policy](https://github.com/aiyedke5-oss/roblox-studio-mcp-skills/blob/main/SECURITY.md) for sensitive findings.
   - type: input
     id: skill
     attributes:
       label: Skill name and release or commit
-      placeholder: roblox-ui-auto-layout, v0.3.0
+      placeholder: roblox-ui-auto-layout, v0.4.0 or a commit ID
     validations:
       required: true
   - type: textarea
@@ -25,9 +26,24 @@ body:
     id: setup
     attributes:
       label: Test setup
-      description: Mention agent, Studio build, platform and device or emulator. Offline tests are welcome.
+      description: Mention agent, Studio build and mode, installation scope, platform and device or emulator. Offline tests are welcome.
     validations:
       required: true
+  - type: dropdown
+    id: activation
+    attributes:
+      label: How did you use the skill?
+      options:
+        - Named it explicitly
+        - Observed the agent selecting it automatically
+        - Read the documentation or copied a template myself
+        - No skill was loaded
+        - Unknown
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps another developer can try
+      description: Describe the initial fixture, actions, expected result and any permission or tool that blocked progress. A short list is enough.
   - type: dropdown
     id: outcome
     attributes:
@@ -42,12 +58,17 @@ body:
   - type: textarea
     id: observations
     attributes:
-      label: What did you observe?
-      description: Describe the result and how you checked it. Include any fixes or steps that needed manual intervention.
+      label: What worked and what failed?
+      description: Describe the first result, how you checked it and any fixes or manual steps. For automatic selection mention what showed that the skill was read.
     validations:
       required: true
   - type: textarea
+    id: suggestion
+    attributes:
+      label: Suggested improvement
+      description: Which instruction, example or missing check would have helped most?
+  - type: textarea
     id: measurements
     attributes:
-      label: Optional measurements
-      description: If measured, include attempts, time, tool calls and results with and without the skill. Note any differences in conditions. Leave unknown values blank.
+      label: Optional anonymized evidence
+      description: Include shareable counts, a cropped capture or a short redacted trace. If comparing runs, note time, attempts, tool calls and differences in conditions. Leave unknown values blank.

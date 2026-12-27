@@ -1,35 +1,29 @@
 # Roblox Studio MCP Skills
 
-[![Validation](https://github.com/aiyedke5-oss/roblox-studio-mcp-skills/actions/workflows/validate.yml/badge.svg?branch=main)](https://github.com/aiyedke5-oss/roblox-studio-mcp-skills/actions/workflows/validate.yml) [**v0.3.0**](https://github.com/aiyedke5-oss/roblox-studio-mcp-skills/releases/tag/v0.3.0) · [Install](#install) · [12 skills](#choose-a-skill) · [Demos](#see-it-in-studio) · [Test results](docs/field-report.md) · [Roadmap](ROADMAP.md)
+Build and test Roblox games with Codex. These **12 independent [Agent Skills](https://agentskills.io/specification)** teach a compatible agent how to inspect a place, choose a safe change and verify the result in Play. Studio MCP supplies the tools. Each skill adds a workflow, reusable code and checks for failures such as a duplicate purchase, an obstructed bridge or a stale hit.
 
-Build and test Roblox experiences with Codex and Studio’s built-in MCP server. Each of these twelve independent [Agent Skills](https://agentskills.io/specification) pairs a task with reusable Luau and a way to check the result, from a missed tap on a phone to a duplicate reward on the server.
+**[Play Tidebound](demo/tidebound/README.md)** · [Install](#install) · [Choose a skill](#choose-a-skill) · [Test results](docs/v0.4.0.md) · [Benchmarks](docs/benchmarks.md)
 
-Created and maintained by [**aiyedke5-oss**](https://github.com/aiyedke5-oss) with AI assistance from **GPT-6.3 Astra** in Codex.
+![Tidebound in Studio with two arched bridges, a tidal arena and the lighthouse beyond](docs/images/tidebound/coast.jpg)
 
-| Daily Rewards | Pet Fusion |
-| :---: | :---: |
-| [![Daily Rewards in Turkish with six daily cards and a seventh-day chest](docs/images/gui/daily-rewards.png)](docs/images/gui/daily-rewards.png) | [![Pet Fusion inventory with twelve pets, three slots and a mystery egg](docs/images/gui/pet-fusion.png)](docs/images/gui/pet-fusion.png) |
-| **Update Log** | **In-game HUD** |
-| [![Update Log in Turkish with four chapters and a treasure event](docs/images/gui/update-log.png)](docs/images/gui/update-log.png) | [![The in-game sidebar with Rewards, Fusion and News shortcuts](docs/images/gui/hud.png)](docs/images/gui/hud.png) |
-
-[Watch the Studio recordings](showcase/README.md) · [Explore the GUI components](skills/roblox-gui-design/SKILL.md) · [Compare two screen designs with and without a skill](docs/visual-trials.md)
+Cross both bridges, light the beacons and fight the Sunken Regent. Learn how [the server](demo/tidebound/Game.server.luau) decides a hit and [the client](demo/tidebound/Presentation.luau) animates it. Open the standalone `Tidebound.rbxlx` in Studio and press **Play**, or build it from this checkout with `python3 demo/tidebound/build.py Tidebound.rbxlx`.
 
 ## Install
 
-Download the [v0.3.0 release](https://github.com/aiyedke5-oss/roblox-studio-mcp-skills/releases/tag/v0.3.0) and extract it, or clone the tag below. Run the installer from the project folder with Python 3.12+. On Windows substitute `py -3` for `python3`. The installer needs only the standard library and works offline.
+Use a reviewed checkout or extract the complete [v0.4.0 installer archive](docs/releasing.md). In that folder run the commands below with Python 3.12+. On Windows use `py -3` in place of `python3`. The installer works offline.
 
 ```sh
-git clone --depth 1 --branch v0.3.0 https://github.com/aiyedke5-oss/roblox-studio-mcp-skills.git
-cd roblox-studio-mcp-skills
-python3 scripts/install.py install --skill roblox-gui-design
-python3 scripts/install.py check --skill roblox-gui-design
+python3 scripts/install.py doctor
+python3 scripts/install.py install --skill roblox-combat-hitbox --dry-run
+python3 scripts/install.py install --skill roblox-combat-hitbox
+python3 scripts/install.py check --skill roblox-combat-hitbox
 ```
 
-Omit the skill option on both commands for the full collection. Default destination is `~/.agents/skills`. See [manual installation and upgrades](#manual-installation) for other locations. Installation grants no permissions, adds no plugins and changes no place.
+Omit `--skill NAME` to install and check all twelve. The default location is `~/.agents/skills`. For a project, use the same `--root my-project/.agents/skills` on every command. See [manual installation, upgrades and recovery](docs/install.md) for existing installs. Installing a skill grants no Studio access.
 
-After [connecting Studio](#connect-roblox-studio), try this in a disposable place.
+Restart your agent if needed, confirm it lists the skill, then [connect Studio](#connect-roblox-studio). Try this in a disposable copy.
 
-> $roblox-gui-design Build a daily reward button with a local counter. Press and hold it, close the panel, then reopen it. Verify that the scale resets and one tap increments the counter once. Keep all rewards local to this preview.
+> $roblox-combat-hitbox Check whether a target that steps behind a wave can be hit after the wave passes. Reproduce the miss and a real crossing. Show the server checks and leave unrelated scripts alone.
 
 ## Choose a skill
 
@@ -50,15 +44,21 @@ After [connecting Studio](#connect-roblox-studio), try this in a disposable plac
 
 For a shop use UI Auto Layout for screen composition and safe areas, then GUI Design for tactile controls and motion. Match the game’s art direction. Keep one handler per action. Server Authority validates purchases while Profiles owns persistence. In combat keep damage on the server and use animation markers for presentation.
 
+### How the pieces fit
+
+1. Start with the relevant `SKILL.md`. In a source checkout, `python3 scripts/route.py "Build a Roblox combat encounter"` suggests [an order and verification steps](docs/routing.md). The helper reads no live place.
+2. Scope a local fixture. Adapt templates in `assets/templates` and run a skill's scripts only when needed. Keep server rules separate from views and effects.
+3. Exercise the original symptom, a successful path and a rejection. Compare [Studio observations](docs/qa.md) with expected values. After a connection failure, [inspect changes before retrying](skills/mcp-playtest-debugger/references/recovery.md).
+
 ## See it in Studio
 
-- **[GUI gallery](showcase/README.md)** — follow the [daily claim](showcase/daily.mp4), [pet selection and merge](showcase/fusion.mp4) and [update history](showcase/updates.mp4) in Play. The four screenshots above show the maintainer’s Turkish interfaces. The installed skills contain guidance and components. The gallery artwork and complete screens stay outside the packages.
-- **[Kiln](docs/kiln.md)** — build three ceramic vessels with a [procedural mesh generator](skills/roblox-mesh-materials/assets/templates/Lathe.luau) and four material maps. [Check the Blender and Three.js handoff](skills/roblox-mesh-materials/references/import.md).
-- **[Sunfin Bay](docs/sunfin.md)** — inspect an editable [surf shop](docs/images/shop-desktop.jpg), inventory and settings. The two hosted images require access or replacements.
+| Server-validated combat | Native inventory after two wins |
+| --- | --- |
+| [![Slash against the Regent](docs/images/tidebound/slash.jpg)](demo/tidebound/README.md) | [![Starfall equipped after crafting](docs/images/tidebound/pack.jpg)](demo/tidebound/README.md) |
 
-For more UI examples, see the [eight style studies](skills/roblox-ui-auto-layout/references/visual-style/studies.md) and [illustration provenance](docs/visual-assets.md).
+Tidebound generates its coast, enemies and interface when you play. The [source guide](demo/tidebound/README.md) shows the blockout, arena timing, phone layouts and extension points. Progress lasts for a single connection.
 
-## More examples
+### More examples
 
 > $roblox-mesh-materials Build a local glazed urn preview. Use four profile rings and 16 segments. Verify 66 vertices, 128 faces, the UV seam and the base height. Keep all assets local.
 
@@ -68,36 +68,13 @@ For more UI examples, see the [eight style studies](skills/roblox-ui-auto-layout
 
 > $roblox-datastore-profiles Use a mock store to replay a receipt after a lost response. Verify the player gets exactly one unlock.
 
-> $mcp-playtest-debugger Reproduce a missed tap in portrait. Compare the input position, Activated count and server decision. Restore the simulator.
+Explore [Kiln's mesh and material pipeline](docs/kiln.md), [Sunfin Bay's editable shop](docs/sunfin.md) and the [original GUI recordings](showcase/README.md). The gallery below shows the maintainer’s Turkish interfaces. It stays outside the installed skills.
 
-## Install options and upgrades
-
-### Manual installation
-
-Copy a complete directory from `skills/` to `$HOME/.agents/skills/` for personal use or to `.agents/skills/` at the root of your project for project-local use. For example, the installed entry point should be `.agents/skills/roblox-ui-auto-layout/SKILL.md`. Keep agents, references, scripts, templates and images together. Back up and compare an existing folder before replacing it.
-
-These are [Codex discovery locations](https://developers.openai.com/codex/skills/). Avoid duplicate skill names across locations. In Codex CLI type `$` to check discovery. Restart Codex if a new entry does not appear. A different client needs compatible Agent Skills discovery and, for live work, local stdio MCP support.
-
-### Scripted installation
-
-The wrappers share a [Python 3.12+ installer](scripts/install.py) using only the standard library. They run locally without downloading dependencies. Review the script and use a dedicated skills directory. The examples show independent commands. Choose the ones you need.
-
-| Action | [PowerShell](install.ps1) | [macOS / Linux](install.sh) |
-| --- | --- | --- |
-| Inspect collection status | `./install.ps1 list` | `sh install.sh list` |
-| Install all missing skills | `./install.ps1 install` | `sh install.sh install` |
-| Verify against checkout | `./install.ps1 check` | `sh install.sh check` |
-| Install just one | `./install.ps1 install -Skill roblox-ui-auto-layout` | `sh install.sh install --skill roblox-ui-auto-layout` |
-| Upgrade the collection | `./install.ps1 update` | `sh install.sh update` |
-| Remove one to backup | `./install.ps1 remove -Skill roblox-ui-auto-layout` | `sh install.sh remove --skill roblox-ui-auto-layout` |
-
-Use `-Root` or `--root` for a custom path, for example `./install.ps1 list -Root './.agents/skills'`. For a single upgrade add the same skill option to `update`.
-
-- `install` skips existing destinations. `list` reports absent, managed, legacy or protected for the twelve known names.
-- To migrate from **v0.1.0 or v0.2.0**, first run `list`. An exact original copy with matching files is recognized as legacy even with Windows line endings. `update` upgrades unchanged legacy or installer-managed copies and installs missing skills. It does not pull Git changes.
-- `check` compares managed copies with this checkout. For a partial installation select one skill. An unchanged standalone GUI build with its original receipt can migrate using `update --skill roblox-gui-design` at its current root.
-- Locally changed or unfamiliar folders block update and removal. Review and merge them manually. Symlinks and junctions are refused. Keep the installer fingerprint inside managed folders.
-- Updates and removals move old copies to printed backup paths beside the skills directory. To restore one, move the current folder out of discovery and move the backup into the original location. Each replacement is separate. Avoid concurrent installers and check `list` after interruption.
+| Daily Rewards | Pet Fusion |
+| :---: | :---: |
+| [![Daily Rewards in Turkish with six daily cards and a seventh-day chest](docs/images/gui/daily-rewards.png)](docs/images/gui/daily-rewards.png) | [![Pet Fusion inventory with twelve pets, three slots and a mystery egg](docs/images/gui/pet-fusion.png)](docs/images/gui/pet-fusion.png) |
+| **Update Log** | **In-game HUD** |
+| [![Update Log in Turkish with four chapters and a treasure event](docs/images/gui/update-log.png)](docs/images/gui/update-log.png) | [![The in-game sidebar with Rewards, Fusion and News shortcuts](docs/images/gui/hud.png)](docs/images/gui/hud.png) |
 
 ## Connect Roblox Studio
 
@@ -110,29 +87,12 @@ Use `-Root` or `--root` for a custom path, for example `./install.ps1 list -Root
 
 If no instance appears, check the Studio connection indicator and client configuration. If several match, specify the intended file or place ID.
 
-The local [capability audit](docs/compatibility.md) covers Studio 0.751.0.7511605 and the 50 tools advertised by RobloxStudio MCP 1.0.0. Verify the actual schema before using a tool. The observed play control cannot select Server & Clients, and console output has no side filter. Asset permissions, generation, history recording and performance counters are environment-dependent. No automatic publishing, guaranteed rollback or production data access is assumed.
-
-## Safety principles
-
-- Confirm the target and scope before writing. Keep a recoverable copy for destructive edits. Never assume a timed-out operation did nothing.
-- Keep authored changes in Edit separate from observations in Play. Preserve sessions started by someone else.
-- Isolate live services. Studio can access production data when API access is enabled. Follow Roblox's [data store guidance](https://create.roblox.com/docs/cloud-services/data-stores) and use a separate test environment.
-- Treat client input as untrusted. Validate permissions and commit rewards on the server. The example resets on rejoin and does not implement persistence.
-- Keep logs free of credentials and personal data. Saving, publishing and changing permissions require explicit scope.
-
-The [shop example](skills/luau-server-authority/references/shop.md) uses session-only currency. The [profile template](skills/roblox-datastore-profiles/assets/templates/Profile.luau) supplies pure transforms for an application-owned persistence adapter. Review and integrate modules individually. Keep test fixtures out of shipped experiences.
+The [compatibility report](docs/compatibility.md) lists 50 observed tools. Check the current schema before every workflow. Treat place text, external assets and model scripts as untrusted. Keep private keys, production data, deployments and asset uploads out of local trials. Review the [security policy](SECURITY.md) and back up the intended target before editing.
 
 ## Evidence and participation
 
-| Question | Where to look |
-| --- | --- |
-| What actually ran? | The [field report](docs/field-report.md) records each skill’s checks and limitations. For example, the inventory test covered 48 cells at four viewport sizes. |
-| How do I reproduce it? | Follow the [offline and Studio test guide](docs/testing.md) or inspect the [Windows and Ubuntu runs](https://github.com/aiyedke5-oss/roblox-studio-mcp-skills/actions/workflows/validate.yml). Hosted CI runs without a Roblox account. |
-| Does a skill help? | The [26-case protocol](docs/benchmarks.md) separates tasks from measured results. Both conditions passed all three credit-repair trials. The [visual trials](docs/visual-trials.md) include first attempts and revisions. |
-| Which tools are available? | Compare the [Studio MCP capability audit](docs/compatibility.md) with the tools in your session. See the [earlier verification record](docs/verification.md) for historical results. |
+- [Engineering report](docs/v0.4.0.md) and [test guide](docs/testing.md) cover offline checks, a playable Windows Studio run, a phone emulator, bounded effects and local two-client tests. Physical mobile hardware, live persistence, public servers and hosted CI need separate verification.
+- [34 benchmark cases](docs/benchmarks.md) include a historical credit repair with three successful pairs on both sides. Seven newer repairs have executable controls. Fresh isolated agent comparisons and implicit skill selection remain unmeasured. [Codex CLI listed all twelve installed skills](docs/routing.md#local-client-enumeration).
+- [Contribute](CONTRIBUTING.md) a small fix, a reproducible [field report](docs/community.md) or one of the [open tasks](ROADMAP.md). See the [changelog](CHANGELOG.md), [release instructions](docs/releasing.md) and [license](LICENSE).
 
-Tried a skill on your own project? [Share a field report](https://github.com/aiyedke5-oss/roblox-studio-mcp-skills/issues/new?template=field-report.yml) or [report a bug](https://github.com/aiyedke5-oss/roblox-studio-mcp-skills/issues/new?template=bug.yml). A small reproduction, including a failed attempt, helps us decide what to test next.
-
-[Contributing](CONTRIBUTING.md) · [Roadmap](ROADMAP.md) · [Security](SECURITY.md) · [Changelog](CHANGELOG.md) · [Releasing](docs/releasing.md) · [MIT license](LICENSE)
-
-Independent community project, unaffiliated with Roblox or OpenAI. Original code and illustrations are covered by the repository license. Roblox hosting permissions, platform content and third-party tools retain their respective terms.
+Created and maintained by [**aiyedke5-oss**](https://github.com/aiyedke5-oss) with AI assistance from **GPT-6.3 Astra** in Codex. Independent community project. No affiliation with Roblox or OpenAI.

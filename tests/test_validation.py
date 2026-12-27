@@ -14,13 +14,18 @@ spec.loader.exec_module(checks)
 
 class ValidationTest(unittest.TestCase):
     def test_readme_gallery(self):
-        intro = (ROOT / "README.md").read_text(encoding="utf8").split("## Install\n")[0]
-        images = re.findall(r"!\[[^\]]*\]\((docs/images/gui/[^)]+)\)", intro)
-        self.assertCountEqual(images, ["docs/images/gui/" + n for n in checks.GUI_CAPTURES])
-        for name in images:
+        intro, body = (ROOT / "README.md").read_text(encoding="utf8").split("## Install\n", 1)
+        lead = "docs/images/tidebound/coast.jpg"
+        self.assertEqual(re.findall(r"!\[[^\]]*\]\((docs/images/[^)]+)\)", intro), [lead])
+        images = {"docs/images/gui/" + name for name in checks.GUI_CAPTURES}
+        self.assertEqual(set(re.findall(r"\]\((docs/images/gui/[^)]+)\)", body)), images)
+        for name in sorted(images | {lead}):
             with self.subTest(name=name):
                 image = ROOT / name
-                self.assertLessEqual(image.stat().st_size, checks.file_limit(image))
+                self.assertTrue(0 < image.stat().st_size <= checks.file_limit(image))
+                if name == lead:
+                    data = image.read_bytes()
+                    self.assertTrue(data.startswith(b"\xff\xd8") and data.endswith(b"\xff\xd9"))
                 checks.privacy_check(image)
 
     def test_documented_shop(self):

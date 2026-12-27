@@ -23,7 +23,7 @@ jobs:
       - name: Install pinned tools
         shell: pwsh
         run: |
-          python -m pip install PyYAML==6.0.5
+          python -m pip install --require-hashes --only-binary :all: -r .github/workflows/qa-requirements.txt
           if ($LASTEXITCODE) { throw "PyYAML installation failed" }
           $bin = Join-Path $env:RUNNER_TEMP "skill-tools"
           python scripts/toolchain.py $bin
@@ -41,3 +41,5 @@ jobs:
           if ($LASTEXITCODE) { throw "Install failed" }
           ./install.ps1 check -Root $root
           if ($LASTEXITCODE) { throw "Installed content differs" }
+      - name: Rebuild and verify clean installs from both release archives
+        run: python scripts/release.py --check

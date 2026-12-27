@@ -11,21 +11,21 @@ body:
     id: component
     attributes:
       label: Skill or component and version
-      placeholder: roblox-gui-design, v0.3.0
+      placeholder: roblox-gui-design, v0.4.0 or a commit ID
     validations:
       required: true
   - type: textarea
     id: environment
     attributes:
       label: Environment
-      description: Include OS, client and Studio build if relevant. Distinguish Edit, Play Client, Play Server and offline tests.
+      description: Include OS, installation scope, agent and Studio builds where relevant. Distinguish Edit, Play Client, Play Server and offline checks. Note physical or emulated input.
     validations:
       required: true
   - type: textarea
     id: steps
     attributes:
       label: Minimal reproduction
-      description: Give the starting state, sanitized prompt or command, then the exact actions.
+      description: Give the synthetic starting state, sanitized prompt or command and exact actions. Mention which skill was loaded, if known.
     validations:
       required: true
   - type: textarea
@@ -35,3 +35,8 @@ body:
       description: What happened on the first attempt and after a retry? Include a redacted error or measurement if available.
     validations:
       required: true
+  - type: textarea
+    id: recovery
+    attributes:
+      label: Workaround or earlier working version
+      description: If known, give the last working revision and how you restored the fixture. Avoid repeating actions with irreversible effects.

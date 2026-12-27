@@ -1,20 +1,44 @@
-# Release checklist
+# Reproduce a release
 
-Use semantic versions for this collection. A patch corrects a compatible implementation or document. A minor version adds workflows or templates. Call out migration steps for interface changes, particularly during 0.x. Keep upcoming changes under Unreleased in the [changelog](../CHANGELOG.md).
+Use a reviewed, clean Git checkout at the intended commit. The [builder](../scripts/release.py) works offline with Git, Python 3.12+ and the validator's PyYAML dependency. The packaged installer itself needs only Python. Use the [test guide](testing.md) for the full QA toolchain. The [CI wheel lock](../.github/workflows/qa-requirements.txt) contains [PyYAML 6.0.5](https://pypi.org/project/PyYAML/6.0.5/) hashes for CPython 3.12 on Windows and Linux x64.
 
-1. From a clean checkout compare the catalog, installer and source references. Run [local checks](testing.md), including separate install, check, update and backup removal in a disposable root. For changed interfaces verify the previous configuration and document any new sibling ModuleScripts.
-2. Inspect executable and binary changes, attribution, credentials and media. Record the exact Studio build, target, test evidence and missing coverage. Check the full Windows and Linux workflow for the commit.
-3. For an authorized release, finalize version and date, review the resulting commit and wait for its checks. Create an annotated tag on that commit. Point the GitHub release at the same tag and include changes, system requirements, migration and known limitations. Preserve existing tags.
-4. Download a fresh tagged checkout. Verify the documented install commands and a standalone skill. If a published version needs correction, document the issue and ship a new version. Avoid moving a published tag.
+## Preflight
 
-A push to main runs validation. It does not publish a release, change Studio permissions or upload any Roblox content.
-
-## Compact download
-
-Use the verified tag as the archive source. Replace the version in both the tag and filenames for later releases. Run from the repository root with a new output path outside the checkout.
+1. Review changes to executable code, dependencies, asset rights, captured media, test reports and sensitive data. Never run unreviewed code in a signed-in Studio. Keep local demos and generated files in ignored scratch storage.
+2. Bump `VERSION` in [install.py](../scripts/install.py). Preserve previous receipt handling and add normalized fingerprints for new manual migration paths. Update [installation](install.md), [compact instructions](../INSTALL.txt), [changelog](../CHANGELOG.md), compatibility and release notes. Review changed public Luau APIs and required sibling modules.
+3. Run the actual Studio checks in an isolated project, record missing coverage and review [offline validation](testing.md). Use separate evidence for emulation and real hardware. Resolve checkout changes before packaging. Record the reviewed commit.
 
 ```sh
-git archive --format=zip --prefix=roblox-studio-mcp-skills-v0.3.0/ --output=../roblox-studio-mcp-skills-v0.3.0.zip v0.3.0 LICENSE INSTALL.txt install.sh install.ps1 scripts/install.py skills
+git status --short
+git rev-parse HEAD
+python3 scripts/validate.py
+python3 -m unittest discover -s tests -v
+python3 scripts/release.py --check-migrations
+python3 scripts/release.py --output .scratch/release
+python3 scripts/release.py --check
 ```
 
-Check the ZIP comment against the peeled commit ID. Confirm the archive contains only the listed files and the twelve skill folders. Extract into a fresh directory and follow [the included instructions](../INSTALL.txt) with a temporary installation root. Verify the installed files against the full checkout too. Record the SHA-256 of the ZIP in the release notes and compare it with the downloaded asset. The automatic source archives include demos, media, benchmarks and tests.
+The separate migration check needs local tags v0.1.0 through v0.3.0. It reads their skill files without executing old scripts or changing the checkout, converts text sources to CRLF, upgrades each fixture and verifies every installed skill and backup. Shallow CI checkouts run the archive tests and synthetic receipt regressions separately.
+
+Use a new output directory under `.scratch` or outside the checkout. On Windows use `py -3` for Python. The second package run builds from scratch, prints all three hashes and discards its temporary output. Compare them with the first run. The builder rejects a dirty tree, an existing output directory, unlisted extensions, unexpected top-level paths, nonregular entries, case collisions, oversized inputs and detected private paths or addresses. A manual review remains necessary.
+
+## Contents and integrity
+
+- `roblox-studio-mcp-skills-v0.4.0.zip` includes the twelve skill folders, installer and wrappers, license and compact instructions.
+- `roblox-studio-mcp-skills-v0.4.0-source.zip` includes the reviewed tracked source, game, evidence, tests, workflows and docs.
+- `Tidebound.rbxlx` is the standalone local Studio place generated by the [demo builder](../demo/tidebound/build.py) from the extracted source ZIP. The compact installer does not include the game.
+- `SHA256SUMS` lists both ZIP digests and the place digest. From the output directory use `sha256sum -c SHA256SUMS` on Linux or compare `Get-FileHash -Algorithm SHA256 -Path *.zip,Tidebound.rbxlx` with `Get-Content SHA256SUMS` in PowerShell. Compare downloaded bytes with a trusted release digest before extraction or opening the place. Checksums alone cannot authenticate a publisher.
+
+The builder reads [tree entries](https://git-scm.com/docs/git-ls-tree) and [Git blob bytes](https://git-scm.com/docs/git-cat-file) from the selected commit. Its [ZIP metadata](https://docs.python.org/3.12/library/zipfile.html#zipinfo-objects) fixes order, timestamp, stored mode, prefix and Unix permissions. The ZIP comment contains the commit ID. Ignored files and checkout line-ending conversions cannot alter the packaged bytes.
+
+Each generated archive is read back against its expected inventory, mode and payload in temporary storage. Each extracted installer installs and checks one skill and then the collection. The checkout's installer checks the result independently. Both hosted jobs run the archive and place checks with pinned actions, read-only access and [hash-checked wheels](https://pip.pypa.io/en/stable/topics/secure-installs/). CI does not publish.
+
+## Verify the place
+
+The builder parses the XML, checks the service tree and unique referents, and compares every script's class, location and source against its file in the source ZIP. Shared and server skill modules come from the demo's `SHARED` and `SERVER` catalogs. The verifier checks the embedded icon bands against the decoded atlas and rejects extra items, including the separate QA probes. An independent process builds the checkout copy. The two places must be byte-identical even if the Luau files have different newline conventions. The release command verifies all three files in the output directory before writing the checksum manifest.
+
+To repeat the comparison, extract the verified source ZIP, enter its top-level folder and run `python3 demo/tidebound/build.py rebuilt.rbxlx` with a fresh filename. Compare its printed SHA-256 with the `Tidebound.rbxlx` line. A match verifies reconstruction. Opening in Studio, entering Play and checking multiplayer behavior are separate tests. Do not distribute the instrumented file produced by [qa_tidebound.py](../scripts/qa_tidebound.py) as the demo.
+
+## Publication
+
+After explicit authorization, verify the hosted Windows and Ubuntu checks for that commit, use an annotated version tag, attach the verified files and include installation, migration, test evidence and limitations. Download the published assets and compare their hashes. Correct a release with a new version. Leave existing tags intact.

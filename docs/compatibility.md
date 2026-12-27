@@ -4,6 +4,12 @@ Checked 2026-12-25 on Windows. Studio reported `0.751.0.7511605` in a disposable
 
 The [Sunfin run](sunfin.md) verified local image handles, two approved uploads and local Edit and Play rendering separately. These observations do not establish moderation status or public access. For local imports use Asset Manager or a currently supported workflow. Never treat a temporary tool URI as a persistent content ID.
 
+## v0.4.0 development pass
+
+The same Windows build exposed 50 bridge tools. The local [Tidebound](../demo/tidebound/README.md) tests used a local file, separate Edit, Server and Client calls, real input events, video capture, Studio device emulation and temporary network shaping. On reopening a place the first Studio ID could go stale. Re-enumerate by exact file and mode and verify state before repeating a mutation. A successful mouse request left a phone-emulated panel closed on one attempt. Read back the visible state.
+
+The bridge's single play toggle still lacks a player count. The separately guarded [integration runner](../tests/qa_tidebound.luau) used [StudioTestService](https://create.roblox.com/docs/reference/engine/classes/StudioTestService) from Edit to start a local server and two clients. See [measured scope and teardown](qa.md). Device simulator service details are build-specific. Recheck the current API before using saved commands.
+
 ## Recheck on 2026-12-27
 
 A fresh Windows Studio connection exposed the same 50 names. The original table below is a schema inventory. The [field report](field-report.md) records the new Edit and Play checks. Opening a local unpublished file, checking Studio state, inspecting the tree, creating a script through multi_edit, running Luau in Edit, Server and Client, mouse input, console output, viewport capture and returning to Edit were exercised. The device simulator was accessed through Luau in this build. It had no separate preset tool. A reported input success could still miss the target.
