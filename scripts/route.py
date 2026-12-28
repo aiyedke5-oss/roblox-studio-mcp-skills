@@ -37,7 +37,10 @@ STEPS = (
     Step("roblox-character-animation", r"r6|r15|rigs?|motor6d|keyframes?|locomotion|animation tracks?|inverse kinematics",
          "One rig playback controller and cosmetic markers",
          "Replace an action mid-marker and check for stale callbacks."),
-    Step("roblox-vfx", r"vfx|particles?|shockwaves?|auras?|beams?|trails?|visual effects?",
+    Step("roblox-vfx", r"vfx|particles?|particleemitters?|shock ?waves?|auras?|beams?|trails?|visual effects?|"
+         r"flipbooks?|muzzle flash(?:es)?|telegraphs?|spark bursts?|dust plumes?|smoke puffs?|"
+         r"portal effects?|shield effects?|weather effects?|exhaust flames?|healing pulses?|"
+         r"speed lines?|tracer rounds?|hit sparks?|rain splashes|efekt(?:i|ler|leri)?",
          "Local presentation, effect lifetime and cancellation",
          "Check onset, peak, expiry and return to the resource baseline."),
     Step("roblox-ui-auto-layout", SCREEN_TERMS + r"|layouts?",
@@ -71,7 +74,7 @@ def matches(pattern, task):
 
 
 TOOLS = {
-    "Blender": ({MESH, MOTION}, "Inspect the local executable, rig, pivots and export format"),
+    "Blender": ({MESH, MOTION, FX}, "Inspect the local executable, rig, pivots and export format"),
     "Figma": ({GUI, LAYOUT}, "Check draft access and editable components"),
     "VFX Studio": ({FX}, "Inspect the installed plugin and test a spare emitter"),
     "Roblox Studio": (set(NAMES), "Identify the local target and verify in Play"),
@@ -86,7 +89,12 @@ def recommend(description, include=(), exclude=(), available=None):
     task = re.sub(r"[\W_]+", " ", description.casefold()).strip()
     if not task or len(description) > 4096:
         raise ValueError("Supply a short task of up to 4096 characters")
-    context = matches(CONTEXT, task) and not matches(r"non roblox|not roblox|outside roblox", task)
+    local_vfx = matches(r"vfx (?:yap|oluştur|hazırla|tasarla)", task) and not matches(
+        r"unity|unreal|godot|after effects|houdini|blender", task
+    )
+    context = (matches(CONTEXT, task) or local_vfx) and not matches(
+        r"non roblox|not roblox|outside roblox", task
+    )
     chosen = {}
 
     def add(reason, *names):
@@ -162,7 +170,7 @@ def recommend(description, include=(), exclude=(), available=None):
         r"blender|figma|design system|flipbook|locomotion|choreography", task
     )
     tools = []
-    production = production or (MOTION in skills and matches(r"animations?", task))
+    production = production or FX in skills or (MOTION in skills and matches(r"animations?", task))
     for name, (owners, check) in TOOLS.items():
         if not production or not skills.intersection(owners):
             continue

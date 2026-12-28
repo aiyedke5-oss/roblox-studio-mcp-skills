@@ -15,17 +15,20 @@ spec.loader.exec_module(checks)
 class ValidationTest(unittest.TestCase):
     def test_readme_gallery(self):
         intro, body = (ROOT / "README.md").read_text(encoding="utf8").split("## Install\n", 1)
-        leads = ["docs/images/tidebound/oasis.jpg", "docs/images/tidebound/riptide.jpg"]
-        self.assertEqual(re.findall(r"!\[[^\]]*\]\((docs/images/[^)]+)\)", intro), leads)
+        self.assertNotIn("docs/images/tidebound/", intro + body)
+        names = ("Nova", "Tutulma", "Kor", "Kutup")
+        previews = ["showcase/vfx/" + name.lower() + ".webp" for name in names]
+        base = "https://raw.githubusercontent.com/aiyedke5-oss/roblox-studio-mcp-skills/vfx-media/"
+        links = re.findall(r"\[!\[[^\]]+\]\(([^)]+)\)\]\(([^)]+)\)", intro)
+        self.assertEqual(links, [(p, base + n + "-1440p60.mp4") for p, n in zip(previews, names)])
+        for _, url in links:
+            self.assertEqual(intro.count("](" + url + ")"), 2)
         images = {"docs/images/gui/" + name for name in checks.GUI_CAPTURES}
         self.assertEqual(set(re.findall(r"\]\((docs/images/gui/[^)]+)\)", body)), images)
-        for name in sorted(images.union(leads)):
+        for name in sorted(images.union(previews)):
             with self.subTest(name=name):
                 image = ROOT / name
                 self.assertTrue(0 < image.stat().st_size <= checks.file_limit(image))
-                if name in leads:
-                    data = image.read_bytes()
-                    self.assertTrue(data.startswith(b"\xff\xd8") and data.endswith(b"\xff\xd9"))
                 checks.privacy_check(image)
 
     def test_documented_shop(self):

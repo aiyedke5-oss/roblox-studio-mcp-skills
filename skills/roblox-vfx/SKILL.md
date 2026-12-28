@@ -1,24 +1,23 @@
 ---
 name: roblox-vfx
-description: Build and troubleshoot Roblox world-space VFX for combat cues, auras, explosions, ability telegraphs, beams, trails, particles, mesh rings, lights and local camera feedback. Use for mobile VFX tuning and effect cleanup.
+description: Design, build, debug and visually review Roblox VFX from a brief, original concept, image or video. Use for world and HUD feedback, environmental loops, weather, weapons, powers, vehicles, portals, telegraphs, particles, beams, trails, flipbooks, mesh effects, animated cues, local cinematics, sound sync, mobile tuning and cleanup. Includes optional Blender and VFX Studio workflows.
 ---
 
-# Stage a legible effect
+# Direct a readable effect
 
-## Timed 2D flipbooks
+1. **Find the job.** Identify the viewer, subject, scale, camera, action or mood, timing constraint and failure cost. Inspect the game’s art, controllers and existing sockets. Pick a plausible direction when the brief allows it. Ask only for decisions that would change the work materially. Use [direction and reference analysis](references/direction.md), including the no-reference path.
+2. **Choose the smallest convincing build.** Block the primary form in motion at actual gameplay distance. Add layers only for depth, contact, rhythm or meaning. See [assets and engine choices](references/authoring.md) and [effect recipes](references/recipes.md). Blender and VFX Studio are optional. If connected, identify the right place with `list_roblox_studios` and inspect `get_studio_state` before edits. Isolate experiments in a named preview. Protect existing content and use cleared assets.
+3. **Make time and ownership explicit.** Decide between normal gameplay, a persistent environment and an opt-in shot. Follow [motion, camera and sound](references/choreography.md) and [lifecycle](references/lifecycle.md). Keep consequences on the server. Reuse the project’s controllers. Never take another viewer’s camera for a cosmetic cue.
+4. **Prove the result.** Run the [visual review and performance loop](references/review.md) in Studio, inspect time samples, fix the weakest read and replay. If access is missing, build and test what is available and mark the missing visual pass. Deliver the usable assets, trigger, cancellation path, measured evidence and remaining limits.
 
-When VFX Studio is available and appropriate, use its texture browser in a blank local place. Select a disposable emitter, choose Textures → Flipbook, and use Replace. Record each selected texture ID, grid, frame order and actual sheet dimension. Verify the crop against a plain background and the shipped map. Respect asset permissions. Substitute approved sheets if access fails.
+## Set the visual bar
 
-[Brush](assets/templates/Brush.luau) is a complete example. Call `local fx = Brush.new(workspace, BurstBudget, compact, clips)` with the required modules and an action dictionary whose events.Open values are centiseconds. Call `fx.emit(actorId, "Slash", cf, serverStamp, combo, root)` on an authorized cue, then `fx.step(workspace:GetServerTimeNow(), reducedMotion)` every rendered frame. Cancel by actor with kind Cancel. Call `fx.destroy()` on teardown.
+For a showcase, study [Nova from source](references/nova.md) before locking the composition. It includes a runnable reconstruction, original texture math, staging, depth, shot timing and fixes from real takes. Match the level of craft to the brief. Invent a signature shape and movement for this subject. Keep technical test scenes separate from the artwork. A passing script or a placeholder animation cannot satisfy a request for a finished effect.
 
-The renderer uses one world attachment per camera-facing sprite. Compute the atlas cell directly from elapsed time so a late frame catches up. Test the 512-pixel and 1024-pixel sheets independently. Shape the swing with a short dark anticipation, a wider color band at Open and a tighter pale core 21 ms later. Let the spray outlive the sweep. Reverse the second attack and rotate the finisher. Inspect from behind the player as well as from the side. Test reduced motion, exhaustion and expiry. Keep a flat footprint for danger even when the sprite budget is exhausted. Set its elevation and radius from the arena contract before reuse.
+## Pick a starting point
 
-1. Identify what the player must notice, when they can react, how long it matters and who should see it. Inspect art direction, units, attachments and existing effect ownership. Match the file with `list_roblox_studios` and verify `get_studio_state` before a live edit. Work on a named preview copy and keep original templates intact.
-2. Sketch anticipation, contact and decay. Choose the simplest silhouette that communicates direction, range or result. Use [effect recipes](references/recipes.md) for placement, motion, texture and camera work. Preserve hazard readability at the lowest quality tier.
-3. Resolve consequences on the server. Use an accepted event ID and a small allowlisted description to render locally on relevant clients. Avoid trusting a client marker, blindly relaying positions or spawning physical explosions for decoration.
-4. Set budgets before multiplying effects. For a one-shot particle burst, pair [Impact](assets/templates/Impact.luau) with [BurstBudget](assets/templates/BurstBudget.luau). Follow [lifecycle and tests](references/lifecycle.md) for usage, reduced effects, cancellation and camera-safe teardown.
-5. Inspect cold and warm Client captures at onset, peak and tail. Replay a crowded scene, cancel at each stage and check resource counts after expiry. Compare frame times on the same route. Report skipped devices, missing assets and anything inferred from code alone.
-
-For a client-side combat cue drawn from reusable parts, follow the [Wake example](references/wake.md). It includes cancellation, distance limits, a compact tier and a teardown check. Use an existing effect owner if the project already provides one.
-
-See [sources](references/sources.md) for engine semantics. Delegate rig playback to the animation controller and hit calculation to the combat system.
+- One-shot emitters with shared reservations → [Impact](assets/templates/Impact.luau) and [BurstBudget](assets/templates/BurstBudget.luau).
+- Atlas playback → [Brush](assets/templates/Brush.luau) and its [sheet contract](references/authoring.md).
+- Pooled strokes → [Wake](assets/templates/Wake.luau) and [teardown example](references/wake.md).
+- Independent timed events and continuous motion → [CueTrack](assets/templates/CueTrack.luau). Exclusive client shot → [Shot](assets/templates/Shot.luau).
+- For specific production tradeoffs see [four examined builds](references/studies.md). Choose the current project's language independently. Check [engine sources](references/sources.md) against the current tools.

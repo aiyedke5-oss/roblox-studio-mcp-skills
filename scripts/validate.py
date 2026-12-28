@@ -133,6 +133,7 @@ def showcase_files():
     known = {root / "screenshots" / (name + ".jpg") for name in shots}
     for name in ("daily", "fusion", "updates"):
         known.update({root / (name + ".mp4"), root / (name + ".gif")})
+    known.update(root / "vfx" / (name + ".webp") for name in ("nova", "tutulma", "kor", "kutup"))
     return known
 
 
@@ -145,6 +146,10 @@ def file_limit(path, *, data=None):
         check(len(data) < 10_000_000, path)
         if path.suffix == ".gif":
             check(data[:6] == b"GIF89a" and data[-1:] == b";", path)
+        elif path.suffix == ".webp":
+            check(data[:4] == b"RIFF" and data[8:12] == b"WEBP", path)
+            check(int.from_bytes(data[4:8], "little") + 8 == len(data), path)
+            check(b"ANIM" in data and data.count(b"ANMF") > 1, path)
         elif path.suffix == ".mp4":
             check(data[4:8] == b"ftyp" and b"moov" in data and b"mdat" in data, path)
         else:
@@ -321,7 +326,7 @@ def main():
     # The standalone analyzer has no Roblox engine type environment.
     suites = (
         "logic", "profiles", "ui", "systems", "mesh", "animation", "frames",
-        "encounter", "curves", "expedition", "pulse",
+        "encounter", "curves", "expedition", "pulse", "vfx",
     )
     logic = [f"tests/{name}.luau" for name in suites]
     run(
@@ -333,6 +338,7 @@ def main():
         SKILLS / "roblox-mesh-materials/scripts/export_urn.luau",
         SKILLS / "roblox-character-animation/assets/templates/CueGate.luau",
         SKILLS / "roblox-vfx/assets/templates/BurstBudget.luau",
+        SKILLS / "roblox-vfx/assets/templates/CueTrack.luau",
         SKILLS / "roblox-performance-optimizer/assets/templates/FrameStats.luau",
         *(
             p

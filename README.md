@@ -2,15 +2,23 @@
 
 Build and test Roblox games with Codex. These **12 independent [Agent Skills](https://agentskills.io/specification)** teach a compatible agent how to inspect a place, choose a safe change and verify the result in Play. Studio MCP supplies the tools. Each skill adds a workflow, reusable code and checks for failures such as a duplicate purchase, an obstructed bridge or a stale hit.
 
-**[Play Tidebound](demo/tidebound/README.md)** · [Install](#install) · [Choose a skill](#choose-a-skill) · [Test results](docs/v0.4.0.md) · [Benchmarks](docs/benchmarks.md)
+**[Featured VFX](#featured-vfx)** · [Install](#install) · [Choose a skill](#choose-a-skill) · [Play Tidebound](demo/tidebound/README.md) · [Test results](docs/v0.4.0.md) · [Benchmarks](docs/benchmarks.md)
 
-![Tidebound in Studio with two arched bridges, a tidal arena and the lighthouse beyond](docs/images/tidebound/oasis.jpg)
+## Featured VFX
 
-Cross both bridges, light the beacons and fight the Sunken Regent. Learn how [the server](demo/tidebound/Game.server.luau) decides a hit and [the client](demo/tidebound/Presentation.luau) animates it. Open the standalone `Tidebound.rbxlx` in Studio and press **Play**, or build it from this checkout with `python3 demo/tidebound/build.py Tidebound.rbxlx`.
+Select a preview for the full **2560 × 1440 · 60 fps** MP4. These silent Roblox Studio reels use stepped capture. The previews loop and contain bright flashes.
 
-![A Roblox avatar holding the curved Riptide sabre beside the market](docs/images/tidebound/riptide.jpg)
+| **Nova** · Galaxy collapse | **Tutulma** · Rift blade |
+| :---: | :---: |
+| [![A black hole pulls five figures into a spiral of blue starlight](showcase/vfx/nova.webp)](https://raw.githubusercontent.com/aiyedke5-oss/roblox-studio-mcp-skills/vfx-media/Nova-1440p60.mp4) | [![An eye opens in a rift and releases a violet blade](showcase/vfx/tutulma.webp)](https://raw.githubusercontent.com/aiyedke5-oss/roblox-studio-mcp-skills/vfx-media/Tutulma-1440p60.mp4) |
+| [▶ Nova · 1440p60](https://raw.githubusercontent.com/aiyedke5-oss/roblox-studio-mcp-skills/vfx-media/Nova-1440p60.mp4) | [▶ Tutulma · 1440p60](https://raw.githubusercontent.com/aiyedke5-oss/roblox-studio-mcp-skills/vfx-media/Tutulma-1440p60.mp4) |
+| **Kor** · Fire wheels | **Kutup** · Frost slashes |
+| [![Three wheels of fire carve burning paths across the ground](showcase/vfx/kor.webp)](https://raw.githubusercontent.com/aiyedke5-oss/roblox-studio-mcp-skills/vfx-media/Kor-1440p60.mp4) | [![Blue crescents trace a rapid sequence of sword cuts](showcase/vfx/kutup.webp)](https://raw.githubusercontent.com/aiyedke5-oss/roblox-studio-mcp-skills/vfx-media/Kutup-1440p60.mp4) |
+| [▶ Kor · 1440p60](https://raw.githubusercontent.com/aiyedke5-oss/roblox-studio-mcp-skills/vfx-media/Kor-1440p60.mp4) | [▶ Kutup · 1440p60](https://raw.githubusercontent.com/aiyedke5-oss/roblox-studio-mcp-skills/vfx-media/Kutup-1440p60.mp4) |
 
-[Explore the Blender and Studio workflow](docs/atelier.md) for the blade, 14 animation clips, textured island and timed 2D effects.
+[Build Nova from source](skills/roblox-vfx/references/nova.md) · [Explore all four effects](skills/roblox-vfx/references/studies.md) · [Open the VFX skill](skills/roblox-vfx/SKILL.md)
+
+To use the updated VFX skill, run `python3 scripts/install.py install --skill roblox-vfx` from a checkout of `main`. For an existing installation, follow the [upgrade guide](docs/install.md).
 
 ## Install
 
@@ -44,7 +52,7 @@ Restart your agent if needed, confirm it lists the skill, then [connect Studio](
 | [`roblox-gui-design`](skills/roblox-gui-design/SKILL.md) | Classic simulator components, motion and rewards | Tactile controls, interrupted transitions and cleanup |
 | [`roblox-mesh-materials`](skills/roblox-mesh-materials/SKILL.md) | Procedural meshes, UVs, PBR, Blender and Three.js | Checked topology, material channels, scale and import handoff |
 | [`roblox-character-animation`](skills/roblox-character-animation/SKILL.md) | Rigs, locomotion, IK and action transitions | Marker ownership, priority and cancellation on replacement |
-| [`roblox-vfx`](skills/roblox-vfx/SKILL.md) | Impacts, auras, trails and camera feedback | Client effects with admission limits and teardown |
+| [`roblox-vfx`](skills/roblox-vfx/SKILL.md) | Original effects, reference studies and cinematic shots | Timed client effects, visual review, camera restoration and cleanup |
 
 For a shop use UI Auto Layout for screen composition and safe areas, then GUI Design for tactile controls and motion. Match the game’s art direction. Keep one handler per action. Server Authority validates purchases while Profiles owns persistence. In combat keep damage on the server and use animation markers for presentation.
 
@@ -56,9 +64,9 @@ For a shop use UI Auto Layout for screen composition and safe areas, then GUI De
 
 ## See it in Studio
 
-| Server-validated combat | Native inventory after two wins |
-| --- | --- |
-| [![Slash against the Regent](docs/images/tidebound/slash.jpg)](demo/tidebound/README.md) | [![Starfall equipped after crafting](docs/images/tidebound/pack.jpg)](demo/tidebound/README.md) |
+Cross both bridges, light the beacons and fight the Sunken Regent. See how [the server](demo/tidebound/Game.server.luau) decides a hit and [the client](demo/tidebound/Presentation.luau) animates it. Open `Tidebound.rbxlx` in Studio and press **Play**, or build it with `python3 demo/tidebound/build.py Tidebound.rbxlx`.
+
+[Explore the Blender and Studio workflow](docs/atelier.md) for the blade, 14 animation clips, textured island and timed 2D effects.
 
 Tidebound generates its coast, enemies and interface when you play. The [source guide](demo/tidebound/README.md) shows the blockout, arena timing, phone layouts and extension points. Progress lasts for a single connection.
 
