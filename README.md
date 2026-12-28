@@ -20,7 +20,7 @@ Select a preview to download the full **2560 × 1440 · 60 fps** MP4. These sile
 
 These VFX showcases are AI-assisted technical studies inspired by third-party visual references.
 
-The VFX code, geometry, particle systems, and animations were developed for this project. The effects combine custom textures with existing particle textures from asset libraries.
+We developed the VFX code, geometry, particle systems, and animations for this project and created custom textures for the showcases.
 
 The original visual concepts belong to their respective creators. These showcases are intended to demonstrate the capabilities of the Roblox Studio MCP Skills project, not to claim ownership of the original designs.
 
