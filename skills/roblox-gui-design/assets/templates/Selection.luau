@@ -64,6 +64,14 @@ local function slider(rail, fill, minus, plus, steps, initial, paint)
     assert(steps > 0 and steps % 1 == 0)
     local connect, close, alive = scope(rail)
     local tick, drag
+    local function enabled()
+        return alive() and rail.Visible and rail.Interactable
+    end
+    local function cancelDrag()
+        drag = nil
+    end
+    connect(rail:GetPropertyChangedSignal("Visible"), cancelDrag)
+    connect(rail:GetPropertyChangedSignal("Interactable"), cancelDrag)
     local function set(value)
         if not alive() or value ~= value then
             return false
@@ -86,11 +94,7 @@ local function slider(rail, fill, minus, plus, steps, initial, paint)
     local mouse = Enum.UserInputType.MouseButton1
     local touch = Enum.UserInputType.Touch
     connect(rail.InputBegan, function(event)
-        if
-            not drag
-            and rail.Interactable
-            and (event.UserInputType == mouse or event.UserInputType == touch)
-        then
+        if not drag and enabled() and (event.UserInputType == mouse or event.UserInputType == touch) then
             drag = event
             position(event)
         end
@@ -113,14 +117,16 @@ local function slider(rail, fill, minus, plus, steps, initial, paint)
             drag = nil
         end
     end)
-    connect(Input.WindowFocusReleased, function()
-        drag = nil
-    end)
+    connect(Input.WindowFocusReleased, cancelDrag)
     connect(minus.Activated, function()
-        set(tick - 1)
+        if enabled() then
+            set(tick - 1)
+        end
     end)
     connect(plus.Activated, function()
-        set(tick + 1)
+        if enabled() then
+            set(tick + 1)
+        end
     end)
     set(initial)
     return set, close
@@ -130,11 +136,18 @@ end
 local function hint(button, label)
     local hover, focus = false, Gui.SelectedObject == button
     local function draw()
-        label.Visible = hover or focus
+        label.Visible = button.Visible and button.Interactable and (hover or focus)
     end
     local connect, close = scope(button, function()
         label.Visible = false
     end)
+    local function reset()
+        hover = false
+        focus = Gui.SelectedObject == button
+        draw()
+    end
+    connect(button:GetPropertyChangedSignal("Visible"), reset)
+    connect(button:GetPropertyChangedSignal("Interactable"), reset)
     connect(button.MouseEnter, function()
         hover = true
         draw()

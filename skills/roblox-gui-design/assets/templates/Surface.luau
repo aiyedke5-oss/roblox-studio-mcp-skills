@@ -9,6 +9,23 @@ local function make(kind, parent, name, props)
     v.Parent = parent
     return v
 end
+-- Map both pixel edges so adjacent cells share exactly one rounded boundary.
+local function atlas(image, source, uploaded, offset, size)
+    local function axis(length, target, start, span)
+        assert(
+            length > 0 and target > 0 and start >= 0 and span > 0 and start + span <= length,
+            "Invalid atlas bounds"
+        )
+        local first = math.round(start * target / length)
+        local last = math.round((start + span) * target / length)
+        assert(last > first, "Atlas cell collapsed after import")
+        return first, last - first
+    end
+    local x, w = axis(source.X, uploaded.X, offset.X, size.X)
+    local y, h = axis(source.Y, uploaded.Y, offset.Y, size.Y)
+    return { image = image, offset = V(x, y), size = V(w, h) }
+end
+
 local function withStyle(style)
     style = style or {}
     local classic = style.classic == true
@@ -270,6 +287,7 @@ local function withStyle(style)
         plate = plate,
         well = well,
         icon = icon,
+        atlas = atlas,
         art = art,
         studs = studs,
         stripStuds = stripStuds,

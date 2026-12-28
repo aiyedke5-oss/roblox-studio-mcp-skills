@@ -15,7 +15,7 @@ For lively motion implement the applicable responses together. Hover and window 
 
 ## Wiring
 
-Require only the ModuleScripts needed by the controller. Keep responsive transforms, motion and input bindings separate. Bind once per control. For an isolated Play client preview use [bundle.py](../scripts/bundle.py) with your own entry file and an unused output path outside the skill. It exposes Surface, Motion and Effects as locals.
+Require only the ModuleScripts needed by the controller. Keep responsive transforms, motion and input bindings separate. Bind once per control. For an isolated Play client preview use [bundle.py](../scripts/bundle.py) with your own entry file and an unused output path outside the skill. It exposes Surface, Motion, Effects and Selection as locals. For a smaller entry pass `--module Surface --module Selection` after the output path. Include every module referenced by your entry. The tool refuses unknown names and existing outputs.
 
 ## [Surface](../assets/templates/Surface.luau)
 
@@ -41,6 +41,7 @@ For other directions use `local S = Surface.withStyle({ink=outlineHex, shadow=ca
 | S.plate(host,palette,radius?,depth?,pitch?,studTransparency?,outerWeight?) | Returns Face. Shadow, Heel, Face sit at 1, 2, 3. Put art at 5+ and text above. Use once per host. |
 | S.text(parent,name,text,x,y,w,h,size,z,color?,alignment?,stroke?) | Uses the chosen font. Pass Enum.TextXAlignment.Left for left alignment. Set TextWrapped for body text. |
 | S.well(parent,name,x,y,w,h,z,radius?,line?) | Inset tray with custom floor and inner lining. |
+| S.atlas(image,source,uploaded,offset,size) | Pass the URI and four Vector2 values in pixels. Returns an icon spec. Rounds both mapped edges, rejects out-of-bounds or collapsed cells and preserves shared boundaries. |
 | S.icon(parent,name,spec,cx,cy,w,h,z) | spec is a new feature URI or {image=uri,offset=Vector2,size=Vector2,mode=Enum.ScaleType.Fit}. S.art adds a cast and returns foreground at z+1. |
 | S.badge(parent,name,cx,cy,w,h,palette,text,size,z) | Returns a plate with Value and Bounce children. |
 | S.scale(node,name?,initial?) | Defaults to Bounce and 1. Use one UIScale per layer. |
@@ -51,10 +52,10 @@ For other directions use `local S = Surface.withStyle({ink=outlineHex, shadow=ca
 
 - `Motion.bind(button,activate,{enabled=fn,rest=fn,paint=fn,hint=fn})` requires a child UIScale named Press and returns an idempotent disconnect function. Disabling cancels the held state. Dispose before rebinding to reset scale and hints. Optional hoverScale and heldScale multiply the resting scale. hoverTime, pressTime and releaseTime use seconds. returnStyle accepts an EasingStyle for hover and release. Omit these fields for the measured original response. enabled and rest return a boolean and base scale. paint receives over, held. hint receives visibility. Keep the action guard inside your transaction too.
 - `Motion.window(window,visible,onComplete?)` expects a center-anchored window under Fit with a UIScale named Motion. `Motion.to(target,seconds,goal,style?,direction?,onComplete?)` owns one tween per instance. Merge related goals. `Motion.cancel(target)` invalidates completion.
-- `Motion.counter(label,initial)` returns a function taking goal and an optional increase callback. Create once. `Motion.pop(scale,start,seconds?,rest?)` and `Motion.pulse(scale,rest?)` settle to the supplied rest scale, default 1. Pass the responsive baseline when a wallet or launcher uses a different scale.
+- `local update, dispose = Motion.counter(label, initial, format)` binds one meter. Call `update(goal, onIncrease)`. An optional formatter receives the raw number, including the initial value. Without one, values round to integers. Call dispose before rebinding to remove the meter and cancel its tween. Label destruction also disposes it. `Motion.pop(scale,start,seconds?,rest?)` and `Motion.pulse(scale,rest?)` settle to the supplied rest scale, default 1. Pass the responsive baseline when a wallet or launcher uses a different scale.
 - `Effects.arc(layer,Vector2.new(width,height),sourceImage,target,.32,95,92,23,arrive?)` and `Effects.reward(layer,extent,art,star,tall)` return stop functions. The layer starts at 0,0 in the animated window and fills it. Cancel on close or replacement. Avoid cloning arbitrary content into effects. For native multi-part art, supply an optional tenth argument after arrive, a factory taking layer and returning a fresh decorative GuiObject parented there. Use proportional children, with CanvasGroup for a group fade. With no factory, source must be an ImageLabel or ImageButton.
 - `Effects.merge(layer,extent,{first,second,third},hero,arrived?)` sends three socket images to a target. `Effects.ring(layer,extent,hero,tint?)` draws the award ripple with an optional Color3. Flights and scatter inherit image tint. Both return a stop function. Cancel flights before reflow or disposal. The arrival callback only confirms the visual arrival. Show the ring once the reveal phase and a successful authoritative reply are both ready.
-- `Effects.notice(scale,isVisible)` returns a stop function. `Effects.pager(scroll,page,Motion)` returns a function taking direction delta, current absolute scale, and a synchronous render callback. Give Page an offset width and a stable home. Its parent ScrollingFrame clips descendants. Keep content bindings outside the transient copy.
+- `Effects.notice(scale,isVisible)` restores its original scale while hidden, during reduced motion and on stop. Use its returned stop function before reusing the scale. Arc flights finish immediately for zero duration or unmeasured layers and settle on resize. Keep the arrival callback visual only. `Effects.pager(scroll,page,Motion)` returns a function taking direction delta, current absolute scale, and a synchronous render callback. Give Page an offset width and a stable home. Its parent ScrollingFrame clips descendants. Keep content bindings outside the transient copy.
 
 ## Native selection and confirmation
 
@@ -65,7 +66,7 @@ Bind [Selection](../assets/templates/Selection.luau) to your own editable contro
 - `hint(button, label)` returns a disconnect function. The label follows both hover and selection. Repeat essential information in a permanently visible touch description.
 - `dialog(page, overlay, yes, no, decided)` returns `finish(accepted)` and `close()`. Use sibling containers. Cancel wins initial focus when a selection exists. Bind Back to `finish(false)`. Teardown is silent, restores page visibility and clears the handlers before any result callback. Suspend unrelated input contexts in the caller while the overlay is open.
 
-Call each close function on replacement, including mid-drag. Verify focus on a real controller, a second touch while dragging, window focus loss and release outside the rail. Programmatic selection alone cannot test those paths.
+Hiding or disabling the rail ends its drag and blocks step buttons. The programmatic setter can still sync accepted data. Call each close function on replacement, including mid-drag or when hiding an ancestor. Verify focus on a real controller, a second touch while dragging, window focus loss and release outside the rail. Programmatic selection alone cannot test those paths.
 
 ## Additional interaction helpers
 

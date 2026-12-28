@@ -67,7 +67,7 @@ class GuiInstallTest(unittest.TestCase):
             if path.is_file() and path.name != ".roblox-studio-mcp-skills.sha256":
                 self.assertIn(path.suffix, {".md", ".luau", ".py", ".yaml"})
                 self.assertNotRegex(path.read_text("utf-8"), r"(?i)showcase/|rbxassetid://\d+|assets/(art|examples)")
-        for name in ("Motion", "Surface", "Effects"):
+        for name in ("Motion", "Surface", "Effects", "Selection"):
             path = Path("assets/templates") / (name + ".luau")
             self.assertEqual((self.target / path).read_bytes(), (ROOT / "skills" / NAME / path).read_bytes())
 
@@ -79,6 +79,19 @@ class GuiInstallTest(unittest.TestCase):
             self.assertIn(f"]({relative})", entry)
             self.assertEqual((self.target / relative).read_bytes(), (ROOT / "skills" / NAME / relative).read_bytes())
 
+    def test_client_helpers(self):
+        self.call("install")
+        entry = self.root / "entry.luau"
+        entry.write_text("", encoding="utf8")
+        out = self.root / "helpers.luau"
+        subprocess.run([sys.executable, str(self.target / "scripts/bundle.py"), str(entry), str(out)],
+                       check=True)
+        fixture = (ROOT / "tests/gui_helpers.luau").read_text("utf8")
+        inspect = (self.target / "scripts/inspect.luau").read_text("utf8")
+        body = fixture.replace("-- BUNDLE", out.read_text("utf8")).replace("-- INSPECT", inspect)
+        out.write_text(body, encoding="utf8")
+        subprocess.run(["luau", str(out)], check=True)
+
     def test_preview(self):
         self.call("install")
         example = ROOT / "tests/Input.client.luau"
@@ -86,6 +99,15 @@ class GuiInstallTest(unittest.TestCase):
         cmd = [sys.executable, str(self.target / "scripts/bundle.py"), str(example), str(out)]
         subprocess.run(cmd, check=True)
         before = out.read_bytes()
+        self.assertIn(b"local Selection = (function()", before)
+        selected = self.root / "tabs.luau"
+        subprocess.run([*cmd[:-1], str(selected), "--module", "Selection"], check=True)
+        partial = selected.read_text("utf8")
+        self.assertIn("local Selection =", partial)
+        self.assertNotIn("local Surface =", partial)
+        bad = [*cmd[:-1], str(self.root / "bad.luau"), "--module", "../bad"]
+        self.assertNotEqual(subprocess.run(bad, capture_output=True).returncode, 0)
+        self.assertFalse((self.root / "bad.luau").exists())
         subprocess.run(["luau-compile", "--null", str(out)], check=True)
         self.assertTrue(before.endswith(example.read_bytes().replace(b"\r\n", b"\n")))
         self.assertNotEqual(subprocess.run(cmd, capture_output=True).returncode, 0)

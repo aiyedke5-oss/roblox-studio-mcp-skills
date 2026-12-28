@@ -4,6 +4,9 @@ local TS = game:GetService("TweenService")
 local Gui = game:GetService("GuiService")
 local P, V = UDim2.fromOffset, Vector2.new
 local Effects = {}
+local function measured(layer)
+    return layer.AbsoluteSize.X > 0 and layer.AbsoluteSize.Y > 0
+end
 local function center(layer, obj, extent)
     local delta = obj.AbsolutePosition + obj.AbsoluteSize * 0.5 - layer.AbsolutePosition
     return delta * extent / layer.AbsoluteSize
@@ -24,12 +27,13 @@ end
 local function noop() end
 -- The same arc supports a card-to-slot flight and a slot-to-hero merge.
 function Effects.arc(layer, extent, source, target, duration, lift, initial, final, arrive, makeFlyer)
-    if Gui.ReducedMotionEnabled then
+    if Gui.ReducedMotionEnabled or duration <= 0 or not measured(layer) then
         if arrive then
             arrive()
         end
         return noop
     end
+    local bounds = layer.AbsoluteSize
     local a, z = center(layer, source, extent), center(layer, target, extent)
     local control = (a + z) * 0.5 - V(0, lift)
     -- A factory can draw a fresh decorative group, with proportional children.
@@ -56,7 +60,7 @@ function Effects.arc(layer, extent, source, target, duration, lift, initial, fin
             return
         end
         local u = math.clamp((os.clock() - start) / duration, 0, 1)
-        if u >= 1 then
+        if u >= 1 or Gui.ReducedMotionEnabled or layer.AbsoluteSize ~= bounds then
             stop()
             if arrive then
                 arrive()
@@ -125,7 +129,7 @@ end
 
 -- Start only after the server has accepted the result. Uses a native UIStroke.
 function Effects.ring(layer, extent, hero, tint)
-    if Gui.ReducedMotionEnabled then
+    if Gui.ReducedMotionEnabled or not measured(layer) then
         return noop
     end
     local p = center(layer, hero, extent)
@@ -240,14 +244,16 @@ function Effects.notice(scale, visible)
     if Gui.ReducedMotionEnabled then
         return noop
     end
+    local base = scale.Scale
     local link
     local function stop()
-        if link then
-            link:Disconnect()
-            link = nil
+        if not link then
+            return
         end
+        link:Disconnect()
+        link = nil
         if scale.Parent then
-            scale.Scale = 1
+            scale.Scale = base
         end
     end
     link = Run.PreRender:Connect(function()
@@ -255,9 +261,8 @@ function Effects.notice(scale, visible)
             stop()
             return
         end
-        if visible() then
-            scale.Scale = 1 + math.max(0, math.cos(time() * 3.6)) ^ 6 * 0.108
-        end
+        local active = not Gui.ReducedMotionEnabled and visible()
+        scale.Scale = if active then base * (1 + math.max(0, math.cos(time() * 3.6)) ^ 6 * 0.108) else base
     end)
     return stop
 end

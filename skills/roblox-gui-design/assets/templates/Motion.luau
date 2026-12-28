@@ -58,23 +58,43 @@ function Motion.pulse(scale, rest)
     end)
 end
 -- Bind once. The view owns its displayed value. Supply an authoritative new total.
-function Motion.counter(label, initial)
+function Motion.counter(label, initial, format)
     local meter = Instance.new("NumberValue")
+    local live = true
+    local function render(value)
+        if live then
+            label.Text = if format then format(value) else tostring(math.round(value))
+        end
+    end
     meter.Name = "Reading"
     meter.Value = initial
     meter.Parent = label
-    label.Text = tostring(initial)
-    meter.Changed:Connect(function(value)
-        label.Text = tostring(math.round(value))
-    end)
-    return function(goal, up)
+    render(initial)
+    local changed = meter.Changed:Connect(render)
+    local destroying
+    local function dispose()
+        if not live then
+            return
+        end
+        live = false
+        destroying:Disconnect()
+        changed:Disconnect()
+        cancel(meter)
+        meter:Destroy()
+    end
+    destroying = label.Destroying:Connect(dispose)
+    local function update(goal, up)
+        if not live then
+            return
+        end
         local growing = goal > meter.Value
         to(meter, 0.47, { Value = goal }, Enum.EasingStyle.Cubic, Out, function()
-            if growing and up then
+            if live and growing and up then
                 up()
             end
         end)
     end
+    return update, dispose
 end
 -- Window is centre-anchored in a sized Fit frame. Fit owns the responsive scale.
 function Motion.window(window, visible, done)
@@ -112,7 +132,10 @@ function Motion.bind(button, activate, opts)
         table.insert(links, signal:Connect(fn))
     end
     local function allowed()
-        return not disposed and button.Interactable and (not opts.enabled or opts.enabled())
+        return not disposed
+            and button.Visible
+            and button.Interactable
+            and (not opts.enabled or opts.enabled())
     end
     local function paint(release)
         local over = (hovering or focused) and allowed()
@@ -194,8 +217,8 @@ function Motion.bind(button, activate, opts)
             paint(true)
         end)
     end)
-    on(button:GetPropertyChangedSignal("Interactable"), function()
-        if not button.Interactable then
+    local function releaseIfInactive()
+        if not button.Interactable or not button.Visible then
             serial += 1
             if ending then
                 ending:Disconnect()
@@ -207,7 +230,9 @@ function Motion.bind(button, activate, opts)
             end
             paint(true)
         end
-    end)
+    end
+    on(button:GetPropertyChangedSignal("Visible"), releaseIfInactive)
+    on(button:GetPropertyChangedSignal("Interactable"), releaseIfInactive)
     on(button.Activated, function(...)
         if allowed() then
             activate(...)
