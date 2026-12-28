@@ -31,7 +31,7 @@ jobs:
           Add-Content -LiteralPath $env:GITHUB_PATH -Value $bin
       - name: Validate skills, compile Luau and run logic cases
         run: python scripts/validate.py
-      - name: Check installers, demos, Studio bundles and negative cases
+      - name: Check installers, skill bundles and negative cases
         run: python -m unittest discover -s tests -v
       - name: Verify the documented collection install in a temporary root
         shell: pwsh

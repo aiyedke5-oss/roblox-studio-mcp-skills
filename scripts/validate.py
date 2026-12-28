@@ -15,22 +15,9 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 SKILLS = ROOT / "skills"
-EXPLORER_SKILLS = {
-    "safe-mcp-world-building",
-    "mcp-playtest-debugger",
-    "luau-server-authority",
-    "roblox-datastore-profiles",
-    "roblox-ui-auto-layout",
-    "roblox-combat-hitbox",
-    "roblox-npc-pathfinding",
-    "roblox-performance-optimizer",
-}
-
-
-EXPECTED = EXPLORER_SKILLS | {
+EXPECTED = {
     "roblox-gui-design",
     "roblox-mesh-materials",
-    "roblox-character-animation",
     "roblox-vfx",
 }
 
@@ -111,9 +98,12 @@ PRIVATE = re.compile(
 
 # Limit larger PNGs to the reviewed trial art and approved Studio captures.
 ILLUSTRATIONS = {
+    "Atlas.png": "aac6871bff4c163624a1a70a71ad076d8da48715d33a0d6048d08b5ead0d2ae1",
     "Couriers.png": "f0b49608197338555fe2ff845e8cd9f9a3f9972d332bc52bd35daeb4a1f4c94a",
     "Finishes.png": "4d03eabaeba72c657ac4f3a95064b41f0971c5fb00601aa20b4a75f4d7c8af1b",
+    "Icons.png": "0eaf7774db498f45ac9b912dafd3dce3d8d687f95be9c4105d96512821ce61b7",
     "Paper.png": "519dac5e1bff2df01d4c9d5f6fe3cb2e9529079c5855f3b1f38e0a4aed464560",
+    "Stud.png": "f7d01656ddb7061b8cf47018045cc9850ae1c5102dca3be0c5b67de420222b55",
     "Valley.png": "24b56a58145c0486297522a3889d5c7bc89c252f19d9d3f4ad1136377e7e18ae",
 }
 GUI_CAPTURES = {
@@ -126,9 +116,6 @@ GUI_CAPTURES = {
     "pet-fusion.png": "04ceab01771e46e9c53f56a3a21f65046c54b3b9349223ab05f9bff93d08a4c7",
     "update-log.png": "2476445f1d806f168584520720c006c09f961e329a9c491160688195ffa14d7b",
     "hud.png": "d8a45f86df40456f06104bf35a8b3cb29203d697d106636e8ac15dc3422061be",
-}
-TIDEBOUND_IMAGES = {
-    "Icons.png": "0eaf7774db498f45ac9b912dafd3dce3d8d687f95be9c4105d96512821ce61b7",
 }
 
 
@@ -160,13 +147,11 @@ def file_limit(path, *, data=None):
         else:
             check(data.startswith(b"\xff\xd8") and data.endswith(b"\xff\xd9"), path)
         return 10_000_000
-    if path.parent == ROOT / "demo/tidebound" and path.name in TIDEBOUND_IMAGES:
-        expected, limit = TIDEBOUND_IMAGES[path.name], 512 * 1024
-    elif path.is_relative_to(ROOT / "docs/images/gui"):
+    if path.is_relative_to(ROOT / "docs/images/gui"):
         check(path.parent == ROOT / "docs/images/gui" and path.name in GUI_CAPTURES, path)
         expected = GUI_CAPTURES[path.name]
         limit = (3 if path.name in {"winter-pass.png", "daily-bonus.png"} else 2) * 1024 * 1024
-    elif path.parent == ROOT / "benchmarks/fixtures/mothpost" and path.name in ILLUSTRATIONS:
+    elif path.parent == ROOT / "docs/images/archive" and path.name in ILLUSTRATIONS:
         expected, limit = ILLUSTRATIONS[path.name], 3 * 1024 * 1024
     else:
         return 512 * 1024
@@ -274,14 +259,6 @@ def inspect_files(files, scratch):
     return luau
 
 
-def shared_resources():
-    for rel in ("references/explorer-architecture.md", "scripts/ExplorerAudit.luau"):
-        canonical = (SKILLS / "roblox-ui-auto-layout" / rel).read_bytes()
-        for name in EXPLORER_SKILLS:
-            path = SKILLS / name / rel
-            check(path.read_bytes() == canonical, f"Standalone copy differs: {path}")
-
-
 def scan_secrets(files):
     # Mirror precisely what we validated, including untracked candidates. Git-ignored
     # scratch files, tool installs and local test captures do not belong in the scan.
@@ -309,10 +286,9 @@ def main():
     check({d.name for d in SKILLS.iterdir() if d.is_dir()} == EXPECTED, "Unexpected skill set")
     descriptions = {metadata(SKILLS / n) for n in EXPECTED}
     check(len(descriptions) == len(EXPECTED), "Duplicate descriptions")
-    shared_resources()
     check(showcase_files() <= set(files), "Missing showcase media")
-    for name in TIDEBOUND_IMAGES:
-        check(ROOT / "demo/tidebound" / name in files, f"Missing Tidebound image: {name}")
+    for name in ILLUSTRATIONS:
+        check(ROOT / "docs/images/archive" / name in files, f"Missing archived artwork: {name}")
     if __package__:
         from .install import NAMES
     else:
@@ -328,39 +304,17 @@ def main():
         # Keep fully qualified command lines below Windows process limits.
         for index in range(0, len(units), 60):
             run("luau-compile", "--null", *units[index : index + 60])
-    run("stylua", "--check", "demo", "skills", "tests", "benchmarks")
-    # The standalone analyzer has no Roblox engine type environment.
-    suites = (
-        "logic", "profiles", "ui", "systems", "mesh", "animation", "frames",
-        "encounter", "curves", "expedition", "pulse", "vfx",
-    )
-    logic = [f"tests/{name}.luau" for name in suites]
+    run("stylua", "--check", "skills", "tests")
+    logic = ["tests/mesh.luau", "tests/curves.luau", "tests/vfx.luau"]
     run(
         "luau-analyze",
         *logic,
-        SKILLS / "roblox-ui-auto-layout/assets/templates/ResponsiveLayout.luau",
-        SKILLS / "roblox-ui-auto-layout/assets/templates/WindowGrid.luau",
         SKILLS / "roblox-mesh-materials/assets/templates/Lathe.luau",
         SKILLS / "roblox-mesh-materials/scripts/export_urn.luau",
-        SKILLS / "roblox-character-animation/assets/templates/CueGate.luau",
         SKILLS / "roblox-vfx/assets/templates/BurstBudget.luau",
         SKILLS / "roblox-vfx/assets/templates/CueTrack.luau",
-        SKILLS / "roblox-performance-optimizer/assets/templates/FrameStats.luau",
-        *(
-            p
-            for p in files
-            if p.suffix == ".luau"
-            and any(
-                p.is_relative_to(SKILLS / n / "assets/templates")
-                for n in (
-                    "luau-server-authority",
-                    "mcp-playtest-debugger",
-                    "roblox-datastore-profiles",
-                )
-            )
-        ),
     )
-    run("luau", *logic, "tests/terrain.luau", "tests/architecture.luau")
+    run("luau", *logic)
     run("actionlint", ".github/workflows/validate.yml")
     scan_secrets(files)
     print("Static checks and offline logic tests passed. Studio was not run by this command.")

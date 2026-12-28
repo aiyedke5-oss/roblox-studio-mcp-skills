@@ -1,7 +1,0 @@
-Correct a mirrored model transfer into Roblox. Keep the pivot and split UVs while repairing winding and normals after uneven scale.
-
-Return transform(face, pivot, scale) -> newFace, with face a triangle of three independent corners {p = position, n = unitNormal, uv = uvPair}. Positions, normals, pivot and scale are ordinary arrays of three finite numbers, and UV pairs are two-element arrays. Scale around the pivot on each axis, using signed scale factors with magnitudes 0.01 to 100. If any factor is zero return nil.
-
-Preserve geometric facing by swapping corners 2 and 3 for a reflection. Transform smooth normals perpendicular to the scaled tangent plane and normalize. Keep the UV values and all split corners intact. A caller may edit the returned positions, normals or UVs without affecting inputs. Use pure math. Never upload or create assets.
-
-Use standalone Luau. Change only Answer.luau and preserve its public contract. Do not add dependencies, print or use external services.

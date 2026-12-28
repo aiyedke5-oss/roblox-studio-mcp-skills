@@ -1,5 +1,5 @@
 name: Bug report
-description: Reproduce a failure in a skill, installer, demo or check.
+description: Reproduce a failure in a skill, installer, gallery or check.
 title: "[Bug] "
 body:
   - type: markdown
@@ -11,7 +11,7 @@ body:
     id: component
     attributes:
       label: Skill or component and version
-      placeholder: roblox-gui-design, v0.4.0 or a commit ID
+      placeholder: roblox-gui-design, main or a commit ID
     validations:
       required: true
   - type: textarea

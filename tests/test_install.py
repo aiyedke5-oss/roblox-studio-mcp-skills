@@ -12,7 +12,7 @@ from unittest.mock import patch
 from scripts import install
 
 ROOT = Path(__file__).resolve().parents[1]
-NAME = "luau-server-authority"
+NAME = "roblox-mesh-materials"
 
 
 class InstallTest(unittest.TestCase):
@@ -41,39 +41,37 @@ class InstallTest(unittest.TestCase):
         self.assertEqual(list(self.root.iterdir()), [self.dest])
         self.assertIn("Skipped", self.call("install", "--skill", NAME))
         self.call("update")
-        self.assertEqual(self.call("list").count("managed"), 12)
-        self.assertEqual(self.call("check").count("Verified"), 12)
+        self.assertEqual(self.call("list").count("managed"), 3)
+        self.assertEqual(self.call("check").count("Verified"), 3)
         self.call("remove", success=False)
         self.call("remove", "--skill", "../outside", success=False)
         self.call("remove", "--skill", NAME)
         self.assertFalse(self.dest.exists())
         self.assertTrue(list(self.root.parent.glob(f".roblox-skills-*/{NAME}/SKILL.md")))
 
-    def test_ui_standalone_and_binary_identity(self):
-        name = "roblox-ui-auto-layout"
-        self.call("install", "--skill", name)
-        folder = self.root / name
-        self.assertEqual(list(self.root.iterdir()), [folder])
-        self.assertTrue((folder / "scripts/ExplorerAudit.luau").is_file())
-        self.assertTrue((folder / "references/explorer-architecture.md").is_file())
-        for reference in (
-            "arcade.jpg",
-            "fables.jpg",
-            "direction.md",
-            "construction.md",
-            "review.md",
-        ):
-            ref = Path("references/visual-style") / reference
-            self.assertEqual(
-                (folder / ref).read_bytes(), (ROOT / "skills" / name / ref).read_bytes()
-            )
-        image = folder / "assets/sunfin/Atlas.png"
-        original = (ROOT / "skills" / name / "assets/sunfin/Atlas.png").read_bytes()
-        self.assertEqual(image.read_bytes(), original)
-        image.write_bytes(original.replace(b"\r\n", b"\n", 1))
-        self.assertIn(f"{name}: protected", self.call("list"))
-        self.call("update", "--skill", name, success=False)
-        self.assertNotEqual(image.read_bytes(), original)
+    def test_exact_catalog_and_isolated_installs(self):
+        expected = {"roblox-vfx", "roblox-gui-design", "roblox-mesh-materials"}
+        self.assertEqual(set(install.NAMES), expected)
+        for name in sorted(expected):
+            with self.subTest(name=name):
+                self.call("install", "--skill", name)
+                self.assertEqual(list(self.root.iterdir()), [self.root / name])
+                self.assertEqual(install.digest(self.root / name), install.digest(ROOT / "skills" / name))
+                self.call("check", "--skill", name)
+                self.call("remove", "--skill", name)
+        self.call("install", "--skill", "retired-example", success=False)
+
+    def test_update_preserves_unlisted_folders(self):
+        other = self.root / "previous-package"
+        other.mkdir(parents=True)
+        note = other / "SKILL.md"
+        note.write_bytes(b"local edits")
+        self.call("update", "--dry-run")
+        self.assertEqual(list(self.root.iterdir()), [other])
+        self.call("update")
+        self.call("check")
+        self.assertEqual(note.read_bytes(), b"local edits")
+        self.assertEqual(set(x.name for x in self.root.iterdir()), set(install.NAMES) | {other.name})
 
     def test_protect_changes(self):
         self.call("install")
@@ -244,4 +242,4 @@ class InstallTest(unittest.TestCase):
                     capture_output=True,
                 )
                 self.assertTrue((target / NAME / "SKILL.md").is_file())
-                self.assertEqual(len(list(target.iterdir())), 12)
+                self.assertEqual(len(list(target.iterdir())), 3)

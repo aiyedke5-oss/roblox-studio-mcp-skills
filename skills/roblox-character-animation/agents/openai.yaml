@@ -1,4 +1,0 @@
-interface:
-  display_name: "Roblox Character Animation"
-  short_description: "Rig, blend and cancel Roblox character motion"
-  default_prompt: "Use $roblox-character-animation to layer a reload over running and cancel it on unequip."

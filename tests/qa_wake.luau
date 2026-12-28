@@ -1,5 +1,5 @@
--- Tidebound Play client. Exercises real Parts detached from the rendered world.
-local T = game.ReplicatedStorage.Tide
+-- Play client with Wake and BurstBudget in ReplicatedStorage.TestKit.
+local T = game.ReplicatedStorage.TestKit
 local Wake = require(T.Wake)
 local Budget = require(T.BurstBudget)
 local host = Instance.new("Folder")

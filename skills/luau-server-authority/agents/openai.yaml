@@ -1,4 +1,0 @@
-interface:
-  display_name: "Luau Server Authority"
-  short_description: "Secure Roblox remotes, shops, matchmaking and vehicle input"
-  default_prompt: "Use $luau-server-authority to check who can claim this match slot and how duplicate join requests are handled."

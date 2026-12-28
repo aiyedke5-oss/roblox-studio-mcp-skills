@@ -1,17 +1,14 @@
-"""Build the two skill archives and standalone Tidebound place from a reviewed, clean HEAD."""
+"""Build the two skill archives from a reviewed, clean HEAD."""
 
 import argparse
-import base64
 import contextlib
 import hashlib
 import io
 import re
-import runpy
 import shutil
 import subprocess
 import sys
 import tempfile
-import xml.etree.ElementTree as ET
 import zipfile
 from pathlib import Path, PurePosixPath
 
@@ -23,17 +20,15 @@ else:
 
 
 ROOT = Path(__file__).resolve().parents[1]
-PREFIX = f"roblox-studio-mcp-skills-{install.VERSION}"
+PREFIX = "roblox-studio-mcp-skills-art"
 COMPACT = {"INSTALL.txt", "LICENSE", "install.ps1", "install.sh", "scripts/install.py"}
 ROOT_FILES = COMPACT | {
     "README.md", "CHANGELOG.md", "CONTRIBUTING.md", "ROADMAP.md", "SECURITY.md",
     ".gitattributes", ".gitignore", "stylua.toml",
 }
-FOLDERS = {".github", "benchmarks", "demo", "docs", "scripts", "showcase", "skills", "tests"}
+FOLDERS = {".github", "docs", "scripts", "showcase", "skills", "tests"}
 SUFFIXES = {".luau", ".py", ".txt", ".json", ".yaml", ".yml", ".md"}
 MAX_TOTAL = 128 * 1024**2
-DEMO = Path("demo/tidebound")
-PLACE = "Tidebound.rbxlx"
 
 
 def check_name(name):
@@ -52,11 +47,7 @@ def check_name(name):
     suffix = PurePosixPath(name).suffix
     if suffix in SUFFIXES:
         return
-    if parts[:2] == ["demo", "tidebound"] and len(parts) == 3 and parts[2] in validate.TIDEBOUND_IMAGES:
-        return
-    if suffix in {".jpg", ".png"} and name.startswith((
-        "docs/images/", "skills/roblox-ui-auto-layout/", "benchmarks/fixtures/mothpost/"
-    )):
+    if suffix in {".jpg", ".png"} and name.startswith("docs/images/"):
         return
     if ROOT / name not in validate.showcase_files():
         raise ValueError(f"Unlisted binary or extension: {name!r}")
@@ -105,8 +96,10 @@ def snapshot():
         raise ValueError("Commit reviewed changes and start from a clean checkout")
     commit = git("rev-parse", "--verify", "HEAD^{commit}").strip()
     contents = read_tree(commit)
-    required = ROOT_FILES | {"demo/tidebound/build.py"} | {f"skills/{name}/SKILL.md" for name in install.NAMES}
-    required.update(f"demo/tidebound/{name}" for name in validate.TIDEBOUND_IMAGES)
+    required = ROOT_FILES | {f"skills/{name}/SKILL.md" for name in install.NAMES}
+    required.update(p.relative_to(ROOT).as_posix() for p in validate.showcase_files())
+    required.update("docs/images/gui/" + n for n in validate.GUI_CAPTURES)
+    required.update("docs/images/archive/" + n for n in validate.ILLUSTRATIONS)
     if not required <= contents.keys():
         raise ValueError("Missing release inputs")
     return commit, contents
@@ -114,11 +107,9 @@ def snapshot():
 
 def migrations():
     # No checkout or execution of historical code. A missing tag fails the check explicitly.
-    for tag, known in (
-        ("v0.1.0", install.LEGACY), ("v0.2.0", install.PREVIOUS), ("v0.3.0", install.V03)
-    ):
+    for tag, known in (("v0.3.0", install.V03), ("v0.4.0", install.V04)):
         commit = git("rev-parse", "--verify", f"refs/tags/{tag}^{{commit}}").strip()
-        contents = read_tree(commit, "skills")
+        contents = read_tree(commit, *(f"skills/{name}" for name in known))
         with tempfile.TemporaryDirectory() as tmp:
             folder = Path(tmp).resolve()
             root = folder / "skills"
@@ -187,104 +178,6 @@ def clean_install(folder):
         )
 
 
-def verify_place(data, folder, demo):
-    """Check the generated XML against independent paths in the extracted source."""
-    root = ET.fromstring(data)
-    if root.tag != "roblox" or root.get("version") != "4":
-        raise ValueError("Unexpected Tidebound place format")
-    shared, server, gui = "ReplicatedStorage/Tide", "ServerScriptService/Tide", "StarterGui/Tidebound"
-    expected = {
-        "Workspace": ("Workspace", None),
-        "ReplicatedStorage": ("ReplicatedStorage", None),
-        "ServerScriptService": ("ServerScriptService", None),
-        "StarterGui": ("StarterGui", None),
-        shared: ("Folder", None),
-        server: ("Folder", None),
-        gui: ("ScreenGui", None),
-        f"{shared}/Signal": ("RemoteEvent", None),
-        f"{shared}/Icons": ("Folder", None),
-        f"{gui}/Controls": ("LocalScript", DEMO / "Controls.client.luau"),
-        f"{server}/ExpeditionServer": ("Script", DEMO / "Game.server.luau"),
-        f"{server}/World": ("ModuleScript", DEMO / "World.luau"),
-    }
-    for name in ("Interface", "Presentation", "Warden", "Breakwater", "Enamel"):
-        expected[f"{shared}/{name}"] = ("ModuleScript", DEMO / (name + ".luau"))
-    for parent, catalog in ((shared, demo["SHARED"]), (server, demo["SERVER"])):
-        for skill, names in catalog.items():
-            for name in names:
-                key = f"{parent}/{name}"
-                source = f"skills/{skill}/assets/templates/{name}.luau"
-                check_name(source)
-                if key in expected:
-                    raise ValueError(f"Duplicate Tidebound source: {key}")
-                expected[key] = ("ModuleScript", Path(source))
-    pixels = demo["pixels"]()
-    if len(pixels) != 432 * 432 * 4:
-        raise ValueError("Unexpected Tidebound atlas dimensions")
-    for i in range(12):
-        expected[f"{shared}/Icons/Band{i}"] = ("StringValue", None)
-
-    count = 0
-    seen = set()
-    pending = [(item, "") for item in root.findall("Item")]
-    while pending:
-        item, parent = pending.pop()
-        name = item.findtext("Properties/string[@name='Name']")
-        ref = item.get("referent")
-        if not name or "/" in name or not ref or ref in seen:
-            raise ValueError("Invalid Tidebound name or duplicate referent")
-        seen.add(ref)
-        key = f"{parent}/{name}" if parent else name
-        if key not in expected or len(item.findall("Properties")) != 1:
-            raise ValueError(f"Unexpected Tidebound item: {key}")
-        kind, source = expected.pop(key)
-        if item.get("class") != kind:
-            raise ValueError(f"Unexpected Tidebound class: {key}")
-        props = {p.get("name"): (p.tag, p.text) for p in item.findall("Properties/*")}
-        if len(props) != len(item.findall("Properties/*")):
-            raise ValueError(f"Duplicate Tidebound property: {key}")
-        props.pop("Name")
-        if source is not None:
-            text = (folder / source).read_text(encoding="utf8")
-            if not text.strip() or props.pop("Source", None) != ("ProtectedString", text):
-                raise ValueError(f"Tidebound script differs: {key}")
-            count += 1
-        if key == "Workspace" and props.pop("StreamingEnabled", None) != ("bool", "true"):
-            raise ValueError("Unexpected Tidebound streaming setting")
-        if key == gui and props.pop("ResetOnSpawn", None) != ("bool", "false"):
-            raise ValueError("Unexpected Tidebound respawn setting")
-        if kind == "StringValue":
-            start = int(name.removeprefix("Band")) * 62208
-            value = base64.b64encode(pixels[start:start + 62208]).decode("ascii")
-            if props.pop("Value", None) != ("string", value):
-                raise ValueError(f"Tidebound icon data differs: {key}")
-        if props:
-            raise ValueError(f"Unexpected Tidebound properties: {key}")
-        pending.extend((child, key) for child in item.findall("Item"))
-    if expected or count < 22 or len(seen) != len(root.findall(".//Item")):
-        raise ValueError("Incomplete Tidebound inventory")
-    return count
-
-
-def build_place(folder, output):
-    # The verified source ZIP supplies the standalone bytes. Compare a fresh
-    # process in the checkout, with Python imports isolated from the caller.
-    demo = runpy.run_path(str(folder / DEMO / "build.py"))
-    data = demo["build"]()
-    count = verify_place(data, folder, demo)
-    check = output.with_name("checkout.rbxlx")
-    subprocess.run(
-        [sys.executable, "-I", "-B", ROOT / DEMO / "build.py", check],
-        cwd=output.parent, timeout=90, check=True, stdout=subprocess.DEVNULL,
-    )
-    if check.read_bytes() != data:
-        raise ValueError("Tidebound builds from source ZIP and checkout differ")
-    with output.open("xb") as destination:
-        destination.write(data)
-    print(f"Verified {output.name} ({count} scripts, icon atlas, matching checkout build)")
-    return hashlib.sha256(data).hexdigest()
-
-
 def build(out):
     commit, source = snapshot()
     compact = {k: v for k, v in source.items() if k in COMPACT or k.startswith("skills/")}
@@ -301,8 +194,6 @@ def build(out):
                 checksum = hashlib.file_digest(stream, "sha256").hexdigest()
             checksums[archive.name] = checksum
             print(f"Verified {archive.name} ({len(inputs)} files), single and collection install")
-            if suffix == "-source":
-                checksums[PLACE] = build_place(verify / "package", work / PLACE)
         lines = [f"{digest}  {name}\n" for name, digest in checksums.items()]
         if out is not None:
             install.reject_links(out.absolute())
@@ -324,8 +215,8 @@ def build(out):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     target = parser.add_mutually_exclusive_group(required=True)
-    target.add_argument("--output", type=Path, help="New directory for ZIPs, Tidebound.rbxlx and SHA256SUMS")
-    target.add_argument("--check", action="store_true", help="Test all three outputs in temporary storage")
+    target.add_argument("--output", type=Path, help="New directory for ZIPs and SHA256SUMS")
+    target.add_argument("--check", action="store_true", help="Test both archives in temporary storage")
     target.add_argument(
         "--check-migrations", action="store_true",
         help="Reconstruct historical Windows-style skill trees and verify upgrades (needs local tags)",
@@ -336,5 +227,5 @@ if __name__ == "__main__":
             migrations()
         else:
             build(args.output)
-    except (ValueError, OSError, ET.ParseError, subprocess.SubprocessError, zipfile.BadZipFile) as error:
+    except (ValueError, OSError, subprocess.SubprocessError, zipfile.BadZipFile) as error:
         sys.exit(f"Release stopped: {error}")

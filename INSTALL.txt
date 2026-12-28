@@ -1,49 +1,23 @@
-Roblox Studio MCP Skills v0.4.0
-==============================
+Roblox Studio MCP Skills | VFX, GUI and 3D Modeling
 
-Review the download and compare its SHA-256 with the release's SHA256SUMS.
-Extract the complete package. Run commands from the folder containing this
-file using Python 3.12 or newer. On Windows replace python3 with py -3.
-The installer works offline and uses only the Python standard library.
+Extract this entire archive. In the extracted directory use Python 3.12+
+(python3 on macOS/Linux, py -3 on Windows). No network access is required.
 
-Try one skill
--------------
+  python3 scripts/install.py doctor
+  python3 scripts/install.py install --dry-run
+  python3 scripts/install.py install
+  python3 scripts/install.py check
 
-    python3 scripts/install.py doctor --skill roblox-gui-design
-    python3 scripts/install.py install --skill roblox-gui-design --dry-run
-    python3 scripts/install.py install --skill roblox-gui-design
-    python3 scripts/install.py check --skill roblox-gui-design
+The default location is ~/.agents/skills. Pass --root PATH consistently to
+choose another folder. For one skill add --skill NAME to each command.
 
-Omit --skill NAME on install and check for the whole collection. The default
-is ~/.agents/skills. To limit installation to one project, add --root with
-that project's .agents/skills path on every command. To install manually,
-copy the entire skill folder into the discovery directory. Manual installs
-do not create a receipt.
+  roblox-vfx
+  roblox-gui-design
+  roblox-mesh-materials
 
-Open the Codex skill selector in that project to check discovery. Restart
-the client if needed. Connect Studio separately and use a disposable local
-place for testing. No Studio or account settings are changed here.
-
-Upgrades, removal and recovery
-------------------------------
-
-    python3 scripts/install.py list
-    python3 scripts/install.py update --skill roblox-gui-design --dry-run
-    python3 scripts/install.py update --skill roblox-gui-design
-    python3 scripts/install.py remove --skill roblox-gui-design
-
-Choose each operation separately. Update also installs missing selections.
-Local edits block replacement. Keep the .sha256 receipt. Update and remove
-print the location of each previous copy. To restore into an empty slot,
-replace BACKUP_FOLDER with that exact printed path, including the skill name.
-
-    python3 scripts/install.py restore --skill roblox-gui-design --backup "BACKUP_FOLDER"
-
-Run list again and inspect the restored version with doctor. The backup
-remains available. Avoid concurrent changes to the source and destination.
-After interruption inspect both before retrying.
-
-Full docs and examples
-----------------------
-
-https://github.com/aiyedke5-oss/roblox-studio-mcp-skills
+Existing users should preview update --dry-run, run update, then check.
+Update installs missing selections, backs up recognized copies beside the
+skills directory and refuses local modifications. Other skills stay intact.
+Use remove --skill NAME to move one managed copy into a backup.
+Use restore --skill NAME --backup PATH with an empty destination.
+Keep backups private. Restart your agent to reload its skill list.

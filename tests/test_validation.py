@@ -1,6 +1,5 @@
 import importlib.util
 import re
-import subprocess
 import tempfile
 import unittest
 import zlib
@@ -19,7 +18,10 @@ class ValidationTest(unittest.TestCase):
         intro, gallery = intro.split("## GUI Showcase\n", 1)
         self.assertIn("[GUI Showcase](#gui-showcase)", intro)
         self.assertIn("### Reference & Credits", gallery)
-        self.assertIn("These GUI showcases are AI-assisted technical studies", gallery)
+        self.assertIn("Inspired by visual references", gallery)
+        self.assertIn("### Reference & Credits", intro)
+        for handle in ("candyousee", "mostnormalofficial", "lokio289", "mos2good"):
+            self.assertIn(f"[@{handle}](https://www.tiktok.com/@{handle})", intro)
         names = ("Nova", "Tutulma", "Kor", "Kutup")
         previews = ["showcase/vfx/" + name.lower() + ".webp" for name in names]
         base = "https://raw.githubusercontent.com/aiyedke5-oss/roblox-studio-mcp-skills/vfx-media/"
@@ -39,49 +41,8 @@ class ValidationTest(unittest.TestCase):
                 self.assertTrue(0 < image.stat().st_size <= checks.file_limit(image))
                 checks.privacy_check(image)
 
-    def test_documented_shop(self):
-        source = (ROOT / "skills/luau-server-authority/references/shop.md").read_text(
-            encoding="utf8"
-        )
-        (shop,) = re.findall(r"```luau\n(.*?)\n```", source, re.DOTALL)
-        setup = """
-local function signal()
-    return {Connect = function(self, fn) self.fire = fn end}
-end
-local function remote(name)
-    return {IsA = function(_, cls) return cls == name end, OnServerEvent = signal()}
-end
-local purchase, request = remote("RemoteEvent"), remote("RemoteFunction")
-local users = {PlayerAdded = signal(), PlayerRemoving = signal(), GetPlayers = function() return {} end}
-local storageMock = {WaitForChild = function(_, name)
-    return if name == "BuyUnlock" then purchase else request
-end}
-local game = {GetService = function(_, name) return if name == "Players" then users else storageMock end}
-local os = {clock = function() return 0 end}
-"""
-        checks = """
-local player = {Parent = users}
-users.PlayerAdded.fire(player)
-purchase.OnServerEvent.fire(player, "Lantern", -1)
-assert(not request.OnServerInvoke(player, "Lantern", nil))
-assert(profiles[player].tokens == 0 and profiles[player].coins == 100)
-profiles[player].tokens = 2
-local allowed, cost = request.OnServerInvoke(player, "Lantern")
-assert(allowed and cost == 30)
-purchase.OnServerEvent.fire(player, "Lantern")
-profiles[player].tokens = 2
-purchase.OnServerEvent.fire(player, "Lantern")
-assert(profiles[player].coins == 70 and profiles[player].owned.Lantern)
-users.PlayerRemoving.fire(player)
-assert(not request.OnServerInvoke(player, "Lantern") and not profiles[player])
-"""
-        with tempfile.TemporaryDirectory() as tmp:
-            demo = Path(tmp) / "shop.luau"
-            demo.write_text(setup + shop + checks, encoding="utf8")
-            subprocess.run(["luau", demo], check=True)
-
     def test_png_metadata_and_trailing_data(self):
-        data = (ROOT / "benchmarks/fixtures/mothpost/Valley.png").read_bytes()
+        data = (ROOT / "docs/images/archive/Valley.png").read_bytes()
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "sample.png"
             path.write_bytes(data)

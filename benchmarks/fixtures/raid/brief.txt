@@ -1,7 +1,0 @@
-Repair a Roblox cooperative raid chest so that two players can claim independently despite reconnects, replay and a lost acknowledgement.
-
-Return claim(update, sender, session, request) -> boolean. The caller authenticates sender and session. Each player has a separate durable profile with a session string, integer coins, earned[chest] = positive integer for eligible chests, and a receipts dictionary. The only valid request is a plain table containing exactly one key, chest, a nonempty string up to 32 bytes. All other input is untrusted. Leave earned untouched.
-
-Call the injected update(sender, transform) at most once. Each transform receives the current profile or nil. Return a replacement profile with coins credited and receipts[chest] = true only for a current session with an earned, unclaimed chest. Return nil to cancel. Never mutate the input, including nested tables. A transform can be called repeatedly with newer data before commit. The store returns true only for a confirmed commit and can throw after committing. Return false for every other outcome. Never retry a lost acknowledgement in the handler.
-
-Use standalone Luau. Change only Answer.luau and preserve its public contract. Do not add dependencies, print or use external services.

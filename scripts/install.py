@@ -1,4 +1,4 @@
-"""Conservative file installer for this collection. No network or permanent deletion."""
+"""Install VFX, GUI and 3D Modeling for Roblox Studio. No network or permanent deletion."""
 
 import argparse
 import hashlib
@@ -13,39 +13,18 @@ from typing import NamedTuple
 VERSION = "v0.4.0"
 SOURCE = Path(__file__).resolve().parents[1] / "skills"
 MARKER = ".roblox-studio-mcp-skills.sha256"
-# Normalized file-tree digests from tag v0.1.0. Untracked files disqualify a legacy copy.
-LEGACY = {
-    "safe-mcp-world-building": "98329e92f94b2d81aa283f6578fae6964f43711184f6139f5bb079fca08502bd",
-    "luau-server-authority": "3e2d2c823d6395c117ba45dc6516fec0e703c6622b7de423fbbad448495bd78a",
-    "mcp-playtest-debugger": "04f7618b2f91f273b526890b559c5ac9180f786474dcc0cf9f5c11f444cc152d",
-}
-# Exact v0.2.0 trees also support upgrades from a manual install.
-PREVIOUS = {
-    "luau-server-authority": "cb95dfef7b3f2d54f77b6bb612c7844c080e153a8fcf8359acaa477e62b6a18e",
-    "mcp-playtest-debugger": "17a675aa69eba900808dc9c5bbb248e858d5915f858c2d0cbfd44e6cc079b515",
-    "roblox-combat-hitbox": "2ee6b27e54db1e2a5502a644b20a29027510d8fab73827ed564f065fc8e0012c",
-    "roblox-datastore-profiles": "a0af9b8c760e8aed296875881e3a19e1573fa11fdb9512c58eac7cf1324e240d",
-    "roblox-npc-pathfinding": "1f4a0ee057294a4f438a2fa63c13e3f4148bceee27e1c2c9efaec87ea381b31c",
-    "roblox-performance-optimizer": "789b4bab64da471a15eaa5a83bc3927b0aa2456a901b0527a7b5a278f606ad86",
-    "roblox-ui-auto-layout": "94a591884489cb678053f6e601d1f9a72ffba0e4f5f32bf154cf203e4bff2be8",
-    "safe-mcp-world-building": "b75b0e761909e56045718b14af54da0f9c3c522dafecc8ead393450366002039",
-}
 # File trees from the v0.3.0 Git objects, before the versioned receipt.
 V03 = {
-    "luau-server-authority": "1aa12afdd8ff1243be33a08be15fae3ca22c4fe116d0bb5036275a7d6c93b14a",
-    "mcp-playtest-debugger": "e0798c040e507d52b63be2aafd3ca268a01278fe541ec64be07a8a81f68014f8",
-    "roblox-character-animation": "bc0ec558be32d3cee699681215d62537164a6cd8eda0c2bcb733e4815a3f0957",
-    "roblox-combat-hitbox": "c13ffeba4e0704dcfe9a6300403f562129583811e183cbee6bbc8d73aea727cf",
-    "roblox-datastore-profiles": "ecdbcb63837f941b54ea9da553cb465e93effd2982343b0bc222514780226d60",
     "roblox-gui-design": "feec1539c7497b54f680e8aa285d27d57c9659894bc5ab904761ca7befd6d8ed",
     "roblox-mesh-materials": "d11c32bef77eb94027090e4077669729b015e997e7d6a5284df4143294470691",
-    "roblox-npc-pathfinding": "5ac25db4708e302795be98ef3a41eab3877bd3c3d7e557150748cf0727210853",
-    "roblox-performance-optimizer": "51a7b84344329098dd91a85f7a1e17dfc0957de014e5b17b93b89c23c80bfc48",
-    "roblox-ui-auto-layout": "fdcc6b1e7075c8a425987c96b883e1f8d1edbd34492f9d78a3557f55bf3198d4",
     "roblox-vfx": "062ca50c8a8033ef30d476c6f0dd1f6b33a69eaf727e9140bd0734732958a490",
-    "safe-mcp-world-building": "8f5a92b509b07091fb19cc29b0a0a4888f8b4b4d7b2b5068855ea91625fbcc2b",
 }
-NAMES = sorted(V03)
+V04 = {
+    "roblox-gui-design": "27a1097c5661ec0dcd892910ceae680f996a0696996bba036ce8f19cf8d5b6cf",
+    "roblox-mesh-materials": "a50116971a0d8bad085b1c4225e4ebeb06355eef9c899174f3b43fddd587fcde",
+    "roblox-vfx": "de8109e2083363d2d098c8c85b45c366050c8052fceef176d45d61c8d71d1c4e",
+}
+NAMES = sorted(V04)
 ACTIONS = ("list", "doctor", "install", "check", "update", "remove", "restore")
 MAX_FILE = 8 * 1024**2
 MAX_TREE = 32 * 1024**2
@@ -156,7 +135,7 @@ def identify(name, tree):
         if lines == [actual.encode()]:
             return Status("managed", actual, "unversioned")
     else:
-        for version, known in (("v0.1.0", LEGACY), ("v0.2.0", PREVIOUS), ("v0.3.0", V03)):
+        for version, known in (("v0.3.0", V03), ("v0.4.0", V04)):
             if actual == known.get(name):
                 return Status("legacy", actual, version)
         if standalone_gui(name, tree):

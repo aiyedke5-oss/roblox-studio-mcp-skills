@@ -1,3 +1,0 @@
-Build a reward button that stays usable when its panel closes mid-press. Show a local claim count.
-
-Start with an empty local place. Add a ScreenGui with a panel, a button, a counter starting at zero and a way to reopen the panel. Its resting button scale is 1.2. Provide a test hook to hide the panel while the mouse button is down. Use native controls and local state only.

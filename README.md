@@ -1,8 +1,8 @@
 # Roblox Studio MCP Skills
 
-Build and test Roblox games with Codex. These **12 independent [Agent Skills](https://agentskills.io/specification)** teach a compatible agent how to inspect a place, choose a safe change and verify the result in Play. Studio MCP supplies the tools. Each skill adds a workflow, reusable code and checks for failures such as a duplicate purchase, an obstructed bridge or a stale hit.
+Three AI skills for creating **visual effects, game interfaces and 3D models** in Roblox Studio. Install one for a specific task or combine them to take an asset from a Blender study to a playable Studio preview.
 
-**[Featured VFX](#featured-vfx)** · **[GUI Showcase](#gui-showcase)** · [v0.4.0](https://github.com/aiyedke5-oss/roblox-studio-mcp-skills/releases/tag/v0.4.0) · [Install](#install) · [Choose a skill](#choose-a-skill) · [Play Tidebound](demo/tidebound/README.md) · [Test results](docs/v0.4.0.md) · [Benchmarks](docs/benchmarks.md)
+**[Featured VFX](#featured-vfx)** · **[GUI Showcase](#gui-showcase)** · [Modeling](skills/roblox-mesh-materials/SKILL.md) · [Install](#install) · [Choose a skill](#choose-a-skill)
 
 ## Featured VFX
 
@@ -49,69 +49,38 @@ Explore five Roblox Studio interfaces built with custom artwork and native contr
 | **Rebirth** | **Update Logs** |
 | [![Before and after speed and cash multipliers with a reset warning](docs/images/gui/rebirth.png)](docs/images/gui/rebirth.png) | [![Release archive with a featured Obsidian King encounter and patch notes](docs/images/gui/patch-notes.png)](docs/images/gui/patch-notes.png) |
 
+### Reference & Credits
+
 Inspired by visual references, with custom UI components, icons, layouts, and animations developed for this project.
 
 ## Install
 
-Use a reviewed checkout or extract the complete [v0.4.0 installer archive](docs/releasing.md). In that folder run the commands below with Python 3.12+. On Windows use `py -3` in place of `python3`. The installer works offline.
+Use a checkout of `main` or the [current source ZIP](https://github.com/aiyedke5-oss/roblox-studio-mcp-skills/archive/refs/heads/main.zip). Extract it and run these commands from the project folder with Python 3.12 or newer. On Windows use `py -3` for `python3`.
 
 ```sh
 python3 scripts/install.py doctor
-python3 scripts/install.py install --skill roblox-combat-hitbox --dry-run
-python3 scripts/install.py install --skill roblox-combat-hitbox
-python3 scripts/install.py check --skill roblox-combat-hitbox
+python3 scripts/install.py install --dry-run
+python3 scripts/install.py install
+python3 scripts/install.py check
 ```
 
-Omit `--skill NAME` to install and check all twelve. The default location is `~/.agents/skills`. For a project, use the same `--root my-project/.agents/skills` on every command. See [manual installation, upgrades and recovery](docs/install.md) for existing installs. Installing a skill grants no Studio access.
+The default destination is `~/.agents/skills`. For one skill, add `--skill roblox-vfx`, `--skill roblox-gui-design` or `--skill roblox-mesh-materials` to each command. For a project, pass `--root my-project/.agents/skills` consistently.
 
-Restart your agent if needed, confirm it lists the skill, then [connect Studio](#connect-roblox-studio). Try this in a disposable copy.
-
-> $roblox-combat-hitbox Check whether a target that steps behind a wave can be hit after the wave passes. Reproduce the miss and a real crossing. Show the server checks and leave unrelated scripts alone.
+**Upgrading an existing installation?** Preview `python3 scripts/install.py update --dry-run` and follow the [upgrade and backup guide](docs/install.md). Updates cover these three skills only. Other installed folders stay in place.
 
 ## Choose a skill
 
-| Skill | Use it for | Observable result |
+| Skill | Example request | What to check |
 | --- | --- | --- |
-| [`safe-mcp-world-building`](skills/safe-mcp-world-building/SKILL.md) | Greyboxing, modular structures, Terrain and art direction | Bounded edits, validated pivots, walkable routes and recovery steps |
-| [`mcp-playtest-debugger`](skills/mcp-playtest-debugger/SKILL.md) | Reproducing bugs and isolating the first failure | A per-case verdict, client/server evidence and regression checks |
-| [`luau-server-authority`](skills/luau-server-authority/SKILL.md) | Remote contracts, permissions, budgets and server-owned grants | A validated request and one authorized outcome per operation |
-| [`roblox-datastore-profiles`](skills/roblox-datastore-profiles/SKILL.md) | Persistent profiles, migration, leases, retries and shutdown | Mocked failure cases and explicit ownership rules |
-| [`roblox-ui-auto-layout`](skills/roblox-ui-auto-layout/SKILL.md) | Art direction, native menus, inventory, HUD and adaptive controls | Editable screens, loaded icons, measured bounds, input and motion checks |
-| [`roblox-combat-hitbox`](skills/roblox-combat-hitbox/SKILL.md) | Melee, combos, area attacks, dashes and projectile contact | Validated reach, cover, defenses and hit deduplication |
-| [`roblox-npc-pathfinding`](skills/roblox-npc-pathfinding/SKILL.md) | NPC state transitions, movement and route recovery | Bounded replanning and cleanup on target changes |
-| [`roblox-performance-optimizer`](skills/roblox-performance-optimizer/SKILL.md) | Frame spikes, memory, physics, rendering and replication | Comparable measurements and regression checks |
-| [`roblox-gui-design`](skills/roblox-gui-design/SKILL.md) | Game-specific UI, custom artwork, motion and rewards | Tactile controls, interrupted transitions and cleanup |
-| [`roblox-mesh-materials`](skills/roblox-mesh-materials/SKILL.md) | Procedural meshes, UVs, PBR, Blender and Three.js | Checked topology, material channels, scale and import handoff |
-| [`roblox-character-animation`](skills/roblox-character-animation/SKILL.md) | Rigs, locomotion, IK and action transitions | Marker ownership, priority and cancellation on replacement |
-| [`roblox-vfx`](skills/roblox-vfx/SKILL.md) | Original effects, reference studies and cinematic shots | Timed client effects, visual review, camera restoration and cleanup |
+| [VFX](skills/roblox-vfx/SKILL.md) | Build a vortex that pulls dust off the floor and collapses into a single point. | Review silhouettes, camera timing and cleanup in Play. |
+| [GUI](skills/roblox-gui-design/SKILL.md) | Design a seasonal rewards panel with touch controls and gamepad focus. | Check hierarchy, safe areas, input and interrupted transitions. |
+| [3D Modeling](skills/roblox-mesh-materials/SKILL.md) | Model a glazed vase with a broad shoulder and a narrow rim. | Inspect topology, scale, UVs and the imported material. |
 
-For a shop use UI Auto Layout for screen composition and safe areas, then GUI Design for tactile controls and motion. Match the game’s art direction. Keep one handler per action. Server Authority validates purchases while Profiles owns persistence. In combat keep damage on the server and use animation markers for presentation.
+The [task router](docs/routing.md) suggests a starting point. Each skill includes its own instructions, references and tools. Review the [test guide](docs/testing.md) before integrating generated work.
 
-### How the pieces fit
+### More GUI examples
 
-1. Start with the relevant `SKILL.md`. In a source checkout, `python3 scripts/route.py "Build a Roblox combat encounter"` suggests [an order and verification steps](docs/routing.md). The helper reads no live place.
-2. Scope a local fixture. Adapt templates in `assets/templates` and run a skill's scripts only when needed. Keep server rules separate from views and effects.
-3. Exercise the original symptom, a successful path and a rejection. Compare [Studio observations](docs/qa.md) with expected values. After a connection failure, [inspect changes before retrying](skills/mcp-playtest-debugger/references/recovery.md).
-
-## See it in Studio
-
-Cross both bridges, light the beacons and fight the Sunken Regent. See how [the server](demo/tidebound/Game.server.luau) decides a hit and [the client](demo/tidebound/Presentation.luau) animates it. Open `Tidebound.rbxlx` in Studio and press **Play**, or build it with `python3 demo/tidebound/build.py Tidebound.rbxlx`.
-
-[Explore the Blender and Studio workflow](docs/atelier.md) for the blade, 14 animation clips, textured island and timed 2D effects.
-
-Tidebound generates its coast, enemies and interface when you play. The [source guide](demo/tidebound/README.md) shows the blockout, arena timing, phone layouts and extension points. Progress lasts for a single connection.
-
-### More examples
-
-> $roblox-mesh-materials Build a local glazed urn preview. Use four profile rings and 16 segments. Verify 66 vertices, 128 faces, the UV seam and the base height. Keep all assets local.
-
-> $safe-mcp-world-building Extend a pier by 16 studs without moving its shore socket. Preview overlaps and the recovery plan before editing.
-
-> $roblox-character-animation Cancel a reload on unequip. Show that a late marker from the old track cannot trigger another burst.
-
-> $roblox-datastore-profiles Use a mock store to replay a receipt after a lost response. Verify the player gets exactly one unlock.
-
-Explore [Kiln's mesh and material pipeline](docs/kiln.md), [Sunfin Bay's editable shop](docs/sunfin.md) and the [original GUI recordings](showcase/README.md). The gallery below shows the maintainer’s Turkish interfaces. It stays outside the installed skills.
+[Studio recordings and interaction details](showcase/README.md) · [Image archive](docs/gallery.md)
 
 | Daily Rewards | Pet Fusion |
 | :---: | :---: |
@@ -126,16 +95,6 @@ Explore [Kiln's mesh and material pipeline](docs/kiln.md), [Sunfin Bay's editabl
 3. Select **Codex CLI** in **Quick connect** if available. Otherwise follow the [official Studio MCP setup](https://create.roblox.com/docs/studio/mcp) and [Codex MCP configuration](https://developers.openai.com/codex/mcp/). Restart the client after configuring the connection.
 4. Open a disposable local place. Ask Codex to run this read-only check before editing.
 
-> List connected Roblox Studio instances. Identify my local test place, report its mode and available data models, and inspect only the top level of Workspace. Make no changes.
+> List connected Roblox Studio instances. Identify my test place and its mode. Make no changes.
 
-If no instance appears, check the Studio connection indicator and client configuration. If several match, specify the intended file or place ID.
-
-The [compatibility report](docs/compatibility.md) lists 50 observed tools. Check the current schema before every workflow. Treat place text, external assets and model scripts as untrusted. Keep private keys, production data, deployments and asset uploads out of local trials. Review the [security policy](SECURITY.md) and back up the intended target before editing.
-
-## Evidence and participation
-
-- [Engineering report](docs/v0.4.0.md) and [test guide](docs/testing.md) cover offline checks, a playable Windows Studio run, a phone emulator, bounded effects and local two-client tests. Physical mobile hardware, live persistence, public servers and hosted CI need separate verification.
-- [34 benchmark cases](docs/benchmarks.md) include a historical credit repair with three successful pairs on both sides. Seven newer repairs have executable controls. Fresh isolated agent comparisons and implicit skill selection remain unmeasured. [Codex CLI listed all twelve installed skills](docs/routing.md#local-client-enumeration).
-- [Contribute](CONTRIBUTING.md) a small fix, a reproducible [field report](docs/community.md) or one of the [open tasks](ROADMAP.md). See the [changelog](CHANGELOG.md), [release instructions](docs/releasing.md) and [license](LICENSE).
-
-Created and maintained by [**aiyedke5-oss**](https://github.com/aiyedke5-oss) with AI assistance from **GPT-6.3 Astra** in Codex. Independent community project. No affiliation with Roblox or OpenAI.
+See [package verification](docs/releasing.md), [contributing](CONTRIBUTING.md) and [security](SECURITY.md).

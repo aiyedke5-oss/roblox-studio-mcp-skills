@@ -15,14 +15,25 @@ python3 scripts/install.py check --root my-project/.agents/skills --skill roblox
 
 For the entire collection omit `--skill NAME` from both install and check. To copy a skill manually, preserve the entire directory under the destination. Other Agent Skills clients may use different paths. Verify the client lists the skill, then run a task and inspect actual skill selection separately. Avoid duplicate names in project and personal roots. In the source checkout [test actual discovery](routing.md#local-client-enumeration) using a temporary Codex environment.
 
-- `doctor` reads known folders and reports Python, the source version, PATH lookup for Codex, destination shape, receipt version and content drift. A PATH match does not establish sign-in, skill activation or a Studio connection. See [Studio setup](../README.md#connect-roblox-studio).
+- `doctor` reads known folders and reports Python, the installer version, PATH lookup for Codex, destination shape, receipt version and content drift. A PATH match does not establish sign-in, skill activation or a Studio connection. See [Studio setup](../README.md#connect-roblox-studio).
 - `list` reports absent, managed, legacy or protected. It never creates a root. `check` fails when any selected folder lacks a matching managed receipt or differs from the source files.
 - `install` skips existing folders. `update` installs absent selections and migrates unchanged recognized copies. Before upgrading, run the same command with `--dry-run` or PowerShell's `-DryRun`. The preview cannot predict write access or future filesystem changes.
 - `remove --skill NAME` moves one recognized copy to a printed backup folder beside the skills directory. Updates also back up each replaced copy. A backup can contain private local information. Keep it outside public repositories and remove it from a project's Git staging area if necessary.
 
-## Move to v0.4.0
+## Upgrade to the three-skill collection
 
-The installer recognizes exact v0.1.0, v0.2.0 and v0.3.0 manual copies and the original unchanged standalone GUI build with its receipt. It also reads earlier single-line managed fingerprints. The next update writes a version and skill name under the digest in the existing `.roblox-studio-mcp-skills.sha256` file. Use the new installer for these receipts. Inspect any protected folder and merge your changes manually. Do not delete the receipt to force an upgrade.
+Use the same root as the original install. Omit `--skill` to update all three or select one of `roblox-vfx`, `roblox-gui-design` and `roblox-mesh-materials`.
+
+```sh
+python3 scripts/install.py doctor
+python3 scripts/install.py update --dry-run
+python3 scripts/install.py update
+python3 scripts/install.py check
+```
+
+The installer checks only these three names. Other directories, including discontinued skills from earlier releases, are left untouched. If you want only this collection visible in the client, back up any extra folders outside the discovery root and move them there after reviewing local changes. Restart the client and check its skill list.
+
+Exact manual copies from v0.3.0 and v0.4.0, an unchanged standalone GUI installation with its original receipt, older single-line fingerprints and managed v0.4.0 installs are recognized. The receipt version remains compatible with v0.4.0. File checksums determine whether the actual content is current. A modified or unknown copy blocks the update before any selected destination is replaced. Back it up and compare local edits with a fresh installation in a separate root. Never discard a receipt to force an upgrade.
 
 ## Recover a backup
 

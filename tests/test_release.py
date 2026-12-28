@@ -1,10 +1,8 @@
 import contextlib
 import hashlib
 import io
-import runpy
 import tempfile
 import unittest
-import xml.etree.ElementTree as ET
 import zipfile
 from pathlib import Path
 from types import SimpleNamespace
@@ -14,25 +12,6 @@ from scripts import release, toolchain
 
 
 class ReleaseTest(unittest.TestCase):
-    @staticmethod
-    def demo_files():
-        root = release.ROOT
-        builder = release.DEMO / "build.py"
-        demo = runpy.run_path(str(root / builder))
-        paths = [builder, release.DEMO / "Icons.png"]
-        paths.extend(p.relative_to(root) for p in (root / release.DEMO).glob("*.luau"))
-        for catalog in (demo["SHARED"], demo["SERVER"]):
-            for skill, names in catalog.items():
-                paths.extend(Path("skills", skill, "assets/templates", name + ".luau") for name in names)
-        tree = {}
-        for path in paths:
-            data = (root / path).read_bytes()
-            if path.suffix == ".luau":
-                # Exercise a package with different line endings from the checkout.
-                data = data.replace(b"\r\n", b"\n").replace(b"\n", b"\r\n")
-            tree[path.as_posix()] = (0o100644, data)
-        return tree
-
     def test_reproducible_bytes_and_exact_inventory(self):
         tree = {"install.sh": (0o100755, b"test\n"), "LICENSE": (0o100644, b"terms\n")}
         with tempfile.TemporaryDirectory() as tmp:
@@ -73,11 +52,11 @@ class ReleaseTest(unittest.TestCase):
                 release.snapshot()
 
     def test_release_checks_git_asset_bytes_and_written_copy(self):
-        row = b"100644 blob object  4\tdemo/tidebound/Icons.png\0"
+        row = b"100644 blob object  4\tdocs/images/archive/Icons.png\0"
         with patch.object(release, "git", side_effect=[row, b"object blob 4\nbad!\n"]):
             with self.assertRaisesRegex(ValueError, "Icons.png"):
                 release.read_tree(b"commit")
-        tree = self.demo_files()
+        tree = {}
         tree.update({"install.sh": (0o100755, b"test\n"), "LICENSE": (0o100644, b"terms\n")})
         with (
             tempfile.TemporaryDirectory() as tmp,
@@ -88,8 +67,7 @@ class ReleaseTest(unittest.TestCase):
             out = Path(tmp).resolve() / "package"
             release.build(out)
             lines = (out / "SHA256SUMS").read_text(encoding="ascii").splitlines()
-            self.assertEqual(len(lines), 3)
-            self.assertTrue((out / "Tidebound.rbxlx").is_file())
+            self.assertEqual(len(lines), 2)
             for line in lines:
                 digest, name = line.split("  ")
                 self.assertEqual(hashlib.sha256((out / name).read_bytes()).hexdigest(), digest)
@@ -106,30 +84,6 @@ class ReleaseTest(unittest.TestCase):
             ):
                 release.build(damaged)
             self.assertFalse((damaged / "SHA256SUMS").exists())
-
-    def test_place_rejects_qa_hooks_injected_source_and_icon_edits(self):
-        folder = release.ROOT
-        demo = runpy.run_path(str(folder / release.DEMO / "build.py"))
-        data = demo["build"]()
-        self.assertGreaterEqual(release.verify_place(data, folder, demo), 22)
-        qa = runpy.run_path(str(folder / "scripts/qa_tidebound.py"))["build"]()
-        with self.assertRaisesRegex(ValueError, "Unexpected Tidebound item"):
-            release.verify_place(qa, folder, demo)
-        for name, field, reason in (
-            ("Signal", "Name", "Unexpected Tidebound item"),
-            ("ExpeditionServer", "Source", "script differs"),
-            ("Sweep", "Source", "script differs"),
-            ("Controls", "Source", "script differs"),
-            ("Band7", "Value", "icon data differs"),
-            ("Workspace", "StreamingEnabled", "streaming setting"),
-            ("Tidebound", "ResetOnSpawn", "respawn setting"),
-        ):
-            with self.subTest(name=name):
-                place = ET.fromstring(data)
-                item, = [p for p in place.iter("Properties") if p.findtext("string[@name='Name']") == name]
-                item.find(f"*[@name='{field}']").text = "TideProbe"
-                with self.assertRaisesRegex(ValueError, reason):
-                    release.verify_place(ET.tostring(place), folder, demo)
 
     def test_scan_includes_new_files_and_excludes_local_scratch(self):
         with tempfile.TemporaryDirectory() as tmp, patch.object(release.validate, "ROOT", Path(tmp)):

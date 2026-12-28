@@ -1,4 +1,0 @@
-interface:
-  display_name: "Roblox NPC Pathfinding"
-  short_description: "Plan NPC routes, recover from blocks, and bound replans"
-  default_prompt: "Use $roblox-npc-pathfinding to make my guard ignore stale waypoints after a gate closes."
