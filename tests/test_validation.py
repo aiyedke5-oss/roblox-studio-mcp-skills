@@ -16,6 +16,10 @@ class ValidationTest(unittest.TestCase):
     def test_readme_gallery(self):
         intro, body = (ROOT / "README.md").read_text(encoding="utf8").split("## Install\n", 1)
         self.assertNotIn("docs/images/tidebound/", intro + body)
+        intro, gallery = intro.split("## GUI Showcase\n", 1)
+        self.assertIn("[GUI Showcase](#gui-showcase)", intro)
+        self.assertIn("### Reference & Credits", gallery)
+        self.assertIn("These GUI showcases are AI-assisted technical studies", gallery)
         names = ("Nova", "Tutulma", "Kor", "Kutup")
         previews = ["showcase/vfx/" + name.lower() + ".webp" for name in names]
         base = "https://raw.githubusercontent.com/aiyedke5-oss/roblox-studio-mcp-skills/vfx-media/"
@@ -24,7 +28,11 @@ class ValidationTest(unittest.TestCase):
         for _, url in links:
             self.assertEqual(intro.count("](" + url + ")"), 2)
         images = {"docs/images/gui/" + name for name in checks.GUI_CAPTURES}
-        self.assertEqual(set(re.findall(r"\]\((docs/images/gui/[^)]+)\)", body)), images)
+        featured = {"docs/images/gui/" + name + ".png" for name in
+                    ("winter-pass", "pet-index", "daily-bonus", "rebirth", "patch-notes")}
+        captures = re.findall(r"\[!\[[^\]]+\]\(([^)]+)\)\]\(([^)]+)\)", gallery)
+        self.assertCountEqual(captures, [(name, name) for name in featured])
+        self.assertEqual(set(re.findall(r"\]\((docs/images/gui/[^)]+)\)", body)), images - featured)
         for name in sorted(images.union(previews)):
             with self.subTest(name=name):
                 image = ROOT / name

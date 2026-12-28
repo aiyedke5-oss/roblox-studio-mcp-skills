@@ -2,7 +2,7 @@
 
 Build and test Roblox games with Codex. These **12 independent [Agent Skills](https://agentskills.io/specification)** teach a compatible agent how to inspect a place, choose a safe change and verify the result in Play. Studio MCP supplies the tools. Each skill adds a workflow, reusable code and checks for failures such as a duplicate purchase, an obstructed bridge or a stale hit.
 
-**[Featured VFX](#featured-vfx)** · [Install](#install) · [Choose a skill](#choose-a-skill) · [Play Tidebound](demo/tidebound/README.md) · [Test results](docs/v0.4.0.md) · [Benchmarks](docs/benchmarks.md)
+**[Featured VFX](#featured-vfx)** · **[GUI Showcase](#gui-showcase)** · [v0.4.0](https://github.com/aiyedke5-oss/roblox-studio-mcp-skills/releases/tag/v0.4.0) · [Install](#install) · [Choose a skill](#choose-a-skill) · [Play Tidebound](demo/tidebound/README.md) · [Test results](docs/v0.4.0.md) · [Benchmarks](docs/benchmarks.md)
 
 ## Featured VFX
 
@@ -27,6 +27,28 @@ The original visual concepts belong to their respective creators. These showcase
 [Build Nova from source](skills/roblox-vfx/references/nova.md) · [Explore all four effects](skills/roblox-vfx/references/studies.md) · [Open the VFX skill](skills/roblox-vfx/SKILL.md)
 
 To use the updated VFX skill, run `python3 scripts/install.py install --skill roblox-vfx` from a checkout of `main`. For an existing installation, follow the [upgrade guide](docs/install.md).
+
+## GUI Showcase
+
+Explore five Roblox Studio interfaces built with custom artwork and native controls. Select a capture to view it at **2304 × 1440**. The [GUI design skill](skills/roblox-gui-design/SKILL.md) explains the workflow, with [implementation notes](skills/roblox-gui-design/references/field-notes.md) from three of these previews.
+
+**Christmas Pass** · Free and premium rewards, quests and a seasonal shop
+
+[![Christmas Pass with a crowned snow lion, XP bar and two reward tracks](docs/images/gui/winter-pass.png)](docs/images/gui/winter-pass.png)
+
+| **Pet Index** | **Daily Rewards** |
+| :---: | :---: |
+| [![Farm collection with two discoveries, silhouettes and a chick portrait](docs/images/gui/pet-index.png)](docs/images/gui/pet-index.png) | [![Seven daily rewards with the third day ready and a winged chest](docs/images/gui/daily-bonus.png)](docs/images/gui/daily-bonus.png) |
+| **Rebirth** | **Update Logs** |
+| [![Before and after speed and cash multipliers with a reset warning](docs/images/gui/rebirth.png)](docs/images/gui/rebirth.png) | [![Release archive with a featured Obsidian King encounter and patch notes](docs/images/gui/patch-notes.png)](docs/images/gui/patch-notes.png) |
+
+### Reference & Credits
+
+These GUI showcases are AI-assisted technical studies inspired by third-party visual references.
+
+We developed the GUI layouts, interface components, visual assets, animations, and interaction systems specifically for this project.
+
+The original visual concepts belong to their respective creators. These showcases are intended to demonstrate the capabilities of the Roblox Studio MCP Skills project, not to claim ownership of the original designs.
 
 ## Install
 
@@ -57,7 +79,7 @@ Restart your agent if needed, confirm it lists the skill, then [connect Studio](
 | [`roblox-combat-hitbox`](skills/roblox-combat-hitbox/SKILL.md) | Melee, combos, area attacks, dashes and projectile contact | Validated reach, cover, defenses and hit deduplication |
 | [`roblox-npc-pathfinding`](skills/roblox-npc-pathfinding/SKILL.md) | NPC state transitions, movement and route recovery | Bounded replanning and cleanup on target changes |
 | [`roblox-performance-optimizer`](skills/roblox-performance-optimizer/SKILL.md) | Frame spikes, memory, physics, rendering and replication | Comparable measurements and regression checks |
-| [`roblox-gui-design`](skills/roblox-gui-design/SKILL.md) | Classic simulator components, motion and rewards | Tactile controls, interrupted transitions and cleanup |
+| [`roblox-gui-design`](skills/roblox-gui-design/SKILL.md) | Game-specific UI, custom artwork, motion and rewards | Tactile controls, interrupted transitions and cleanup |
 | [`roblox-mesh-materials`](skills/roblox-mesh-materials/SKILL.md) | Procedural meshes, UVs, PBR, Blender and Three.js | Checked topology, material channels, scale and import handoff |
 | [`roblox-character-animation`](skills/roblox-character-animation/SKILL.md) | Rigs, locomotion, IK and action transitions | Marker ownership, priority and cancellation on replacement |
 | [`roblox-vfx`](skills/roblox-vfx/SKILL.md) | Original effects, reference studies and cinematic shots | Timed client effects, visual review, camera restoration and cleanup |

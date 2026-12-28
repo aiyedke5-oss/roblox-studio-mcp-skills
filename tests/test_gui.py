@@ -71,6 +71,14 @@ class GuiInstallTest(unittest.TestCase):
             path = Path("assets/templates") / (name + ".luau")
             self.assertEqual((self.target / path).read_bytes(), (ROOT / "skills" / NAME / path).read_bytes())
 
+    def test_standalone_production_guides(self):
+        self.call("install")
+        entry = (self.target / "SKILL.md").read_text("utf8")
+        for name in ("production", "field-notes", "quality", "assets"):
+            relative = f"references/{name}.md"
+            self.assertIn(f"]({relative})", entry)
+            self.assertEqual((self.target / relative).read_bytes(), (ROOT / "skills" / NAME / relative).read_bytes())
+
     def test_preview(self):
         self.call("install")
         example = ROOT / "tests/Input.client.luau"

@@ -11,6 +11,7 @@ See the [engineering report and release notes](docs/v0.4.0.md) for tested condit
 - Fixed boundary and recovery defects including stale projectile hits, parry timing, close-range camera obstruction, cramped landscape controls, shape checks on incoming requests and installer recovery after a failed rename.
 - Expanded the [benchmark catalog](docs/benchmarks.md) from 26 to 34. Added deterministic controls, case staging, trace checks and masked review. No fresh paired model scores.
 - Added an optional [Codex discovery test](scripts/check_discovery.py), offline diagnostics, dry runs, versioned receipts, guarded restore and [migration instructions](docs/install.md). Rebuild both archives and the standalone place using [the release guide](docs/releasing.md). All twelve skill names remain stable.
+- Added the [GUI showcase](README.md#gui-showcase) and expanded GUI guidance for different genres, custom art, interaction states and Studio review. The [featured VFX](README.md#featured-vfx) section includes four video previews and full-resolution downloads.
 
 ### Upgrade
 

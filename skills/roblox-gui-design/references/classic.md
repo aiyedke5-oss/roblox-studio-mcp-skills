@@ -1,10 +1,10 @@
 # Classic simulator art direction
 
-Use this for all classic simulator interfaces. Keep the same edges, lighting, type and illustration style across a game. Choose the layout from the player's task. Apply explicit preferences to the affected details.
+Optional treatment for a brief or project that calls for this illustrated style. All measurements here are local to that choice. Keep the same edges, lighting, type and illustration style across a game. Choose the layout from the player's task. Apply explicit preferences to the affected details.
 
 ## Look before laying out the screen
 
-Check the optional personal reference folder `$CODEX_HOME/roblox-gui-design/classic/` (use `~/.codex/roblox-gui-design/classic/` when CODEX_HOME is unset). Open the available files below with the image viewer. Use the first for the shared style and the most relevant example for composition. If absent, use the measurements below without asking for images.
+Check the optional personal reference folder `$CODEX_HOME/roblox-gui-design/classic/` (use `~/.codex/roblox-gui-design/classic/` when CODEX_HOME is unset). When relevant and authorized, study available examples with the image viewer. Use the first for the shared style and the most relevant example for composition. If absent, use the measurements below without asking for images.
 
 | Local file | What to study |
 |---|---|
@@ -47,4 +47,4 @@ For a single gain such as a step multiplier, use one bright pair with short labe
 
 ## Check the Play screenshot
 
-Compare silhouette, title weight, art size, surface contrast and action placement with the chosen example at equivalent scale. Rework a rounded dark dashboard, thin or plain type, muted same-color controls or missing illustrations when the classic default applies. On comparisons, verify that the gain, consequence, progress and action read in order. Preserve requested exceptions and repeat the [Play checks](quality.md) after changes.
+Compare silhouette, title weight, art size, surface contrast and action placement with the chosen example at equivalent scale. Rework a rounded dark dashboard, thin or plain type, muted same-color controls or missing illustrations when inconsistent with the chosen reference. On comparisons, verify that the gain, consequence, progress and action read in order. Preserve requested exceptions and repeat the [Play checks](quality.md) after changes.

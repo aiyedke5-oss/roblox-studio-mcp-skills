@@ -109,7 +109,7 @@ PRIVATE = re.compile(
 )
 
 
-# Limit larger PNGs to the reviewed trial art and four original Studio captures.
+# Limit larger PNGs to the reviewed trial art and approved Studio captures.
 ILLUSTRATIONS = {
     "Couriers.png": "f0b49608197338555fe2ff845e8cd9f9a3f9972d332bc52bd35daeb4a1f4c94a",
     "Finishes.png": "4d03eabaeba72c657ac4f3a95064b41f0971c5fb00601aa20b4a75f4d7c8af1b",
@@ -117,6 +117,11 @@ ILLUSTRATIONS = {
     "Valley.png": "24b56a58145c0486297522a3889d5c7bc89c252f19d9d3f4ad1136377e7e18ae",
 }
 GUI_CAPTURES = {
+    "winter-pass.png": "6191696bf4f20b10fddb0f7edcdd837d099d449ba9b6630a4027e6c3557f0076",
+    "pet-index.png": "c0377ac83e2970f902498507d5cb21daed7f1cd39149a771f00cbbf1d65e27fc",
+    "daily-bonus.png": "7fabdb3e7565119128c0c07e2f3cfc0b7b5e4ad21eaa2ea1f1e5239d4642c6fc",
+    "rebirth.png": "26994fee27be277f453d65fd984f85929ef342ec3b316eb1d57bb4c6a1fad814",
+    "patch-notes.png": "2f7b707e2a11dbfd11da0b9a9e9004a2ae30c92e6792e3ba4cbecccfbfcc83b0",
     "daily-rewards.png": "fc4c59a6f587aa7092dfa034d90afbf276802bc8f273b7f0820c30d4ae11ad28",
     "pet-fusion.png": "04ceab01771e46e9c53f56a3a21f65046c54b3b9349223ab05f9bff93d08a4c7",
     "update-log.png": "2476445f1d806f168584520720c006c09f961e329a9c491160688195ffa14d7b",
@@ -159,7 +164,8 @@ def file_limit(path, *, data=None):
         expected, limit = TIDEBOUND_IMAGES[path.name], 512 * 1024
     elif path.is_relative_to(ROOT / "docs/images/gui"):
         check(path.parent == ROOT / "docs/images/gui" and path.name in GUI_CAPTURES, path)
-        expected, limit = GUI_CAPTURES[path.name], 2 * 1024 * 1024
+        expected = GUI_CAPTURES[path.name]
+        limit = (3 if path.name in {"winter-pass.png", "daily-bonus.png"} else 2) * 1024 * 1024
     elif path.parent == ROOT / "benchmarks/fixtures/mothpost" and path.name in ILLUSTRATIONS:
         expected, limit = ILLUSTRATIONS[path.name], 3 * 1024 * 1024
     else:

@@ -1,4 +1,4 @@
 interface:
   display_name: "Roblox GUI Design"
-  short_description: "Build editable Roblox GUIs with classic simulator styling"
+  short_description: "Design and test game-specific Roblox UI, art and motion"
   default_prompt: "Use $roblox-gui-design to build my editable Roblox GUI, animate its interactions and refine it in Studio Play."

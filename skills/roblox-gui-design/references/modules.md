@@ -19,7 +19,7 @@ Require only the ModuleScripts needed by the controller. Keep responsive transfo
 
 ## [Surface](../assets/templates/Surface.luau)
 
-For [classic simulators](classic.md) use the local style below. The plate palettes are starting points ordered top, middle, bottom, heel, rim. Adapt them to the game.
+For the optional [illustrated treatment](classic.md), try the local style below. The plate palettes are starting points ordered top, middle, bottom, heel, rim. Adapt them to the game.
 
 ```luau
 local S = Surface.withStyle({ classic = true })

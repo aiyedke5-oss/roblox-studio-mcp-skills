@@ -33,5 +33,9 @@ Try these in independent sessions with the installed skill. Check the [classic d
 | “Klasik simülatör için envanter ve HUD yap” | Matching art direction across an item grid and compact HUD, each with its own composition. |
 | “Stud olmasın” | Plain surfaces, preserving the remaining design choices. |
 | A rounded, minimal design explicitly requested or a scoped fix to one | Honor that style and scope. |
+| Racing HUD with no decorative motion | Keep the road visible and the split time stable across digit changes. |
+| Horror journal with an existing paper style | Preserve the paper treatment, skip ambient effects and restore focus on close. |
+| Portrait strategy research comparison | Keep costs and penalties paired with their values. Reach the last choice by touch. |
+| Rejected reward followed by a confirmed retry | Show one success, no duplicate credit and no stale error after reopen. |
 
 Inspect rest, hover, press, action and interruption in Play. Repeat with wide, short and portrait viewports. A resized GUI root checks layout only. Physical input, account-specific image grants and live persistence require separate verification. Compare a real frame with the [review guide](../skills/roblox-gui-design/references/quality.md) before recording a new demo. GitHub automation only runs the offline checks.
