@@ -15,15 +15,15 @@ spec.loader.exec_module(checks)
 class ValidationTest(unittest.TestCase):
     def test_readme_gallery(self):
         intro, body = (ROOT / "README.md").read_text(encoding="utf8").split("## Install\n", 1)
-        lead = "docs/images/tidebound/coast.jpg"
-        self.assertEqual(re.findall(r"!\[[^\]]*\]\((docs/images/[^)]+)\)", intro), [lead])
+        leads = ["docs/images/tidebound/oasis.jpg", "docs/images/tidebound/riptide.jpg"]
+        self.assertEqual(re.findall(r"!\[[^\]]*\]\((docs/images/[^)]+)\)", intro), leads)
         images = {"docs/images/gui/" + name for name in checks.GUI_CAPTURES}
         self.assertEqual(set(re.findall(r"\]\((docs/images/gui/[^)]+)\)", body)), images)
-        for name in sorted(images | {lead}):
+        for name in sorted(images.union(leads)):
             with self.subTest(name=name):
                 image = ROOT / name
                 self.assertTrue(0 < image.stat().st_size <= checks.file_limit(image))
-                if name == lead:
+                if name in leads:
                     data = image.read_bytes()
                     self.assertTrue(data.startswith(b"\xff\xd8") and data.endswith(b"\xff\xd9"))
                 checks.privacy_check(image)
