@@ -45,6 +45,12 @@ For a single gain such as a step multiplier, use one bright pair with short labe
 
 **Settings, lists and HUDs.** Use aligned labels and controls for settings, repeatable rows for lists and compact icon/value strips for HUDs. Reserve the largest bright surface for the most important action. Omit window furniture on a HUD.
 
+## Adapt the treatment to small screens
+
+Keep the icon, value and unit together when a comparison row wraps. On a narrow portrait layout, stack the two states in reading order and change the direction cue accordingly. Preserve the consequence and cost beside the final action. If a surface loses contrast, quiet the pattern behind the label before enlarging the outline.
+
+For a repeating texture compare a single tiled layer with individual decorative frames at the smallest scale. Preserve editable labels and independent feedback. The [observed instance counts](field-notes.md) explain why this matters for a large grid.
+
 ## Check the Play screenshot
 
 Compare silhouette, title weight, art size, surface contrast and action placement with the chosen example at equivalent scale. Rework a rounded dark dashboard, thin or plain type, muted same-color controls or missing illustrations when inconsistent with the chosen reference. On comparisons, verify that the gain, consequence, progress and action read in order. Preserve requested exceptions and repeat the [Play checks](quality.md) after changes.

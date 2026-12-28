@@ -1,15 +1,27 @@
-# Animation timings
+# Motion ownership and timing
 
-Measured seconds before frame scheduling. Unless specified, easing is Quad Out. These values describe independent effects. Use the ones that fit the interaction. [Motion](../assets/templates/Motion.luau) handles tween ownership and input. [Effects](../assets/templates/Effects.luau) handles transient visuals.
+Treat the timing tables as optional recipes in seconds. They combine example choreography and helper defaults. Unless specified, easing is Quad Out. These values describe independent effects. Use the ones that fit the interaction. [Motion](../assets/templates/Motion.luau) handles tween ownership and input. [Effects](../assets/templates/Effects.luau) handles transient visuals.
 
 ## Choose motion by intent
 
-Map each action to its visible consequence. Pair press and release with relevant feedback such as an independent icon tilt, selection change, animated value, progress update, success reveal or rejection. Use the state change to guide attention. Keep confirmations authoritative and maintain the final state when interrupted. New pointer travel and progress helpers are adaptations. The measured production timings follow below.
+Map each action to its visible consequence. Pair press and release with relevant feedback such as an independent icon tilt, selection change, animated value, progress update, success reveal or rejection. Use the state change to guide attention. Keep confirmations authoritative and maintain the final state when interrupted. Use the [module contracts](modules.md) to distinguish built-in behavior from sequences you must compose.
 
 - Off or system reduced motion — render final values, visibility and state cues immediately. Skip decorative loops, delays and pointer motion. For a user-selected off mode bypass optional tween calls and keep input handling active.
 - Minimal — shorten travel and use direct state feedback. Omit pointer tracking, long staggers and bursts.
 - Balanced — use the measured press response plus relevant component feedback. Stagger visible groups only. Keep numerical changes synchronized.
 - Lively — selectively add pointer micro-motion, overlapping entrances or a brief success accent. Reserve the strongest response for the main event. Avoid stacking competing motion on the same target.
+
+## Interruption rules
+
+| Event | What to do |
+|---|---|
+| A new target arrives | Reuse the mounted counter updater. Motion.to replaces its target’s prior tween. Keep the accepted value in the model. |
+| A button disappears mid-press | Motion.bind resets on the button’s own Visible or Interactable change. Unbind on ancestor teardown and invalidate delayed hints. |
+| A list reflows during entrance | Stop the old stagger before measuring again. Use separate instances for entrance, press and fit. |
+| A flight cannot run | Effects.arc calls arrival immediately for zero duration, unmeasured bounds or reduced motion. Resize during flight also settles it. Explicit stop cancels without arrival. |
+| A notice is hidden | Effects.notice returns to its captured scale. Stop before changing the resting scale. If mounted with reduced motion on, rebind when animation becomes appropriate. |
+
+For a preference change mid-tween, cancel outstanding decorative work and repaint from the latest snapshot. Checking the preference at start alone cannot stop an existing tween.
 
 ## Pointer and window
 
@@ -18,7 +30,7 @@ Map each action to its visible consequence. Pair press and release with relevant
 | MouseEnter / Leave | Base 1 → 1.048 → 1 over .15 Back. Outline transparency 1 → .08 over .12. Portrait and cast target 120/−5°, resting 114/0° or selected 106/0°, .19 Back. | Day 1.034, entry 1.035, dock and close 1.096, .19 Quad. Item scale 1.072 Back, tilt +6° in .16. Action 1.026 in .14. |
 | Press / release | .913 in .072 Quad. Portrait 101/+3° in .08. Release to current hover or rest over .24 Back. Cross +12° in .15, action symbol −14° in .18. | Day .944, other .902 over .077. Icon .94, action .955. Release .19 Back. Dock starts −7°, hover adds 10°, hold subtracts 8°. |
 | Open | Scale .73 → 1 in .385 Back, center Y .56 → .5 in .32 Quad. Cards .66 → 1 in .29 Back after .024 × (column+row) with zero-based indices. | .69 → 1 in .39 Back, Y .566 → .5 in .32 Cubic. Child .69 → 1 in .31 Back after .045+.026i, i starts at 1. Incoming page X 76 → 6 in .32 Quart. |
-| Close | 1 → .61 in .178 Back In, Y .5 → .565 in .18 Quad In, hide at .184. Dock .2 → clamp(shortSide/720,.7,1) in .30 Back. | 1 → .66 in .165 Back In, Y .5 → .56 in .17 Quad Out. Hide after .18. |
+| Close | 1 → .61 in .178 Back In, Y .5 → .565 in .18 Quad In, hide on completed position tween. Dock .2 → clamp(shortSide/720,.7,1) in .30 Back. | 1 → .66 in .165 Back In, Y .5 → .56 in .17 Quad Out. Hide after .18. |
 | Tooltip | Wait .26, scale .8 → 1 in .15 Back. Skip touch and busy. | Wait .33, Y +7 → 0 in .16 and .76 → 1 in .22 Back. Tap hint stays 1.45. |
 
 MouseEnter and gamepad focus can independently confer hover. On InputBegan accept left mouse, touch or ButtonA, retain the exact input and watch its UserInputState until End or Cancel. Releasing outside restores the appearance. Only Activated invokes the action. Track press, hover and selected state independently. Invalidate delayed hints on exit, focus loss, press and close. Use each instance for one motion channel. On cancellation invalidate the old callback before Cancel(), check Completed status and current token. Keep final state functional with reduced motion. The helpers check GuiService.ReducedMotionEnabled.
@@ -36,5 +48,5 @@ MouseEnter and gamepad focus can independently confer hover. On InputBegan accep
 ## Reward, notification and version
 
 - Mark collected only on a positive reply. Check .05 → 1 in .38 Back. Counter pulses 1 → 1.15 → 1 (.096 Quad + .26 Back). Prize .18 → 1 in .37 Back, Y .54 → .5 and −7° → 0° in .305 Cubic. Reward image .32 → 1 in .46 and −26° → 0° in .43 Back. Emit 26 sprites, alternating 260/330 radius, portrait multiplier .77. Travel .38+.055×(j modulo 4) Quart, fade .39 Quad In. At 1.35 fly to the destination center and shrink to .05 over .28. Clear particles, pulse count to 1.18. Guard every delayed stage with a prize generation number.
-- The primary icon floats by 4 sin(2.6t), the ready icon by 2.5 sin(3.9t). Notice scale 1+.108×max(0,cos(3.6t))^6. The other dock uses sine. Stop after viewing or claiming.
+- The primary icon floats by 4 sin(2.6t), the ready icon by 2.5 sin(3.9t). Notice scale is the resting scale multiplied by 1+.108×max(0,cos(3.6t))^6. The other dock uses sine. Stop after viewing or claiming.
 - For a new selection, destroy any prior outgoing clone. Preserve its scroll displacement by subtracting CanvasPosition.Y / (Viewport.Scale × Motion.Scale) from local y. Reset incoming scroll, update the data, and slide pages a signed width+38 in .36 Cubic Out. Stagger headings from signed 42 to zero for .325 after .05+.032j. Same selection scrolls to zero in .245. Version badge peaks at 1.13. Ensure rapid reversals leave the newest page and no stale callbacks.

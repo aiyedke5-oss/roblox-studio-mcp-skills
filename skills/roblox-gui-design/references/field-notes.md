@@ -41,3 +41,15 @@ Evidence from the 2026-12-28 session includes Edit hierarchies and script source
 ## Production boundary
 
 Rebirth contained 553 descendants including 480 Frames, Daily Rewards 1,356 including 1,191 Frames, and Update Logs 401 including 320 Frames. Treat those as reasons to inspect repetition before scaling. Avoid copying each screen's startup delays, global visibility assumptions or a fixed list of neighboring GUIs. Preserve the observed interactions with [production patterns](production.md) and [Play checks](quality.md).
+
+
+## Applying the later helpers
+
+These are migration checks for new work. The original previews used their own controllers.
+
+| Observation | Reusable replacement | Regression to run |
+|---|---|---|
+| A neighboring sprite appeared inside an arrow | Prefer isolated exports or [map both atlas edges](assets.md) | Check the outer cells while scaled and rotated. |
+| A reward crossed the panel toward a progress segment | Use [Effects.arc](modules.md) on a measured layer | Rotate the viewport mid-flight. Expect one visual completion and no extra grant. |
+| A version switch changed several labels together | Use Selection.tabs for distinct pages, or a single renderer for shared detail | Switch twice quickly and verify the newest title, portrait and focus. |
+| A new balance arrived while the display was moving | Reuse Motion.counter and dispose on unmount | Remount twice and check that one Reading value remains while mounted. |

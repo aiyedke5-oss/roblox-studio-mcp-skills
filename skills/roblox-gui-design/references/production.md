@@ -66,6 +66,32 @@ end
 
 Keep the amount over the full track as a sibling of the fill. On missing or zero goals show an explicit unavailable label. Recompute from accepted state after a rejection, reconnect or goal change. Keep preview state in a separate adapter. Test with deterministic partial, full and reset snapshots.
 
+## Bind a formatted counter once
+
+For a separate animated tally, inject a localized formatter and the accepted snapshot. Keep its pulse on a dedicated scale. A recycled row must release its old value listener before adopting the next record.
+
+```luau
+local function mountTally(Motion, label, pulseScale, model, format)
+    local update, dispose = Motion.counter(label, model:read().value, format)
+    local rest = pulseScale.Scale
+    local link = model.Changed:Connect(function()
+        update(model:read().value, function()
+            Motion.pulse(pulseScale, rest)
+        end)
+    end)
+    return function()
+        link:Disconnect()
+        dispose()
+        Motion.cancel(pulseScale)
+        if pulseScale.Parent then
+            pulseScale.Scale = rest
+        end
+    end
+end
+```
+
+Keep irreversible decisions tied to the accepted value even while the text is interpolating.
+
 ## Own interruptions
 
 A short notice can expire after another result arrives. Give each mounted screen its own invalidation function. Call it on close, replacement and disposal. Keep persistent errors visible until resolved.

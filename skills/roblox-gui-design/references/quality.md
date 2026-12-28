@@ -35,3 +35,17 @@ Apply the relevant rendering techniques. Always perform the Play review for the 
 Give each action a selectable GuiButton and use Activated. Start gamepad focus on the first enabled action, group modal navigation and restore a still-visible launcher on close. Test every directional edge, the last item after scrolling, cancellation and switching to touch mid-press. Use PreferredInput for prompts. Inspect focus separately from hover.
 
 Read GuiService.ReducedMotionEnabled on entry and observe changes while open. Complete a counter or progress update at its target, skip flights and preserve confirmation text. Compare the final balance with the server reply. On disposal call every stop function, release focus and check for late callbacks. Scope inspect.luau to the requested ScreenGui. Duplicate names have separate records. Mark required image slots with `RequiredImage = true` as a boolean attribute. Review missingImages, partialRects and zeroButtons after layout settles. Set minTarget in a working copy to your project’s minimum rendered target size to populate smallButtons. Zero disables that advisory. Missing instances still need a separate inventory check.
+
+
+## Reproduce an audit finding
+
+Run [inspect.luau](../scripts/inspect.luau) against the enabled PlayerGui copy. Set screenName and minTarget in a disposable copy. Record the chosen threshold and viewport. Inspect once after layout settles and again after scrolling and changing state.
+
+| Report | Next check |
+|---|---|
+| missingImages or unloaded | Compare the expected key, assigned URI, access and load state. An absent widget needs an inventory check. |
+| partialRects | Inspect both axes. A zero pair can intentionally display the full image. Verify the crop visually. |
+| zeroButtons or smallButtons | Confirm the actual hit area at rest and during transitions. Test neighboring targets with touch. |
+| edgeButtons or overflow | Recheck safe insets and translations. Scrolling descendants skip the edge test, so manually reach the final action. |
+
+The scan follows Visible flags. Clipped, transparent or covered controls may still appear in the report. Associate findings with the matching screen instance before changing layout.

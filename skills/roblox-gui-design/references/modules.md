@@ -57,6 +57,17 @@ For other directions use `local S = Surface.withStyle({ink=outlineHex, shadow=ca
 - `Effects.merge(layer,extent,{first,second,third},hero,arrived?)` sends three socket images to a target. `Effects.ring(layer,extent,hero,tint?)` draws the award ripple with an optional Color3. Flights and scatter inherit image tint. Both return a stop function. Cancel flights before reflow or disposal. The arrival callback only confirms the visual arrival. Show the ring once the reveal phase and a successful authoritative reply are both ready.
 - `Effects.notice(scale,isVisible)` restores its original scale while hidden, during reduced motion and on stop. Use its returned stop function before reusing the scale. Arc flights finish immediately for zero duration or unmeasured layers and settle on resize. Keep the arrival callback visual only. `Effects.pager(scroll,page,Motion)` returns a function taking direction delta, current absolute scale, and a synchronous render callback. Give Page an offset width and a stable home. Its parent ScrollingFrame clips descendants. Keep content bindings outside the transient copy.
 
+## Verify a minimal bundle
+
+From the installed skill directory, substitute your own entry and an unused output path.
+
+```sh
+python scripts/bundle.py entry.luau preview.luau --module Motion --module Selection
+luau-compile --null preview.luau
+```
+
+The module names are case-sensitive. Repeating one includes it once. Compilation checks syntax only. A missing dependency in the entry may compile as an unresolved global. Execute the actual path in a disposable Play client and confirm all required locals exist.
+
 ## Native selection and confirmation
 
 Bind [Selection](../assets/templates/Selection.luau) to your own editable controls from a LocalScript. Supply a non-yielding local paint callback. Keep external purchases and authoritative changes behind a separate explicit request.
