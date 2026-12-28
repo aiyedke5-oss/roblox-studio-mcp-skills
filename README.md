@@ -24,6 +24,13 @@ We developed the VFX code, geometry, particle systems, and animations for this p
 
 The original visual concepts belong to their respective creators. These showcases are intended to demonstrate the capabilities of the Roblox Studio MCP Skills project, not to claim ownership of the original designs.
 
+**Original VFX References**
+
+- **Nova · Galaxy collapse** — [@candyousee](https://www.tiktok.com/@candyousee)
+- **Tutulma · Rift blade** — [@mostnormalofficial](https://www.tiktok.com/@mostnormalofficial)
+- **Kor · Fire wheels** — Original VFX creator: Park Hyun-jun · Reference video: [@lokio289](https://www.tiktok.com/@lokio289)
+- **Kutup · Frost slashes** — [@mos2good](https://www.tiktok.com/@mos2good)
+
 [Build Nova from source](skills/roblox-vfx/references/nova.md) · [Explore all four effects](skills/roblox-vfx/references/studies.md) · [Open the VFX skill](skills/roblox-vfx/SKILL.md)
 
 To use the updated VFX skill, run `python3 scripts/install.py install --skill roblox-vfx` from a checkout of `main`. For an existing installation, follow the [upgrade guide](docs/install.md).
