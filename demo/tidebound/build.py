@@ -20,9 +20,10 @@ SHARED = {
     "roblox-datastore-profiles": ("Expedition",),
     "roblox-gui-design": ("Surface", "Motion"),
     "roblox-ui-auto-layout": ("WindowGrid",),
-    "roblox-character-animation": ("ActionPose",),
-    "roblox-vfx": ("BurstBudget", "Wake"),
-    "roblox-mesh-materials": ("Lathe", "Sweep", "MeshPreview"),
+    "roblox-character-animation": ("Dancer",),
+    "roblox-vfx": ("BurstBudget", "Brush"),
+    "safe-mcp-world-building": ("Glaze",),
+    "roblox-mesh-materials": ("Lathe", "Sweep", "MeshPreview", "Inlay"),
     "roblox-performance-optimizer": ("FrameStats",),
 }
 
@@ -76,7 +77,7 @@ def build():
     for name in ("World",):
         item(server, "ModuleScript", name, HERE / (name + ".luau"))
     item(server, "Script", "ExpeditionServer", HERE / "Game.server.luau")
-    for name in ("Interface", "Presentation", "Warden"):
+    for name in ("Interface", "Presentation", "Warden", "Breakwater", "Enamel"):
         item(shared, "ModuleScript", name, HERE / (name + ".luau"))
     gui = item(item(place, "StarterGui", "StarterGui"), "ScreenGui", "Tidebound", ResetOnSpawn=False)
     item(gui, "LocalScript", "Controls", HERE / "Controls.client.luau")

@@ -1,5 +1,7 @@
 # Choose a workflow
 
+For production requests use the tools list in the JSON recommendation. Without an inventory, entries say `inspect`. Use repeated `--available Blender --available "Roblox Studio"` options to supply an observed inventory. This reports gaps without launching applications. Verify actual versions, target access, selection and export paths before proceeding. Keep simple fixes local. For a complex hero prop, use Blender silhouettes and multi-view inspection before the Studio grip test. For a full map combine hero assets, modular terrain, texture passes and route probes. For authored actions start with rig and marker inspection. For a VFX Studio brief inspect the installed library, then time approved sheets in the target scene. When a UI redesign is requested, check Figma draft access and native component interaction separately. See [the production run](atelier.md).
+
 Run the [read-only helper](../scripts/route.py) in the source checkout or source ZIP. It recommends an ordered list of entry points, an owner and a check for each step. It does not install skills, contact a service, activate a client or grant permission to edit a game.
 
 ```sh

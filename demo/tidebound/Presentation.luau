@@ -2,10 +2,9 @@ local T = script.Parent
 local Players = game:GetService("Players")
 local Run = game:GetService("RunService")
 local Gui = game:GetService("GuiService")
-local Pose = require(T.ActionPose)
-local Wake = require(T.Wake)
-local Sweep = require(T.Sweep)
-local Mesh = require(T.MeshPreview)
+local Pose = require(T.Dancer)(require(T.Breakwater))
+local Wake = require(T.Brush)
+
 local Warden = require(T.Warden)
 local Stats = require(T.FrameStats)
 local V, F, A = Vector3.new, CFrame.new, CFrame.Angles
@@ -16,10 +15,13 @@ return function(screen, ui)
         return input.TouchEnabled or screen.AbsoluteSize.X < 750
     end
     local compact = small()
-    local wake = Wake.new(workspace, budget, compact)
+    local wake = Wake.new(workspace, budget, compact, Pose.clips)
+    local art = require(T.Inlay)(screen)
+    local clearMaps = require(T.Glaze)(screen)
+    local detailed = false
     local sample = Stats.new(600, 1000 / 60)
     local proxy, update, cleanup = nil, nil, nil
-    local bound, ornaments = {}, {}
+    local bound = {}
     local closed = false
     -- Canopies deliberately use CanQuery=false. Test against a sphere enclosing each leaf cluster.
     -- Only write on changes. Stream-out and teardown both restore the previous local transparency.
@@ -84,15 +86,28 @@ return function(screen, ui)
     local leaving = Players.PlayerRemoving:Connect(function(p)
         detach(p.UserId)
     end)
+    local function bindPlayer(p, char)
+        local id = p.UserId
+        if bound[id] and bound[id].char == char then
+            return
+        end
+        detach(id)
+        bound[id] = {
+            char = char,
+            pose = Pose.bind(char, nil, function(name, label, stamp)
+                if p == Players.LocalPlayer then
+                    screen:SetAttribute("MotionEvent", name .. "/" .. label)
+                    screen:SetAttribute("EventAge", workspace:GetServerTimeNow() - stamp)
+                end
+            end),
+        }
+    end
     local function cue(id, kind, cf, stamp, extra)
         local player = if id ~= 0 then Players:GetPlayerByUserId(id) else nil
         local char = player and player.Character
         local root = char and char:FindFirstChild("HumanoidRootPart")
         if root and kind ~= "Light" then
-            if not bound[id] or bound[id].char ~= char then
-                detach(id)
-                bound[id] = { char = char, pose = Pose.bind(char) }
-            end
+            bindPlayer(player, char)
             bound[id].pose.play(kind, stamp, extra)
             if player == Players.LocalPlayer then
                 ui.cue(kind, ({ Slash = 0.47, Dash = 2.1, Guard = 1.55, Wave = 2.8 })[kind] or 0)
@@ -100,47 +115,6 @@ return function(screen, ui)
         end
         wake.emit(id, kind, cf, stamp, extra, root)
     end
-    -- One procedural mesh, shared by the four upward-curving gate horns.
-    task.spawn(function()
-        local coast = workspace:WaitForChild("Tidebound", 12)
-        if closed or not coast or coast:GetAttribute("Blockout") then
-            return
-        end
-        local ok, p = pcall(
-            Mesh.fromPlan,
-            Sweep.build({
-                { point = V(0, 0, 0), radius = 0.82 },
-                { point = V(0.4, 1.55, 0), radius = 0.65 },
-                { point = V(1.45, 2.63, 0), radius = 0.46 },
-                { point = V(1.9, 3.7, 0.18), radius = 0.28 },
-                { point = V(1.76, 4.92, 0.36), radius = 0.045 },
-            }, 10)
-        )
-        if closed then
-            if ok then
-                p.destroy()
-            end
-            return
-        end
-        screen:SetAttribute("Horns", ok)
-        if not ok then
-            return
-        end
-        table.insert(ornaments, p.destroy)
-        for _, x in { -39, 39 } do
-            for _, s in { -1, 1 } do
-                local part = p.part:Clone()
-                part.Name = "TideHorn"
-                part.CFrame = F(x, 14.12, 11 + 5.5 * s) * A(0, -s * math.pi / 2, 0)
-                part.Color = Color3.fromHex("FFA825")
-                part.Material = Enum.Material.Metal
-                part.Parent = workspace
-                table.insert(ornaments, function()
-                    part:Destroy()
-                end)
-            end
-        end
-    end)
     -- Retain the entry heading so crossing the ray never reverses movement input.
     local held, heading, blend
     local function releaseCamera()
@@ -219,14 +193,27 @@ return function(screen, ui)
         end
         if timer > 0.09 then
             timer = 0
+            for _, p in Players:GetPlayers() do
+                local char = p.Character
+                if
+                    char
+                    and char:FindFirstChild("HumanoidRootPart")
+                    and char:FindFirstChildOfClass("Humanoid")
+                then
+                    bindPlayer(p, char)
+                else
+                    detach(p.UserId)
+                end
+            end
             -- Only change tiers between cues. Keep the warning ring through a resize.
             if compact ~= small() and wake.stats().active == 0 then
                 compact = small()
                 wake.destroy()
-                wake = Wake.new(workspace, budget, compact)
+                wake = Wake.new(workspace, budget, compact, Pose.clips)
             end
             bindFalls()
-            if not proxy or not proxy.Parent then
+            art.wardrobe(Players:GetPlayers())
+            if not proxy or not proxy.Parent or (not detailed and art.ready()) then
                 if cleanup then
                     cleanup()
                     cleanup = nil
@@ -234,7 +221,9 @@ return function(screen, ui)
                 end
                 proxy = workspace:FindFirstChild("Regent")
                 if proxy then
-                    update, cleanup = Warden(proxy)
+                    detailed = art.ready()
+                    local create = if detailed then art.boss else Warden
+                    update, cleanup = create(proxy)
                 end
             end
             local c = Players.LocalPlayer.Character
@@ -268,13 +257,12 @@ return function(screen, ui)
         for id in bound do
             detach(id)
         end
-        for i = #ornaments, 1, -1 do
-            ornaments[i]()
-        end
         if cleanup then
             cleanup()
         end
         wake.destroy()
+        art.destroy()
+        clearMaps()
         monitor:Destroy()
     end
     return cue, destroy

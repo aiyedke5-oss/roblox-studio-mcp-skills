@@ -207,7 +207,7 @@ def verify_place(data, folder, demo):
         f"{server}/ExpeditionServer": ("Script", DEMO / "Game.server.luau"),
         f"{server}/World": ("ModuleScript", DEMO / "World.luau"),
     }
-    for name in ("Interface", "Presentation", "Warden"):
+    for name in ("Interface", "Presentation", "Warden", "Breakwater", "Enamel"):
         expected[f"{shared}/{name}"] = ("ModuleScript", DEMO / (name + ".luau"))
     for parent, catalog in ((shared, demo["SHARED"]), (server, demo["SERVER"])):
         for skill, names in catalog.items():

@@ -58,95 +58,57 @@ local function gear(a)
     local blade = Instance.new("Model")
     blade.Name = "Glaive"
     local color = ({ Tide = "42F5FF", Night = "A55DFF", Coral = "FF6837" })[a.session.snapshot().equipped]
-    local base = hand.CFrame * F(0, -0.22, -0.25) * A(math.rad(-66), 0, 0)
+    -- The socket already includes the palm rotation and the avatar scale.
+    local socket = hand:FindFirstChild("RightGripAttachment")
+    local palm = if socket and socket:IsA("Attachment")
+        then socket.CFrame
+        else F(0, if hand.Name == "Right Arm" then -hand.Size.Y * 0.5 else -hand.Size.Y * 0.32, 0) * A(
+            -math.pi / 2,
+            0,
+            0
+        )
+    -- The standard R15 socket sits on the bottom of thin block hands.
+    -- Keep its orientation and lateral fit, but seat the handle inside the palm.
+    if hand.Name == "RightHand" then
+        palm = F(0, -palm.Y, 0) * palm
+    else
+        palm = F(0, -hand.Size.Y * 0.38, 0) * palm.Rotation
+    end
+    local mount = palm * A(math.rad(8), 0, 0) * A(0, math.rad(78), 0)
+    local base = hand.CFrame * mount
     local function piece(name, frame, size, hex, neon, wedge)
         local p = Instance.new(if wedge then "WedgePart" else "Part")
         p.Name = name
         p.Size = size
         p.Color = Color3.fromHex(hex)
-        p.Material = if neon then Enum.Material.Neon else Enum.Material.Metal
+        p.Material = if neon then Enum.Material.SmoothPlastic else Enum.Material.Metal
         p.CanCollide = false
         p.CanTouch = false
         p.CanQuery = false
         p.Massless = true
         p.CFrame = base * frame
         p.Parent = blade
-        local joint = Instance.new("WeldConstraint")
+        local joint = Instance.new("Weld")
+        joint.C0 = mount * frame
         joint.Part0 = hand
         joint.Part1 = p
         joint.Parent = p
         return p
     end
-    piece("Grip", CFrame.identity, V(0.28, 1.6, 0.28), "15355D")
+    piece("Grip", CFrame.identity, V(0.24, 1.56, 0.24), "38233C")
+    piece("Pommel", F(0, -0.77, 0) * A(0, math.pi / 4, 0), V(0.37, 0.23, 0.37), "FFBC38")
+    for i = -2, 2 do
+        piece("Binding", F(0, i * 0.3, 0), V(0.26, 0.061, 0.26), "CB8747")
+    end
     piece("Guard", F(0, 0.73, 0), V(1.26, 0.23, 0.4), "FFB231")
     piece("Stone", F(0, 0.8, 0) * A(0, 0, 0.785), V(0.5, 0.5, 0.55), color, true)
-    local bar = piece("Steel", F(0, 2.48, 0), V(0.56, 3, 0.19), "13466D")
+    piece("Steel", F(0, 2.48, 0), V(0.56, 3, 0.19), "13466D")
     piece("Edge", F(0.29, 2.48, 0), V(0.16, 3, 0.21), color, true)
     piece("Point", F(0, 4.41, 0) * A(0, math.pi / 2, 0), V(0.19, 0.95, 0.66), color, true, true)
-    local trail = Instance.new("Trail")
-    for i, h in { -0.9, 2.3 } do
-        local att = Instance.new("Attachment")
-        att.Position = V(0, h, 0)
-        att.Parent = bar
-        trail["Attachment" .. (i - 1)] = att
-    end
-    trail.Enabled = false
-    trail.Lifetime = 0.17
-    trail.LightEmission = 0.76
-    trail.Transparency = NumberSequence.new(0.24, 1)
-    trail.Color = ColorSequence.new(Color3.fromHex(color), Color3.new(1, 1, 1))
-    trail.Parent = bar
     blade.Parent = a.char
     a.blade = blade
 end
--- Sea courier. Local geometry relative to each body part keeps secondary pieces attached through poses.
-local function dress(char)
-    local head = char:FindFirstChild("Head")
-    local chest = char:FindFirstChild("UpperTorso") or char:FindFirstChild("Torso")
-    if not head or not chest then
-        return
-    end
-    local function pin(base, name, offset, size, color, cylinder)
-        local part = Instance.new("Part")
-        part.Name = name
-        part.Size = size
-        part.CFrame = base.CFrame * offset
-        part.Massless = true
-        part.CanTouch = false
-        part.CanQuery = false
-        part.CanCollide = false
-        part.Color = Color3.fromHex(color)
-        part.Material = Enum.Material.SmoothPlastic
-        if cylinder then
-            part.Shape = Enum.PartType.Cylinder
-        end
-        local weld = Instance.new("WeldConstraint")
-        weld.Part0 = base
-        weld.Part1 = part
-        weld.Parent = part
-        part.Parent = char
-    end
-    local function cap(y, d, h, color)
-        pin(head, "Cap", A(0, 0, -0.08) * F(0, y, 0) * A(0, 0, math.pi / 2), V(h, d, d), color, true)
-    end
-    cap(0.36, 2.42, 0.13, "7C452A")
-    cap(0.44, 2.45, 0.13, "F1A941")
-    cap(0.55, 1.61, 0.33, "DC4042")
-    cap(0.8, 1.49, 0.31, "FFBF55")
-    cap(1, 1.14, 0.14, "FFDD80")
-    pin(head, "Plume", F(-0.66, 1.06, 0.15) * A(0.24, 0, 0.51), V(0.32, 1.08, 0.24), "37D8D3")
-    pin(chest, "Scarf", F(0, 0.66, 0), V(2.17, 0.36, 1.22), "EB4A3C")
-    pin(chest, "Sash", F(0.52, 0.02, 0.72) * A(-0.11, 0, 0.34), V(0.42, 1.59, 0.16), "FF623C")
-    pin(chest, "Satchel", F(-0.27, 0.03, 0.65), V(1.13, 1.03, 0.48), "593031")
-    pin(chest, "Flap", F(-0.27, 0.29, 0.91), V(1.18, 0.56, 0.12), "BC622E")
-    pin(chest, "Clasp", F(-0.27, 0.04, 1) * A(0, 0, 0.785), V(0.32, 0.32, 0.11), "FFD148")
-    for _, s in { "Left", "Right" } do
-        local arm = char:FindFirstChild(s .. "UpperArm")
-        if arm then
-            pin(arm, "Sleeve", F(0, 0.18, 0), arm.Size * V(1.08, 0.65, 1.07), "156278")
-        end
-    end
-end
+-- Roblox supplies the full character, including accessories and layered clothing.
 local function joined(p)
     if peers[p] then
         return
@@ -164,17 +126,9 @@ local function joined(p)
         if peers[p] ~= a then
             return
         end
-        local desc = Instance.new("HumanoidDescription")
-        desc.HeadColor = Color3.fromHex("FFCA8B")
-        desc.LeftArmColor = desc.HeadColor
-        desc.RightArmColor = desc.HeadColor
-        desc.TorsoColor = Color3.fromHex("058799")
-        desc.LeftLegColor = Color3.fromHex("254261")
-        desc.RightLegColor = desc.LeftLegColor
         local ok = pcall(function()
-            p:LoadCharacterWithHumanoidDescriptionAsync(desc)
+            p:LoadCharacterAsync()
         end)
-        desc:Destroy()
         if not ok and peers[p] == a then
             task.delay(2, spawnHero)
         end
@@ -206,9 +160,14 @@ local function joined(p)
             fx(p.UserId, "Cancel", root.CFrame)
             task.delay(2.5, spawnHero)
         end)
-        dress(char)
+
         gear(a)
         state(a, "")
+    end)
+    p.CharacterAppearanceLoaded:Connect(function(char)
+        if a.char == char and a.root and a.hum.Health > 0 then
+            gear(a)
+        end
     end)
     local function onPresence()
         if p.Presence == Enum.PlayerPresence.Connected and peers[p] == a and not a.started then

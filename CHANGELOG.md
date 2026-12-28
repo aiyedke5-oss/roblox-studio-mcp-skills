@@ -2,8 +2,9 @@
 
 ## v0.4.0 · Verified Roblox Development Framework
 
-Local release candidate. See the [engineering report and release notes](docs/v0.4.0.md) for tested conditions, migration and limitations.
+See the [engineering report and release notes](docs/v0.4.0.md) for tested conditions, migration and limitations.
 
+- Added [Blender production tools](docs/atelier.md), avatar grip alignment, 14 motion clips, timed flipbook effects and tiled world textures.
 - Added [Tidebound](demo/tidebound/README.md), a buildable Studio game with an original island, two beacons, the Sunken Regent, combat, equipment, rewards and responsive controls.
 - Added [routing](docs/routing.md), shared-resource checks, a structured [QA evaluator](docs/qa.md), interrupted-operation review, environment probes and three local multiplayer fixtures.
 - Added procedural arena construction and auditing, swept horns, an animated Blender transfer, layered avatar poses, pooled effects, a flat-arena NPC leash, combat windows, projectile interval checks, session progression, native selection controls, virtual grids and rolling frame summaries.

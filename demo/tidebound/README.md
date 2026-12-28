@@ -1,8 +1,10 @@
 # Tidebound
 
-A two-bridge adventure for Roblox Studio. Wake both beacons, read the armored ray's attack and earn a blade made from two pearls. The coast, rig ornaments, action effects and menu are generated from source. The [design study](../../docs/reference-study.md) traces the visual decisions.
+A two-bridge adventure for Roblox Studio. Wake both beacons, read the armored ray's attack and earn a blade made from two pearls. The [current studio study](../../docs/atelier.md) uses the player's Roblox avatar, a Blender sabre, a textured coast and sprite effects. The fight and build comparisons further down document the earlier v0.4.0 release. The [design study](../../docs/reference-study.md) traces the visual decisions.
 
-![The arrival path, beacons and HUD in Studio Play](../../docs/images/tidebound/play.jpg)
+![Tidebound island and sun court](../../docs/images/tidebound/oasis.jpg)
+
+![Riptide equipped on a Roblox avatar](../../docs/images/tidebound/riptide.jpg)
 
 ## Play locally
 
@@ -13,7 +15,7 @@ python3 demo/tidebound/build.py Tidebound.rbxlx
 ```
 
 1. Inspect the scripts in ServerScriptService → Tide, ReplicatedStorage → Tide and StarterGui → Tidebound. An empty Edit viewport is expected. The builder writes a new local place and embeds the scripts and artwork. It needs no plugin or upload.
-2. Choose **Play** with a character. Allow the avatar and HUD to load. Look for the feathered courier and the instruction to light Dawn. Use the normal Roblox movement controls. Walk near each glowing crystal across the west and east bridges in either order.
+2. Choose **Play** with a character. Allow the avatar and HUD to load. Check that your Roblox avatar holds Riptide and the objective says to light Dawn. Use the normal Roblox movement controls. Walk near each glowing crystal across the west and east bridges in either order.
 3. The two lights give a total of 50 gold and 30 XP. Open Pack, collect the 15-gold gift, select Sunspine, buy it for 45 and press Equip. Close Pack and head into the central court. Read the boss bar. Cast a wave at range and use the blade up close.
 4. A red ring warns of Nova. Guard near impact for a parry or dash out of the circle. Defeat the Regent to earn 55 gold, one pearl and 70 XP. A contributing player has to remain active inside the arena at victory. Leave the arena while shopping. Opening the menu does not pause combat.
 5. Win again after the ten-second return. Select Starfall, craft with both pearls, equip and temper for 30 gold. With the route above expect **100 gold, 0 pearls, 2 wins, level 2, 70/100 XP and 36 damage**. Temper affects all blades. A knockout keeps this session's inventory. Stop and Play starts a new game.
@@ -61,7 +63,7 @@ Use a separate local copy. In Edit set the boolean attribute `Blockout` on Serve
 | [Game server](Game.server.luau) | Owns player lifetimes, avatar and sword, movement allowance, validated intents, [rate limits](../../skills/luau-server-authority/assets/templates/RateLimiter.luau), [Leash](../../skills/roblox-npc-pathfinding/assets/templates/Leash.luau), [Encounter](../../skills/roblox-combat-hitbox/assets/templates/Encounter.luau), [Pulse](../../skills/roblox-combat-hitbox/assets/templates/Pulse.luau) and grants. One anchored proxy carries public boss state. |
 | [Expedition](../../skills/roblox-datastore-profiles/assets/templates/Expedition.luau) | Shared catalog and transaction logic. Only the server holds the active [Profile](../../skills/roblox-datastore-profiles/assets/templates/Profile.luau). A memory adapter per player keeps the example self-contained. |
 | [Controls](Controls.client.luau) and [Interface](Interface.luau) | Map InputActions and GuiButtons to the same intents. Surface and Motion style native controls. Three blade cards stay mounted. The bundled [WindowGrid](../../skills/roblox-ui-auto-layout/assets/templates/WindowGrid.luau) is an optional starting point for a larger scrolling catalog. Modify the factories and rebuild to keep edits between sessions. |
-| [Presentation](Presentation.luau) and [Warden](Warden.luau) | Animate fins, tail, jaw and avatar locally. [ActionPose](../../skills/roblox-character-animation/assets/templates/ActionPose.luau) layers onto the avatar. [Wake](../../skills/roblox-vfx/assets/templates/Wake.luau) owns a capped part pool. [Sweep](../../skills/roblox-mesh-materials/assets/templates/Sweep.luau) builds gate horns, shared through MeshPreview. FrameStats retains 600 intervals. |
+| [Presentation](Presentation.luau) and [Warden](Warden.luau) | Drive the Blender clips, sprites, mesh bindings and fallback boss. See [the production run](../../docs/atelier.md) for each source and the checks. FrameStats retains 600 intervals. |
 | [Play checks](../../docs/qa.md) | Probe both client and server. The separate instrumented fixture observes two clients, stale requests, reward isolation and respawn. Test observers stay outside the regular place. |
 
 ### Boundaries

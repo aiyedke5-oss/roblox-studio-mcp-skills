@@ -5,6 +5,14 @@ description: Plan, build, inspect or recover Roblox Studio maps through MCP, inc
 
 # Safe MCP world building
 
+## Textured map production
+
+For a full environment, inspect the references from above and from a player camera. Mark the routes and silhouette landmarks before detail. Use Blender for focal curved assets and Studio for scale, collision, lighting and repeatable placement. [Glaze](assets/templates/Glaze.luau) contains seamless paving, stud relief, wood, water and radial mosaic generators. Adapt the world name and part-name groups at the top of the binding. Call the returned function with the HUD root and keep its cleanup callback.
+
+Share each EditableImage among Texture.ColorMapContent layers. Set a common physical tile size and align offsets across adjacent surfaces. Render an alpha-masked circular motif on the top face of a transparent, non-query plane one tile wide. Leave a solid ground surface below it. Check seams, distance shimmer, the fallbacks and the shadow direction in Play.
+
+The optional Flora attributes use one string per name and six-digit color. Each record has 15 little-endian floats for size and CFrame components. Generate only inert decorations this way. Verify both server parts and total client geometry, measure stream-in and remove local instances and texture layers on teardown. Run the route sweep before and after the art pass.
+
 Group static map models, spawn points, live NPCs and interactions separately in Workspace. Keep unused maps and NPC templates in ServerStorage. Audit Sky, Atmosphere and global effects in Lighting and MaterialVariant in MaterialService. Keep passive world UI attached to the relevant part and interactive views in PlayerGui with Adornee. Before creating or moving instances, check audience, authority, clone lifetime and Edit ownership. For uncertain placement or a read-only audit, use [Explorer architecture](references/explorer-architecture.md).
 
 ## Establish the edit boundary

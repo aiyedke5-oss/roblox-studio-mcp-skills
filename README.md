@@ -4,9 +4,13 @@ Build and test Roblox games with Codex. These **12 independent [Agent Skills](ht
 
 **[Play Tidebound](demo/tidebound/README.md)** · [Install](#install) · [Choose a skill](#choose-a-skill) · [Test results](docs/v0.4.0.md) · [Benchmarks](docs/benchmarks.md)
 
-![Tidebound in Studio with two arched bridges, a tidal arena and the lighthouse beyond](docs/images/tidebound/coast.jpg)
+![Tidebound in Studio with two arched bridges, a tidal arena and the lighthouse beyond](docs/images/tidebound/oasis.jpg)
 
 Cross both bridges, light the beacons and fight the Sunken Regent. Learn how [the server](demo/tidebound/Game.server.luau) decides a hit and [the client](demo/tidebound/Presentation.luau) animates it. Open the standalone `Tidebound.rbxlx` in Studio and press **Play**, or build it from this checkout with `python3 demo/tidebound/build.py Tidebound.rbxlx`.
+
+![A Roblox avatar holding the curved Riptide sabre beside the market](docs/images/tidebound/riptide.jpg)
+
+[Explore the Blender and Studio workflow](docs/atelier.md) for the blade, 14 animation clips, textured island and timed 2D effects.
 
 ## Install
 

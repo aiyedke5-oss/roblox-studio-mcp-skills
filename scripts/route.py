@@ -70,7 +70,15 @@ def matches(pattern, task):
     return re.search(r"\b(?:" + pattern + r")\b", task) is not None
 
 
-def recommend(description, include=(), exclude=()):
+TOOLS = {
+    "Blender": ({MESH, MOTION}, "Inspect the local executable, rig, pivots and export format"),
+    "Figma": ({GUI, LAYOUT}, "Check draft access and editable components"),
+    "VFX Studio": ({FX}, "Inspect the installed plugin and test a spare emitter"),
+    "Roblox Studio": (set(NAMES), "Identify the local target and verify in Play"),
+}
+
+
+def recommend(description, include=(), exclude=(), available=None):
     """Use a fixed vocabulary. Never turn the prompt into a path, command or output string."""
     include, exclude = set(include), set(exclude)
     if (include | exclude) - set(NAMES) or include & exclude:
@@ -91,6 +99,14 @@ def recommend(description, include=(), exclude=()):
         for step in STEPS:
             if matches(step.pattern, task):
                 add("Task term", step.name)
+        if matches(r"(?:full|complete|entire) (?:roblox )?game", task) and not preview and not logic:
+            add("Full game", WORLD, MESH, SERVER, PERF, TEST)
+            if not omit_ui:
+                add("Full game", LAYOUT, GUI)
+        if matches(r"(?:detailed|textured|complete|full) (?:roblox )?(?:maps?|environment)", task):
+            add("Environment art", WORLD, MESH, TEST)
+        if matches(r"(?:character|weapon|boss|sword) model", task):
+            add("Hero asset", MESH)
         if WORLD in chosen and not matches(SCREEN_TERMS, task):
             chosen.pop(LAYOUT, None)
         encounter = matches(ENCOUNTER, task) or (
@@ -140,7 +156,22 @@ def recommend(description, include=(), exclude=()):
                 "owns": step.owns,
                 "verify": step.verify,
             })
+    skills = {step["skill"] for step in plan}
+    production = matches(
+        r"full|complete|entire|detailed|professional|overhaul|textured|model|vfx|"
+        r"blender|figma|design system|flipbook|locomotion|choreography", task
+    )
+    tools = []
+    production = production or (MOTION in skills and matches(r"animations?", task))
+    for name, (owners, check) in TOOLS.items():
+        if not production or not skills.intersection(owners):
+            continue
+        if name == "Figma" and not matches(r"figma|gui|interface|hud|design system|ui design|game", task):
+            continue
+        state = "inspect" if available is None else ("available" if name in available else "missing")
+        tools.append({"tool": name, "status": state, "check": check})
     return {
+        "tools": tools,
         "kind": "recommendation",
         "recognized_context": context,
         "steps": plan,
@@ -154,10 +185,11 @@ def main():
     parser.add_argument("task")
     for flag in ("--include", "--exclude"):
         parser.add_argument(flag, choices=NAMES, action="append", default=[])
+    parser.add_argument("--available", action="append", choices=TOOLS, help="Reported tool inventory")
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args()
     try:
-        plan = recommend(args.task, args.include, args.exclude)
+        plan = recommend(args.task, args.include, args.exclude, args.available)
     except ValueError as error:
         parser.error(str(error))
     if args.json:
@@ -171,6 +203,8 @@ def main():
     for i, step in enumerate(plan["steps"], 1):
         print(f'{i}. {step["entry"]} ({step["reason"]})')
         print(f'   {step["owns"]}. {step["verify"]}')
+    for tool in plan["tools"]:
+        print(f'{tool["tool"]} ({tool["status"]}) — {tool["check"]}')
     if plan["omitted"]:
         print("Review coverage after excluding " + ", ".join(plan["omitted"]))
 
