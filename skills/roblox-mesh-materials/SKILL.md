@@ -15,7 +15,7 @@ Use [production decisions](references/production.md) to turn evidence into propo
 
 - Check actual Blender access and version. Use it actively when shape, UVs, deformation, shading, baking or inspection benefit. Use Python for repeatable structure and measured checks, direct editing for shapes that need judgment, or both. See [Blender workflow and scripts](references/blender.md).
 - Without Blender, use a suitable available DCC, an existing Three.js project or native modeling. Keep Parts for useful primitives, kit pieces and collision proxies. For complex forms use real mesh surfaces. Disclose any unexecuted steps and deliver what you can verify.
-- For procedural Studio geometry read [topology and lathe](references/geometry.md) or [swept curves](references/sweep.md). Both feed [MeshPreview](assets/templates/MeshPreview.luau). For an optional hero weapon, palette decoder or urn see [existing studies](references/atelier.md). For UVs, atlases, baking and surface transfer see [materials](references/materials.md).
+- For procedural Studio geometry start with the [template options and examples](references/templates.md). For the construction details read [topology and lathe](references/geometry.md) or [swept curves](references/sweep.md). Both feed [MeshPreview](assets/templates/MeshPreview.luau). For an optional hero weapon, palette decoder or urn see [existing studies](references/atelier.md). For UVs, atlases, baking and surface transfer see [materials](references/materials.md).
 
 ## Iterate to acceptance
 

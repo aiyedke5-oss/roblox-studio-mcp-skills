@@ -132,3 +132,26 @@ assert(not pcall(Sweep.build, { [1] = base, [2] = nextPoint, [9] = horn[4] }, 8)
 assert(not pcall(Sweep.build, { base, nextPoint, base }, 8))
 assert(not pcall(Sweep.build, { base, at(0.1, 0, 0, 1), at(0.1, 0.1, 0, 1) }, 8))
 print("Sweep PASS horn, frusta, seams, winding, flat normals, closed edges, full budget and rejections")
+
+local pipe = { at(0, 1, 0, 1), at(0, 4, 0, 1), at(0.5, 7, 0, 0.85) }
+local smooth =
+    Sweep.buildWithOptions(pipe, 12, { guide = V(1, 0, 0), aspect = 0.5, smooth = true, maxTriangles = 72 })
+assert(#smooth.triangles == 72 and #smooth.normals == 36 + 24)
+assert(math.abs(smooth.positions[1].x - 1) < 1e-6 and math.abs(smooth.positions[4].z + 0.5) < 1e-6)
+local left, right = smooth.triangles[1][1], smooth.triangles[23][2]
+assert(left.p == right.p and left.uv ~= right.uv and left.n == right.n)
+for i, tri in smooth.triangles do
+    local a, b, c =
+        vec(smooth.positions[tri[1].p]), vec(smooth.positions[tri[2].p]), vec(smooth.positions[tri[3].p])
+    for _, corner in tri do
+        assert((corner.n > 36) == (i > 48))
+        local shade = vec(smooth.normals[corner.n])
+        assert(
+            math.abs(vector.magnitude(shade) - 1) < 1e-5 and vector.dot(shade, vector.cross(b - a, c - a)) > 0
+        )
+    end
+end
+assert(not pcall(Sweep.buildWithOptions, pipe, 12, { guide = V(0, 1, 0) } :: Sweep.Options))
+assert(not pcall(Sweep.buildWithOptions, pipe, 12, { aspect = 0 } :: Sweep.Options))
+assert(not pcall(Sweep.buildWithOptions, pipe, 12, { maxTriangles = 71 } :: Sweep.Options))
+print("Sweep options PASS elliptical guide, smooth seam, flat caps and local budget")

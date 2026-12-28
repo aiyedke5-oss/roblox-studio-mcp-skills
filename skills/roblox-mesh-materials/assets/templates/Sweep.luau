@@ -7,9 +7,14 @@ type P = { x: number, y: number, z: number }
 local function point(v: vector): P
     return { x = v.x, y = v.y, z = v.z }
 end
-local function build(path: { Section }, sides: number)
+export type Options = { guide: vector?, aspect: number?, smooth: boolean?, maxTriangles: number? }
+local function build(path: { Section }, sides: number, options: Options?)
     local rows = #path
     assert(rows >= 2 and rows <= 128 and sides >= 3 and sides <= 64 and sides % 1 == 0, "invalid resolution")
+    local aspect = if options and options.aspect then options.aspect else 1
+    local budget = if options and options.maxTriangles then options.maxTriangles else 20000
+    assert(aspect > 0 and aspect < math.huge, "invalid secondary radius scale")
+    assert(budget % 1 == 0 and 2 * rows * sides <= math.min(20000, budget), "triangle budget exceeded")
     local count = 0
     for i in path do
         assert(i % 1 == 0 and i >= 1 and i <= rows, "expected a dense path")
@@ -21,6 +26,7 @@ local function build(path: { Section }, sides: number)
     for i = 1, rows do
         local v = path[i]
         assert(vector.magnitude(v.point) < 5000 and v.radius >= 0.005 and v.radius <= 100)
+        assert(v.radius * aspect >= 0.005 and v.radius * aspect <= 100, "secondary radius outside range")
         if i > 1 then
             local delta = v.point - path[i - 1].point
             local d = vector.magnitude(delta)
@@ -35,7 +41,12 @@ local function build(path: { Section }, sides: number)
     local uvs: { { u: number, v: number } } = {}
     local normals: { P } = {}
     local u = vector.create(0, 1, 0)
-    if math.abs(vector.dot(u, directions[1])) > 0.95 then
+    if options and options.guide then
+        local g = options.guide
+        assert(vector.magnitude(g) > 0 and vector.magnitude(g) < math.huge, "invalid guide")
+        u = vector.normalize(g)
+        assert(math.abs(vector.dot(u, directions[1])) < 0.9999, "guide parallel to path")
+    elseif math.abs(vector.dot(u, directions[1])) > 0.95 then
         u = vector.create(1, 0, 0)
     end
     local previous = directions[1]
@@ -57,7 +68,7 @@ local function build(path: { Section }, sides: number)
         for j = 0, sides do
             local a = 2 * math.pi * j / sides
             if j < sides then
-                local p = path[i].point + path[i].radius * (math.cos(a) * u + math.sin(a) * v)
+                local p = path[i].point + path[i].radius * (math.cos(a) * u + math.sin(a) * aspect * v)
                 if i > 1 then
                     -- A tight bend can send the inner rail backwards even with a valid tangent.
                     local rail = p - vertices[#vertices + 1 - sides]
@@ -87,6 +98,32 @@ local function build(path: { Section }, sides: number)
             face(a, b + sides, a + sides, k, k + sides + 2, k + sides + 1)
         end
     end
+    if options and options.smooth then
+        -- Accumulate unnormalized crosses so wider facets contribute more. Positions
+        -- are welded across the UV seam. Caps are added later with separate normals.
+        local sums: { vector } = table.create(#vertices, vector.create(0, 0, 0))
+        for _, tri in triangles do
+            local a, b, c = vertices[tri[1].p], vertices[tri[2].p], vertices[tri[3].p]
+            local n = vector.cross(b - a, c - a)
+            for _, corner in tri do
+                sums[corner.p] += n
+            end
+        end
+        table.clear(normals)
+        for i, sum in sums do
+            assert(vector.magnitude(sum) > 1e-9, "opposing surface normals")
+            sums[i] = vector.normalize(sum)
+            normals[i] = point(sums[i])
+        end
+        for _, tri in triangles do
+            local a, b, c = vertices[tri[1].p], vertices[tri[2].p], vertices[tri[3].p]
+            local n = vector.cross(b - a, c - a)
+            for _, corner in tri do
+                assert(vector.dot(n, sums[corner.p]) > 0, "smooth normal crosses a fold")
+                corner.n = corner.p
+            end
+        end
+    end
     for _, i in { 1, rows } do
         vertex(path[i].point)
         local x = if i == 1 then 0.25 else 0.75
@@ -106,4 +143,7 @@ local function build(path: { Section }, sides: number)
     end
     return { positions = positions, normals = normals, uvs = uvs, triangles = triangles }
 end
-return { build = build }
+local function buildDefault(path: { Section }, sides: number)
+    return build(path, sides, nil)
+end
+return { build = buildDefault, buildWithOptions = build }

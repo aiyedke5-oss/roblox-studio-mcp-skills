@@ -87,3 +87,29 @@ end
 assert(#Lathe.build(tall, 100).triangles == 20000)
 assert(not pcall(Lathe.build, tall, 101))
 print("Lathe: welded edges, signed volume, normals, UV seams, caps and invalid budgets passed")
+
+local n = Lathe.segmentsFor(64, 0.5)
+assert(64 * (1 - math.cos(math.pi / n)) <= 0.5 and 64 * (1 - math.cos(math.pi / (n - 1))) > 0.5)
+assert(not pcall(Lathe.segmentsFor, 1, 0))
+assert(not pcall(Lathe.segmentsFor, 1000000, 0.00001))
+local spun = Lathe.buildWithOptions(
+    profile,
+    16,
+    { seamAngle = math.pi / 2, smoothAngle = math.pi, maxTriangles = 128 }
+)
+assert(#spun.normals == 4 * 16 + 2 and #spun.triangles == 128)
+assert(math.abs(spun.positions[1].x) < 1e-10 and math.abs(spun.positions[1].z - 0.7) < 1e-10)
+local hard = Lathe.buildWithOptions(profile, 16, { smoothAngle = 0.01 })
+assert(hard.triangles[1][2].n ~= hard.triangles[33][1].n)
+assert(spun.triangles[1][2].n == spun.triangles[33][1].n)
+assert(spun.triangles[1][1].n ~= spun.triangles[97][2].n)
+for _, tri in spun.triangles do
+    local normal = cross(spun.positions[tri[1].p], spun.positions[tri[2].p], spun.positions[tri[3].p])
+    for _, corner in tri do
+        local shade = spun.normals[corner.n]
+        assert(dot(normal, shade) > 0 and math.abs(dot(shade, shade) - 1) < 1e-8)
+    end
+end
+assert(not pcall(Lathe.buildWithOptions, profile, 16, { maxTriangles = 127 } :: Lathe.Options))
+assert(not pcall(Lathe.buildWithOptions, profile, 16, { seamAngle = math.huge } :: Lathe.Options))
+print("Lathe options PASS chord error, smoothing, seam rotation and local budget")

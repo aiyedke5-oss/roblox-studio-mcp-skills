@@ -1,16 +1,64 @@
 -- Local Blender triangle stream. EditableMesh lifetime belongs to the session.
 local assets = game:GetService("AssetService")
-local stream = game:GetService("HttpService"):JSONDecode(require(script.Parent.Enamel))
 local F, A, V = CFrame.new, CFrame.Angles, Vector3.new
-local function build(name, owned)
-    local row = stream[name]
+local defaults = { "Blade", "Mantle", "Port0", "Starboard0", "Vertebra", "Trident", "Shrine" }
+
+local function dispose(owned)
+    for i = #owned, 1, -1 do
+        owned[i]:Destroy()
+    end
+    table.clear(owned)
+end
+
+-- Validate the complete entry before reserving EditableMesh memory. The Blender
+-- exporter writes six bytes per position and seven per indexed palette triangle.
+local function decode(row, budget)
+    assert(type(row) == "table", "missing entry")
+    local count, colors, packed = row[1], row[2], row[3]
+    assert(
+        type(count) == "number" and count % 1 == 0 and count >= 3 and count <= 60000,
+        "invalid vertex count"
+    )
+    assert(type(colors) == "table" and #colors >= 1 and #colors <= 256, "invalid palette")
+    local palette = {}
+    for j = 1, #colors do
+        palette[j] = Color3.fromHex(colors[j])
+    end
+    local offset = count * 6
+    assert(
+        type(packed) == "string" and #packed <= 4 * math.ceil((offset + 7 * budget) / 3),
+        "oversized entry"
+    )
+    local buf = game:GetService("EncodingService"):Base64Decode(buffer.fromstring(packed))
+    local faces = (buffer.len(buf) - offset) / 7
+    assert(faces % 1 == 0 and faces >= 1 and faces <= budget, "invalid triangle stream")
+    local function position(index)
+        local at = index * 6
+        return buffer.readi16(buf, at), buffer.readi16(buf, at + 2), buffer.readi16(buf, at + 4)
+    end
+    for i = offset, buffer.len(buf) - 1, 7 do
+        local a, b, c = buffer.readu16(buf, i), buffer.readu16(buf, i + 2), buffer.readu16(buf, i + 4)
+        assert(math.max(a, b, c) < count and a ~= b and a ~= c and b ~= c, "invalid triangle indices")
+        assert(buffer.readu8(buf, i + 6) < #palette, "invalid palette index")
+        -- Use integer design coordinates before conversion to float vectors.
+        local x, y, z = position(a)
+        local bx, by, bz = position(b)
+        local cx, cy, cz = position(c)
+        local u, v, w = bx - x, by - y, bz - z
+        local r, s, t = cx - x, cy - y, cz - z
+        assert(v * t ~= w * s or w * r ~= u * t or u * s ~= v * r, "degenerate triangle")
+    end
+    return buf, palette, faces
+end
+
+local function build(name, row, owned, budget)
+    local buf, palette, faces = decode(row, budget)
     local mesh = assert(assets:CreateEditableMesh(), "mesh memory")
     table.insert(owned, mesh)
     local v, c = {}, {}
-    for i, value in row[2] do
-        c[i] = mesh:AddColor(Color3.fromHex(value), 1)
+    for i, value in palette do
+        c[i] = mesh:AddColor(value, 1)
     end
-    local buf = game:GetService("EncodingService"):Base64Decode(buffer.fromstring(row[3]))
     local i = 0
     for j = 1, row[1] do
         v[j] = mesh:AddVertex(
@@ -48,31 +96,53 @@ local function build(name, owned)
     part.CanQuery = false
     part.Anchored = true
     part.Massless = true
-    return { part = part, center = center }
+    return { part = part, center = center, triangles = faces, vertices = row[1] }
 end
-local function start(screen)
+
+local function start(screen, options)
+    local custom = options ~= nil and (options.entries ~= nil or options.names ~= nil)
+    options = options or {}
+    local stream = options.entries or game:GetService("HttpService"):JSONDecode(require(script.Parent.Enamel))
+    local names = table.clone(options.names or defaults)
+    local budget = options.maxTriangles or 20000
+    assert(budget % 1 == 0 and budget >= 1 and budget <= 20000, "invalid per-mesh budget")
+    assert(type(stream) == "table" and #names > 0, "empty selection")
+    local seen = {}
+    for i, name in names do
+        assert(type(i) == "number" and i % 1 == 0 and i >= 1 and i <= #names, "invalid selection index")
+        assert(type(name) == "string" and #name > 0 and not seen[name], "invalid or repeated entry")
+        seen[name] = true
+    end
+    for i = 1, #names do
+        assert(names[i], "sparse selection")
+    end
     local owned, bank, weapons = {}, {}, {}
+    local original = {}
+    screen:SetAttribute("MeshError", nil)
+    screen:SetAttribute("Inlay", nil)
     local folder = Instance.new("Folder")
     folder.Name = "Enamel"
     folder.Parent = workspace
-    local closed = false
+    local closed, ready = false, false
+    local failure
     task.spawn(function()
-        for _, name in { "Blade", "Mantle", "Port0", "Starboard0", "Vertebra", "Trident", "Shrine" } do
-            local ok, r = pcall(build, name, owned)
-            if closed then
-                for _, obj in owned do
-                    obj:Destroy()
+        -- Keep pending allocations private until every selected bake has returned.
+        local pending, entries = {}, {}
+        for _, name in names do
+            local ok, r = pcall(build, name, stream[name], pending, budget)
+            if closed or not ok then
+                dispose(pending)
+                if not closed then
+                    failure = name .. ": " .. tostring(r)
+                    warn("Inlay", name, r)
+                    screen:SetAttribute("MeshError", name)
                 end
                 return
             end
-            if ok then
-                bank[name] = r
-            else
-                warn("Inlay", name, r)
-                screen:SetAttribute("MeshError", name)
-                return
-            end
+            entries[name] = r
         end
+        owned, bank = pending, entries
+        ready = true
         screen:SetAttribute("Inlay", true)
     end)
     local function prop(name, parent, scale)
@@ -85,12 +155,31 @@ local function start(screen)
             m.CFrame = cf * F(center)
         end, m
     end
+    -- Generic placement uses the authored origin and keeps ownership in this session.
+    local function place(name, frame, scale)
+        assert(ready and not closed and bank[name], "asset unavailable")
+        assert(typeof(frame) == "CFrame", "expected a local origin CFrame")
+        scale = scale or 1
+        assert(type(scale) == "number" and scale > 0 and scale < math.huge, "invalid scale")
+        local draw, part = prop(name, folder, scale)
+        draw(frame)
+        return part, draw
+    end
+    local function restore(blade)
+        for child, previous in original[blade] or {} do
+            if child.Parent and child.LocalTransparencyModifier == 1 then
+                child.LocalTransparencyModifier = previous
+            end
+        end
+        original[blade] = nil
+    end
     local function wardrobe(players)
-        if not bank.Blade then
+        if custom or closed or not bank.Blade then
             return
         end
         for blade, item in weapons do
             if not blade:IsDescendantOf(workspace) then
+                restore(blade)
                 item:Destroy()
                 weapons[blade] = nil
             end
@@ -108,6 +197,7 @@ local function start(screen)
                 weld.Part1 = p
                 weld.Parent = p
                 weapons[blade] = p
+                original[blade] = {}
                 local edge = blade:FindFirstChild("Edge")
                 if edge and edge.Color.R > 0.48 then
                     p.Color = edge.Color:Lerp(Color3.new(1, 1, 1), 0.47)
@@ -116,6 +206,9 @@ local function start(screen)
             if grip and weapons[blade] then
                 for _, child in blade:GetChildren() do
                     if child:IsA("BasePart") then
+                        if original[blade][child] == nil then
+                            original[blade][child] = child.LocalTransparencyModifier
+                        end
                         child.LocalTransparencyModifier = 1
                     end
                 end
@@ -137,6 +230,7 @@ local function start(screen)
         end
     end
     local function boss(proxy)
+        assert(ready and not closed and not custom, "boss requires the default kit")
         local model = Instance.new("Model")
         model.Name = "Sunken Regent"
         model.Parent = folder
@@ -180,22 +274,35 @@ local function start(screen)
     end
     return {
         ready = function()
-            return bank.Trident ~= nil
+            return ready and not closed
         end,
+        errorMessage = function()
+            return failure
+        end,
+        info = function(name)
+            local row = bank[name]
+            if not row or closed then
+                return nil
+            end
+            return { vertices = row.vertices, triangles = row.triangles, center = row.center }
+        end,
+        place = place,
         boss = boss,
         wardrobe = wardrobe,
         destroy = function()
+            if closed then
+                return
+            end
             closed = true
             for blade in weapons do
-                for _, child in blade:GetChildren() do
-                    if child:IsA("BasePart") then
-                        child.LocalTransparencyModifier = 0
-                    end
-                end
+                restore(blade)
             end
             folder:Destroy()
-            for i = #owned, 1, -1 do
-                owned[i]:Destroy()
+            dispose(owned)
+            table.clear(bank)
+            table.clear(weapons)
+            if ready then
+                screen:SetAttribute("Inlay", nil)
             end
         end,
     }
