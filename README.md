@@ -49,13 +49,7 @@ Explore five Roblox Studio interfaces built with custom artwork and native contr
 | **Rebirth** | **Update Logs** |
 | [![Before and after speed and cash multipliers with a reset warning](docs/images/gui/rebirth.png)](docs/images/gui/rebirth.png) | [![Release archive with a featured Obsidian King encounter and patch notes](docs/images/gui/patch-notes.png)](docs/images/gui/patch-notes.png) |
 
-### Reference & Credits
-
-These GUI showcases are AI-assisted technical studies inspired by third-party visual references.
-
-We developed the GUI layouts, interface components, visual assets, animations, and interaction systems specifically for this project.
-
-The original visual concepts belong to their respective creators. These showcases are intended to demonstrate the capabilities of the Roblox Studio MCP Skills project, not to claim ownership of the original designs.
+Inspired by visual references, with custom UI components, icons, layouts, and animations developed for this project.
 
 ## Install
 
