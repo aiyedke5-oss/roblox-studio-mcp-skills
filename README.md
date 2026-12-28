@@ -6,15 +6,15 @@ Build and test Roblox games with Codex. These **12 independent [Agent Skills](ht
 
 ## Featured VFX
 
-Select a preview for the full **2560 × 1440 · 60 fps** MP4. These silent Roblox Studio reels use stepped capture. The previews loop and contain bright flashes.
+Select a preview to download the full **2560 × 1440 · 60 fps** MP4. These silent Roblox Studio reels use stepped capture. The previews loop and contain bright flashes.
 
 | **Nova** · Galaxy collapse | **Tutulma** · Rift blade |
 | :---: | :---: |
 | [![A black hole pulls five figures into a spiral of blue starlight](showcase/vfx/nova.webp)](https://raw.githubusercontent.com/aiyedke5-oss/roblox-studio-mcp-skills/vfx-media/Nova-1440p60.mp4) | [![An eye opens in a rift and releases a violet blade](showcase/vfx/tutulma.webp)](https://raw.githubusercontent.com/aiyedke5-oss/roblox-studio-mcp-skills/vfx-media/Tutulma-1440p60.mp4) |
-| [▶ Nova · 1440p60](https://raw.githubusercontent.com/aiyedke5-oss/roblox-studio-mcp-skills/vfx-media/Nova-1440p60.mp4) | [▶ Tutulma · 1440p60](https://raw.githubusercontent.com/aiyedke5-oss/roblox-studio-mcp-skills/vfx-media/Tutulma-1440p60.mp4) |
+| [↓ Nova · 1440p60](https://raw.githubusercontent.com/aiyedke5-oss/roblox-studio-mcp-skills/vfx-media/Nova-1440p60.mp4) | [↓ Tutulma · 1440p60](https://raw.githubusercontent.com/aiyedke5-oss/roblox-studio-mcp-skills/vfx-media/Tutulma-1440p60.mp4) |
 | **Kor** · Fire wheels | **Kutup** · Frost slashes |
 | [![Three wheels of fire carve burning paths across the ground](showcase/vfx/kor.webp)](https://raw.githubusercontent.com/aiyedke5-oss/roblox-studio-mcp-skills/vfx-media/Kor-1440p60.mp4) | [![Blue crescents trace a rapid sequence of sword cuts](showcase/vfx/kutup.webp)](https://raw.githubusercontent.com/aiyedke5-oss/roblox-studio-mcp-skills/vfx-media/Kutup-1440p60.mp4) |
-| [▶ Kor · 1440p60](https://raw.githubusercontent.com/aiyedke5-oss/roblox-studio-mcp-skills/vfx-media/Kor-1440p60.mp4) | [▶ Kutup · 1440p60](https://raw.githubusercontent.com/aiyedke5-oss/roblox-studio-mcp-skills/vfx-media/Kutup-1440p60.mp4) |
+| [↓ Kor · 1440p60](https://raw.githubusercontent.com/aiyedke5-oss/roblox-studio-mcp-skills/vfx-media/Kor-1440p60.mp4) | [↓ Kutup · 1440p60](https://raw.githubusercontent.com/aiyedke5-oss/roblox-studio-mcp-skills/vfx-media/Kutup-1440p60.mp4) |
 
 [Build Nova from source](skills/roblox-vfx/references/nova.md) · [Explore all four effects](skills/roblox-vfx/references/studies.md) · [Open the VFX skill](skills/roblox-vfx/SKILL.md)
 
