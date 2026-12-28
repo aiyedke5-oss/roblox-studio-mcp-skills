@@ -35,6 +35,18 @@ CONTEXT = (
     r"roblox|luau|rbxlx?|r6|r15|motor6d|screengui|playergui|remoteevent|remotefunction|"
     r"editablemesh|meshpart|studio mcp|mcp studio"
 )
+ASSET_BRIEF = (
+    r"3d (?:models?|modell?ing|assets?|props?|sculpts?|characters?|meshes|modeli|modelleme)|"
+    r"(?:anime|stylized|cartoon|low poly|voxel|realistic|stud) "
+    r"(?:humanoid|character|creature|vehicle|robot|statue|furniture|prop|building|animal|chair)|"
+    r"(?:araba|bina|sandalye|karakter|yaratık|robot|araç|silah|mobilya) (?:modelle|modeli)|"
+    r"(?:character|weapon|boss|sword|creature|vehicle|furniture|building|prop|robot|animal|"
+    r"stylized|realistic|voxel|low poly) models?|"
+    r"(?:model|sculpt) (?:an? |the )?(?:stylized |realistic |modular |low poly )?"
+    r"(?:chair|car|vehicle|house|building|creature|character|animal|robot|statue|asset|prop)|"
+    r"(?:concept art|reference (?:image|sheet)) to (?:3d|mesh)|"
+    r"(?:referanstan|görselden|fotoğraftan) (?:3d )?model(?:le|leme|i)?"
+)
 LOGIC = r"(?:server|backend|logic) only"
 NO_UI = r"(?:without|no) (?:gui|ui|hud)"
 
@@ -70,6 +82,8 @@ def recommend(description, include=(), exclude=(), available=None):
         for step in STEPS:
             if matches(step.pattern, task):
                 chosen[step.name] = "Task vocabulary"
+        if matches(ASSET_BRIEF, task):
+            chosen[MESH] = "3D asset"
         if matches(NO_UI, task):
             chosen.pop(GUI, None)
 

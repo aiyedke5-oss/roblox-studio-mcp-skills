@@ -14,3 +14,7 @@ Reviewed 2026-12-27. Use the current reference and the connected Studio's schema
 The observed Studio bridge offered `rbx-import-asset`, `rbx-open-cloud-usage` and `rbx-permissions` through `get_roblox_skill`. Check the live tool list for their availability. The examples use original geometry and code. Blender, Three.js and their dependencies are separate optional tools.
 
 2026-12-27 follow-up. [EditableImage](https://create.roblox.com/docs/reference/engine/classes/EditableImage), [AssetService](https://create.roblox.com/docs/reference/engine/classes/AssetService) and [EditableMesh](https://create.roblox.com/docs/reference/engine/classes/EditableMesh) cover WritePixelsBuffer, CreateSurfaceAppearanceAsync and GetCenter. Local Studio verification includes a four-map Edit preview.
+
+## Production review
+
+Rechecked 2026-12-28. For each new asset verify the [individual mesh and rig requirements](https://create.roblox.com/docs/art/modeling/specifications), [primitive hierarchy](https://create.roblox.com/docs/studio/importer) and [texture and UV rules](https://create.roblox.com/docs/art/modeling/texture-specifications). Distinguish an authoring image from the accepted delivery dimensions for the target category. For in-game tests use [design for performance](https://create.roblox.com/docs/performance-optimization/design) and [MicroProfiler](https://create.roblox.com/docs/performance-optimization/microprofiler). Measurements in the [four studies](studies.md) are local Blender observations only.

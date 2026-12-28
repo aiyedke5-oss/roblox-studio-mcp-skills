@@ -12,7 +12,7 @@
 
 ## Reproduce the urn transfer locally
 
-Use a new empty working directory. Point `SKILL` to the absolute path of this skill. Run Luau CLI and Blender 5.2 from PATH. Only give the Blender script the supplied exporter's OBJ output. It starts with factory defaults, assigns a solid clay material to the imported selection, exports a temporary GLB and compares its re-import with the OBJ. It repeats geometry and UV checks through a temporary static FBX before retaining the GLB. It refuses an existing GLB destination. The commands below use a POSIX shell.
+Use a new empty working directory. Point `SKILL` to the absolute path of this skill. Run the [OBJ generator](../scripts/export_urn.luau) using Luau CLI and the [round-trip check](../scripts/blender_roundtrip.py) using Blender 5.2 from PATH. Only give the Blender script the supplied exporter's OBJ output. It starts with factory defaults, assigns a solid clay material to the imported selection, exports a temporary GLB and compares its re-import with the OBJ. It repeats geometry and UV checks through a temporary static FBX before retaining the GLB. It refuses an existing GLB destination. The commands below use a POSIX shell.
 
 ```sh
 luau "$SKILL/scripts/export_urn.luau" > urn.obj &&
