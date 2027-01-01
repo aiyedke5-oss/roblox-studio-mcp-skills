@@ -28,7 +28,7 @@ ROOT_FILES = COMPACT | {
 }
 FOLDERS = {".github", "docs", "scripts", "showcase", "skills", "tests"}
 SUFFIXES = {".luau", ".py", ".txt", ".json", ".yaml", ".yml", ".md"}
-MAX_TOTAL = 128 * 1024**2
+MAX_TOTAL = 160 * 1024**2
 
 
 def check_name(name):
@@ -49,7 +49,7 @@ def check_name(name):
         return
     if suffix in {".jpg", ".png"} and name.startswith("docs/images/"):
         return
-    if name.removeprefix("skills/roblox-gui-design/") in validate.GUI_EXAMPLES:
+    if ROOT / name in validate.EXAMPLE_FILES:
         return
     if ROOT / name in validate.FRAMES:
         return
@@ -104,7 +104,7 @@ def snapshot():
     required.update(p.relative_to(ROOT).as_posix() for p in validate.showcase_files() | validate.FRAMES)
     required.add("skills/roblox-vfx/frames/index.md")
     required.update("docs/images/gui/" + n for n in validate.GUI_CAPTURES)
-    required.update("skills/roblox-gui-design/" + n for n in validate.GUI_EXAMPLES)
+    required.update(p.relative_to(ROOT).as_posix() for p in validate.EXAMPLE_FILES)
     required.update("docs/images/archive/" + n for n in validate.ILLUSTRATIONS)
     if not required <= contents.keys():
         raise ValueError("Missing release inputs")

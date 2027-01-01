@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SKILLS = ROOT / "skills"
 EXPECTED = {
     "roblox-gui-design",
-    "roblox-mesh-materials",
+    "roblox-3d-modeling",
     "roblox-vfx",
 }
 
@@ -70,9 +70,10 @@ def metadata(folder):
         if k in fm:
             check(isinstance(fm[k], str) and fm[k].strip(), folder)
     check(len(fm.get("compatibility", "")) <= 500, folder)
-    if name == "roblox-gui-design":
+    if name in EXAMPLE_SETS:
+        examples = EXAMPLE_SETS[name]
         files = {p.relative_to(folder).as_posix() for p in folder.rglob("*") if p.is_file()}
-        check(files == {"SKILL.md", *GUI_EXAMPLES}, "Unexpected or missing GUI content")
+        check(files == {"SKILL.md", *examples}, f"Unexpected or missing content in {name}")
         return desc
     cfg = yaml.load((folder / "agents/openai.yaml").read_text(encoding="utf8"), Loader=UniqueLoader)
     ui = cfg["interface"]
@@ -85,14 +86,7 @@ def metadata(folder):
         check("$" + name in ui["default_prompt"], folder)
     if "policy" in cfg:
         check(isinstance(cfg["policy"]["allow_implicit_invocation"], bool), folder)
-    if name == "roblox-vfx":
-        check((folder / "frames/index.md").is_file(), folder)
-        return desc
-    sources = (folder / "references/sources.md").read_text(encoding="utf8")
-    check(
-        re.search(r"\d{4}-\d{2}-\d{2}", sources) and "https://create.roblox.com/docs/" in sources,
-        folder,
-    )
+    check((folder / "frames/index.md").is_file(), folder)
     return desc
 
 
@@ -126,7 +120,6 @@ GUI_CAPTURES = {
 }
 
 
-GUI_ROOT = SKILLS / "roblox-gui-design"
 GUI_EXAMPLES = {
     "examples/01-update-log.png": "2f7b707e2a11dbfd11da0b9a9e9004a2ae30c92e6792e3ba4cbecccfbfcc83b0",
     "examples/02-daily-rewards.png": "7fabdb3e7565119128c0c07e2f3cfc0b7b5e4ad21eaa2ea1f1e5239d4642c6fc",
@@ -137,6 +130,25 @@ GUI_EXAMPLES = {
     "examples/07-hud.png": "d8a45f86df40456f06104bf35a8b3cb29203d697d106636e8ac15dc3422061be",
     "examples/08-update-log-in-game.png": "142278e86b0b22542650adb10f8076956d5aa5f5e7fe6bbd93b5e4f25d554b24",
     "examples/09-evolution.png": "e6dd1693d2d5dc982649057f2b81536fdda88323dbe1ea3b58d4c3396b0adb76",
+}
+
+
+MODEL_EXAMPLES = {
+    "examples/Colossus_Gorunusler.png": "0e27bb8a8e01b01650680a13e42163eaf5422fe865842ec56ceb117780373022",
+    "examples/Gorunusler.png": "c3a65b1402868259b2229a3eb4ef059ebc1060244815b3a738c856556be48279",
+    "examples/Griffin_Gorunusler.png": "d02d43c9d0ce6eb1c8042fd02c9835dbae527d4decca5b02ad8ebea4590f0624",
+    "examples/Mimic_Chest.png": "15c94238e72a8f8f1347ef70c9335e99aeb17908eaeb7a1e776671d96ec54dbc",
+    "examples/Mimic_Gorunusler.png": "3acdc172c36642ca9fa4be8c8a283e9c3f08ee31094a13d189985f217a29b925",
+    "examples/Pumpkin_King.png": "ab961d8dcee2e8263f9721fffde876a5c416e93154f3eebcd66b4df474e41792",
+}
+EXAMPLE_SETS = {
+    "roblox-gui-design": GUI_EXAMPLES,
+    "roblox-3d-modeling": MODEL_EXAMPLES,
+}
+EXAMPLE_FILES = {
+    SKILLS / skill / key: digest
+    for skill, examples in EXAMPLE_SETS.items()
+    for key, digest in examples.items()
 }
 
 
@@ -185,10 +197,9 @@ def file_limit(path, *, data=None):
         else:
             check(data.startswith(b"\xff\xd8") and data.endswith(b"\xff\xd9"), path)
         return 10_000_000
-    if path.is_relative_to(GUI_ROOT / "examples"):
-        key = path.relative_to(GUI_ROOT).as_posix()
-        check(key in GUI_EXAMPLES, path)
-        expected, limit = GUI_EXAMPLES[key], 3 * 1024 * 1024
+    if path in EXAMPLE_FILES:
+        expected = EXAMPLE_FILES[path]
+        limit = (6 if path.is_relative_to(SKILLS / "roblox-3d-modeling") else 3) * 1024 * 1024
     elif path.is_relative_to(ROOT / "docs/images/gui"):
         check(path.parent == ROOT / "docs/images/gui" and path.name in GUI_CAPTURES, path)
         expected = GUI_CAPTURES[path.name]
@@ -267,9 +278,9 @@ def inspect_files(files, scratch):
         )
         if path.is_relative_to(SKILLS):
             check("[TODO:" not in body, path)
-        if path == GUI_ROOT / "SKILL.md":
+        if path.name == "SKILL.md" and path.parent.name in EXAMPLE_SETS:
             links = re.findall(r"\]\(([^)]+)\)", body)
-            check(sorted(links) == sorted(GUI_EXAMPLES), "Unexpected GUI reference")
+            check(sorted(links) == sorted(EXAMPLE_SETS[path.parent.name]), path)
         if path.suffix == ".luau":
             luau.append(path)
         if path.suffix != ".md":
@@ -357,18 +368,11 @@ def main():
         # Keep fully qualified command lines below Windows process limits.
         for index in range(0, len(units), 60):
             run("luau-compile", "--null", *units[index : index + 60])
-    run("stylua", "--check", "skills", "tests")
-    logic = ["tests/mesh.luau", "tests/curves.luau"]
-    run(
-        "luau-analyze",
-        *logic,
-        SKILLS / "roblox-mesh-materials/assets/templates/Lathe.luau",
-        SKILLS / "roblox-mesh-materials/scripts/export_urn.luau",
-    )
-    run("luau", *logic)
+    if units:
+        run("stylua", "--check", "skills", "tests")
     run("actionlint", ".github/workflows/validate.yml")
     scan_secrets(files)
-    print("Static checks and offline logic tests passed. Studio was not run by this command.")
+    print("Static checks passed. Studio was not run by this command.")
 
 
 if __name__ == "__main__":

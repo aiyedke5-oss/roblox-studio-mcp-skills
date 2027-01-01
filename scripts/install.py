@@ -16,15 +16,13 @@ MARKER = ".roblox-studio-mcp-skills.sha256"
 # File trees from the v0.3.0 Git objects, before the versioned receipt.
 V03 = {
     "roblox-gui-design": "feec1539c7497b54f680e8aa285d27d57c9659894bc5ab904761ca7befd6d8ed",
-    "roblox-mesh-materials": "d11c32bef77eb94027090e4077669729b015e997e7d6a5284df4143294470691",
     "roblox-vfx": "062ca50c8a8033ef30d476c6f0dd1f6b33a69eaf727e9140bd0734732958a490",
 }
 V04 = {
     "roblox-gui-design": "27a1097c5661ec0dcd892910ceae680f996a0696996bba036ce8f19cf8d5b6cf",
-    "roblox-mesh-materials": "a50116971a0d8bad085b1c4225e4ebeb06355eef9c899174f3b43fddd587fcde",
     "roblox-vfx": "de8109e2083363d2d098c8c85b45c366050c8052fceef176d45d61c8d71d1c4e",
 }
-NAMES = sorted(V04)
+NAMES = sorted([*V04, "roblox-3d-modeling"])
 ACTIONS = ("list", "doctor", "install", "check", "update", "remove", "restore")
 MAX_FILE = 8 * 1024**2
 MAX_TREE = 32 * 1024**2

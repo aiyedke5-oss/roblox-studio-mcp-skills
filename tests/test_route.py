@@ -6,7 +6,7 @@ from pathlib import Path
 
 from scripts import install, route
 
-MESH, FX, GUI = "roblox-mesh-materials", "roblox-vfx", "roblox-gui-design"
+MESH, FX, GUI = "roblox-3d-modeling", "roblox-vfx", "roblox-gui-design"
 
 
 def names(task, **options):

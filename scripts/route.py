@@ -16,9 +16,9 @@ class Step(NamedTuple):
 # Order is also the handoff order. Select only steps supported by the task or an explicit bundle.
 SCREEN_TERMS = r"ui|gui|hud|screengui|playergui|safe areas?|scrolling|localization|focus|accessibility"
 STEPS = (
-    Step("roblox-mesh-materials", r"3d (?:models?|modell?ing|assets?)|(?:weapon|boss|sword|character) model|mesh(?:es|parts?)?|editablemesh|blender|uvs?|pbr|materials?|gltf|fbx",
-         "Asset shape, pivots, shading and colliders",
-         "Compare scale, seams and collision against the placement contract."),
+    Step("roblox-3d-modeling", r"3d (?:models?|modell?ing|assets?)|(?:weapon|boss|sword|character) model|mesh(?:es|parts?)?|editablemesh|blender|uvs?|pbr|materials?|gltf|fbx",
+         "Review the six references and model the requested asset with Blender and Roblox Studio",
+         "Check that the model matches the requested subject and style."),
     Step("roblox-vfx", r"vfx|particles?|particleemitters?|shock ?waves?|auras?|beams?|trails?|visual effects?|"
          r"flipbooks?|muzzle flash(?:es)?|telegraphs?|spark bursts?|dust plumes?|smoke puffs?|"
          r"portal effects?|shield effects?|weather effects?|exhaust flames?|healing pulses?|"
@@ -40,11 +40,11 @@ ASSET_BRIEF = (
     r"3d (?:models?|modell?ing|assets?|props?|sculpts?|characters?|meshes|modeli|modelleme)|"
     r"(?:anime|stylized|cartoon|low poly|voxel|realistic|stud) "
     r"(?:humanoid|character|creature|vehicle|robot|statue|furniture|prop|building|animal|chair)|"
-    r"(?:araba|bina|sandalye|karakter|yaratık|robot|araç|silah|mobilya) (?:modelle|modeli)|"
-    r"(?:character|weapon|boss|sword|creature|vehicle|furniture|building|prop|robot|animal|"
+    r"(?:araba|bina|sandalye|karakter|yaratık|robot|araç|silah|kutu|mobilya) (?:modelle|modeli)|"
+    r"(?:character|weapon|box|boss|sword|creature|vehicle|furniture|building|prop|robot|animal|"
     r"stylized|realistic|voxel|low poly) models?|"
     r"(?:model|sculpt) (?:an? |the )?(?:stylized |realistic |modular |low poly )?"
-    r"(?:chair|car|vehicle|house|building|creature|character|animal|robot|statue|asset|prop)|"
+    r"(?:chair|car|box|weapon|vehicle|house|building|creature|character|animal|robot|statue|asset|prop)|"
     r"(?:concept art|reference (?:image|sheet)) to (?:3d|mesh)|"
     r"(?:referanstan|görselden|fotoğraftan) (?:3d )?model(?:le|leme|i)?"
 )

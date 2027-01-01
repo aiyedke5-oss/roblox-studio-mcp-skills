@@ -22,7 +22,7 @@ For the entire collection omit `--skill NAME` from both install and check. To co
 
 ## Upgrade to the three-skill collection
 
-Use the same root as the original install. Omit `--skill` to update all three or select one of `roblox-vfx`, `roblox-gui-design` and `roblox-mesh-materials`.
+Use the same root as the original install. Omit `--skill` to update all three or select one of `roblox-vfx`, `roblox-gui-design` and `roblox-3d-modeling`.
 
 ```sh
 python3 scripts/install.py doctor
@@ -31,7 +31,7 @@ python3 scripts/install.py update
 python3 scripts/install.py check
 ```
 
-The installer checks only these three names. Other directories, including discontinued skills from earlier releases, are left untouched. If you want only this collection visible in the client, back up any extra folders outside the discovery root and move them there after reviewing local changes. Restart the client and check its skill list.
+3D Modeling installs under its new name. If you previously installed the old modeling skill, move that copy outside the discovery root to avoid duplicate suggestions. The installer checks only these three names. Other directories, including discontinued skills from earlier releases, are left untouched. If you want only this collection visible in the client, back up any extra folders outside the discovery root and move them there after reviewing local changes. Restart the client and check its skill list.
 
 Exact manual copies from v0.3.0 and v0.4.0, an unchanged standalone GUI installation with its original receipt, older single-line fingerprints and managed v0.4.0 installs are recognized. The receipt version remains compatible with v0.4.0. File checksums determine whether the actual content is current. A modified or unknown copy blocks the update before any selected destination is replaced. Back it up and compare local edits with a fresh installation in a separate root. Never discard a receipt to force an upgrade.
 

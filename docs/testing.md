@@ -15,4 +15,4 @@ python3 -m unittest discover -s tests -v
 python3 scripts/release.py --check
 ```
 
-The validator checks the exact catalog, portable file paths, reference links, reviewed artwork and skill metadata. It compiles Luau including Markdown examples, analyzes selected pure modules, runs geometry and timing checks and scans the working files. See [Studio checks](../tests/README.md) for live evidence and [archive verification](releasing.md) for migration coverage.
+The validator checks the exact catalog, portable file paths, reference links, reviewed artwork and skill metadata. It scans the working files and compiles any Luau files or Markdown examples it finds. See [Studio checks](../tests/README.md) for live evidence and [archive verification](releasing.md) for migration coverage.

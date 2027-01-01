@@ -13,7 +13,7 @@ choose another folder. For one skill add --skill NAME to each command.
 
   roblox-vfx
   roblox-gui-design
-  roblox-mesh-materials
+  roblox-3d-modeling
 
 Existing users should preview update --dry-run, run update, then check.
 Update installs missing selections, backs up recognized copies beside the

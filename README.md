@@ -2,7 +2,7 @@
 
 Three AI skills for creating **visual effects, game interfaces and 3D models** in Roblox Studio. Install one for a specific task or combine them to take an asset from a Blender study to a playable Studio preview.
 
-**[Featured VFX](#featured-vfx)** · **[GUI Showcase](#gui-showcase)** · [Modeling](skills/roblox-mesh-materials/SKILL.md) · [Install](#install) · [Choose a skill](#choose-a-skill)
+**[Featured VFX](#featured-vfx)** · **[GUI Showcase](#gui-showcase)** · [Modeling](skills/roblox-3d-modeling/SKILL.md) · [Install](#install) · [Choose a skill](#choose-a-skill)
 
 ## Featured VFX
 
@@ -66,7 +66,7 @@ python3 scripts/install.py install
 python3 scripts/install.py check
 ```
 
-The default destination is `~/.agents/skills`. For one skill, add `--skill roblox-vfx`, `--skill roblox-gui-design` or `--skill roblox-mesh-materials` to each command. For a project, pass `--root my-project/.agents/skills` consistently.
+The default destination is `~/.agents/skills`. For one skill, add `--skill roblox-vfx`, `--skill roblox-gui-design` or `--skill roblox-3d-modeling` to each command. For a project, pass `--root my-project/.agents/skills` consistently.
 
 **Upgrading an existing installation?** Preview `python3 scripts/install.py update --dry-run` and follow the [upgrade and backup guide](docs/install.md). Updates cover these three skills only. Other installed folders stay in place.
 
@@ -76,7 +76,7 @@ The default destination is `~/.agents/skills`. For one skill, add `--skill roblo
 | --- | --- | --- |
 | [VFX](skills/roblox-vfx/SKILL.md) | Bana kılıç VFX yap / Make a sword VFX. | Compare all four sequences, adapt VFX Studio presets and check the slash in Play. |
 | [GUI](skills/roblox-gui-design/SKILL.md) | Design a seasonal rewards panel with touch controls and gamepad focus. | Check hierarchy, safe areas, input and interrupted transitions. |
-| [3D Modeling](skills/roblox-mesh-materials/SKILL.md) | Model a glazed vase with a broad shoulder and a narrow rim. | Inspect topology, scale, UVs and the imported material. |
+| [3D Modeling](skills/roblox-3d-modeling/SKILL.md) | Model a wooden crate with metal corners. | Review the six style references and create the requested object using only Blender and Roblox Studio. |
 
 The [task router](docs/routing.md) suggests a starting point. Each skill includes its own instructions, references and tools. Review the [test guide](docs/testing.md) before integrating generated work.
 

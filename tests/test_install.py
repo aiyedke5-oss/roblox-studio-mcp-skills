@@ -12,7 +12,7 @@ from unittest.mock import patch
 from scripts import install
 
 ROOT = Path(__file__).resolve().parents[1]
-NAME = "roblox-mesh-materials"
+NAME = "roblox-3d-modeling"
 
 
 class InstallTest(unittest.TestCase):
@@ -50,7 +50,7 @@ class InstallTest(unittest.TestCase):
         self.assertTrue(list(self.root.parent.glob(f".roblox-skills-*/{NAME}/SKILL.md")))
 
     def test_exact_catalog_and_isolated_installs(self):
-        expected = {"roblox-vfx", "roblox-gui-design", "roblox-mesh-materials"}
+        expected = {"roblox-vfx", "roblox-gui-design", "roblox-3d-modeling"}
         self.assertEqual(set(install.NAMES), expected)
         for name in sorted(expected):
             with self.subTest(name=name):
