@@ -22,9 +22,10 @@ STEPS = (
     Step("roblox-vfx", r"vfx|particles?|particleemitters?|shock ?waves?|auras?|beams?|trails?|visual effects?|"
          r"flipbooks?|muzzle flash(?:es)?|telegraphs?|spark bursts?|dust plumes?|smoke puffs?|"
          r"portal effects?|shield effects?|weather effects?|exhaust flames?|healing pulses?|"
-         r"speed lines?|tracer rounds?|hit sparks?|rain splashes|efekt(?:i|ler|leri)?",
-         "Local presentation, effect lifetime and cancellation",
-         "Check onset, peak, expiry and return to the resource baseline."),
+         r"speed lines?|tracer rounds?|hit sparks?|rain splashes|efekt(?:i|ler|leri|ini|lerini)?|vfx(?:i|ler|leri)?|görsel efektler?|"
+         r"sword (?:slashes|slash|effects?)|magic effects?|fire effects?|explosions?|kılıç izi|kilic izi",
+         "Review all four videos frame by frame before building with Blender + Roblox Studio + VFX Studio",
+         "Adapt plugin presets and compare Play frames for natural light, timing and fade."),
     Step("roblox-gui-design", SCREEN_TERMS + r"|menus?|shops?|inventor(?:y|ies)|interfaces?|layouts?|buttons?|tweens?|rebirth|tooltips?|sliders?|tactile|bevels?|counter animation",
          "Component styling and input feedback inside that screen",
          "Interrupt a transition and confirm one activation after remount."),
@@ -48,7 +49,7 @@ ASSET_BRIEF = (
     r"(?:referanstan|görselden|fotoğraftan) (?:3d )?model(?:le|leme|i)?"
 )
 LOGIC = r"(?:server|backend|logic) only"
-NO_UI = r"(?:without|no) (?:gui|ui|hud)"
+NO_UI = r"(?:without|no) (?:gui|ui|hud)|(?:gui|ui|hud|arayüz) (?:olmadan|istemiyorum)"
 
 
 def matches(pattern, task):
@@ -58,7 +59,7 @@ def matches(pattern, task):
 TOOLS = {
     "Blender": ({MESH, FX}, "Inspect the local executable, rig, pivots and export format"),
     "Figma": ({GUI}, "Check draft access and editable components"),
-    "VFX Studio": ({FX}, "Inspect the installed plugin and test a spare emitter"),
+    "VFX Studio": ({FX}, "Use ready-made effects from the plugin inside Roblox Studio after frame review"),
     "Roblox Studio": (set(NAMES), "Identify the local target and verify in Play"),
 }
 
@@ -68,11 +69,14 @@ def recommend(description, include=(), exclude=(), available=None):
     include, exclude = set(include), set(exclude)
     if (include | exclude) - set(NAMES) or include & exclude:
         raise ValueError("Use known skill names without conflicting overrides")
-    task = re.sub(r"[\W_]+", " ", description.casefold()).strip()
+    task = re.sub(r"[\W_]+", " ", description.casefold().replace("\u0307", "")).strip()
     if not task or len(description) > 4096:
         raise ValueError("Supply a short task of up to 4096 characters")
-    local_vfx = matches(r"vfx (?:yap|oluştur|hazırla|tasarla)", task) and not matches(
-        r"unity|unreal|godot|after effects|houdini|blender", task
+    local_vfx = matches(STEPS[1].pattern, task) and (
+        matches(r"vfx(?:i|ler|leri)?|sword slash|kılıç izi|kilic izi", task)
+        or matches(r"make|build|create|design|add|yap|yapar|oluştur|olustur|hazırla|tasarla|ekle", task)
+    ) and not matches(
+        r"unity|unreal|godot|after effects|houdini", task
     )
     context = (matches(CONTEXT, task) or local_vfx) and not matches(
         r"non roblox|not roblox|outside roblox", task
@@ -84,6 +88,8 @@ def recommend(description, include=(), exclude=(), available=None):
                 chosen[step.name] = "Task vocabulary"
         if matches(ASSET_BRIEF, task):
             chosen[MESH] = "3D asset"
+        if matches(r"(?:without|no) (?:vfx|effects)|(?:vfx|efekt) (?:olmadan|istemiyorum)", task):
+            chosen.pop(FX, None)
         if matches(NO_UI, task):
             chosen.pop(GUI, None)
 

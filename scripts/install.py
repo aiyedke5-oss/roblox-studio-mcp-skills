@@ -38,11 +38,12 @@ def reject_links(path):
             raise ValueError(f"Refusing link or junction: {part}")
 
 
-def snapshot(folder, *, source=False):
+def snapshot(folder, *, source=False, skill=None):
     """Read only ordinary files, with bounds. Never descend through a junction."""
     reject_links(folder)
     tree = {}
-    remaining = MAX_TREE
+    vfx = (skill or folder.name) == "roblox-vfx"
+    remaining = 80 * 1024**2 if vfx else MAX_TREE
     pending = [folder]
     while pending:
         directory = pending.pop()
@@ -52,7 +53,7 @@ def snapshot(folder, *, source=False):
                 if entry.is_symlink() or item.is_junction():
                     raise ValueError(f"Refusing link or junction: {item}")
                 rel = item.relative_to(folder)
-                if len(tree) >= 1024 or len(rel.parts) > 32:
+                if len(tree) >= (3072 if vfx else 1024) or len(rel.parts) > 32:
                     raise ValueError(f"Skill directory too large or deep: {folder.name}")
                 if source and (
                     item.name in {"__pycache__", ".DS_Store", "Thumbs.db"}
@@ -166,7 +167,7 @@ def stage(work, name, expected, backup):
         else:
             with (staged / key).open("xb") as out:
                 out.write(data)
-    if identify(name, snapshot(staged)) != expected:
+    if identify(name, snapshot(staged, skill=name)) != expected:
         raise ValueError(f"Staged files differ, inspect {work}")
     return staged
 

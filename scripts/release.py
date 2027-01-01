@@ -49,6 +49,8 @@ def check_name(name):
         return
     if suffix in {".jpg", ".png"} and name.startswith("docs/images/"):
         return
+    if ROOT / name in validate.FRAMES:
+        return
     if ROOT / name not in validate.showcase_files():
         raise ValueError(f"Unlisted binary or extension: {name!r}")
 
@@ -97,7 +99,8 @@ def snapshot():
     commit = git("rev-parse", "--verify", "HEAD^{commit}").strip()
     contents = read_tree(commit)
     required = ROOT_FILES | {f"skills/{name}/SKILL.md" for name in install.NAMES}
-    required.update(p.relative_to(ROOT).as_posix() for p in validate.showcase_files())
+    required.update(p.relative_to(ROOT).as_posix() for p in validate.showcase_files() | validate.FRAMES)
+    required.add("skills/roblox-vfx/frames/index.md")
     required.update("docs/images/gui/" + n for n in validate.GUI_CAPTURES)
     required.update("docs/images/archive/" + n for n in validate.ILLUSTRATIONS)
     if not required <= contents.keys():

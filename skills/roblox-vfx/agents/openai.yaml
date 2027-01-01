@@ -1,4 +1,6 @@
 interface:
-  display_name: "Roblox Visual Effects"
-  short_description: "Design, animate, test and tune Roblox visual effects"
-  default_prompt: "Use $roblox-vfx to interpret the brief, build an original effect, review motion and cleanup in Studio and report what was verified."
+  display_name: "Roblox VFX · Türkçe / English"
+  short_description: "Blender + Roblox Studio + VFX Studio · 2,700 frames"
+  default_prompt: "Use $roblox-vfx. Dört videoyu kare kare yalnızca kalite referansı olarak incele. İsteğe özgü bir efekt tasarla. Review all four sequences frame by frame for quality only. Design for the brief and adapt VFX Studio presets in Roblox Studio with Blender."
+policy:
+  allow_implicit_invocation: true

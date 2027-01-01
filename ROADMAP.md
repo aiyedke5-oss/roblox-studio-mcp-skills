@@ -2,7 +2,7 @@
 
 Maintain three independent creative workflows for Roblox Studio.
 
-- **VFX** — Review motion, timing and cleanup at gameplay scale.
+- **VFX** — Compare VFX Studio presets in Play against the four frame sequences.
 - **GUI** — Check legibility, interaction and layout across devices.
 - **3D Modeling** — Verify shape, materials and transfer into Studio.
 

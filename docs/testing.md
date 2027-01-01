@@ -7,7 +7,7 @@ python3 -m pip install --require-hashes -r .github/workflows/qa-requirements.txt
 python3 scripts/toolchain.py .scratch/tools
 ```
 
-Add `.scratch/tools` to PATH. PowerShell 7 is required for wrapper tests. NumPy enables the optional Nova rebuild test. The generator also accepts Zstandard for compression.
+Add `.scratch/tools` to PATH. PowerShell 7 is required for wrapper tests.
 
 ```sh
 python3 scripts/validate.py

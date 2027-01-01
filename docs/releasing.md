@@ -10,6 +10,6 @@ python3 scripts/release.py --output ../art-packages
 
 The migration check needs the v0.3.0 and v0.4.0 tags. It rebuilds only the three retained skill trees from Git data with Windows line endings and verifies upgrades and backups in temporary roots.
 
-Choose a new output directory. The compact `roblox-studio-mcp-skills-art.zip` contains the three independent skill folders, license, installer, wrappers and instructions. The `-source.zip` also includes documentation, tests and showcase files. Full VFX recordings stay on the media branch. The source commit is stored in each ZIP comment. Building these packages creates no tags or GitHub releases.
+Choose a new output directory. The compact `roblox-studio-mcp-skills-art.zip` contains the three independent skill folders, license, installer, wrappers and instructions. The `-source.zip` also includes documentation, tests and showcase files. Both archives include the 2,700 VFX frames and 169 sheets. Full showcase recordings stay on the media branch. The source commit is stored in each ZIP comment. Building these packages creates no tags or GitHub releases.
 
 Check the downloaded files against a trusted copy of `SHA256SUMS` before extracting. Use `sha256sum -c SHA256SUMS` on Linux or compare `Get-FileHash -Algorithm SHA256 *.zip` on Windows. Run the [installer checks](install.md) in a disposable root first.

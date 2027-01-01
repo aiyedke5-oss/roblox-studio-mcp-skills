@@ -31,7 +31,9 @@ The original visual concepts belong to their respective creators. These showcase
 - **Kor · Fire wheels** — Original VFX creator: Park Hyun-jun · Reference video: [@lokio289](https://www.tiktok.com/@lokio289)
 - **Kutup · Frost slashes** — [@mos2good](https://www.tiktok.com/@mos2good)
 
-[Build Nova from source](skills/roblox-vfx/references/nova.md) · [Explore all four effects](skills/roblox-vfx/references/studies.md) · [Open the VFX skill](skills/roblox-vfx/SKILL.md)
+**Blender + Roblox Studio + VFX Studio** · [2,700 frames / 2.700 kare](skills/roblox-vfx/frames/index.md) · [Türkçe / English](skills/roblox-vfx/SKILL.md)
+
+“Bana kılıç VFX yap” · “Make a sword VFX”. Önce dört videoyu kare kare incele, ardından Roblox Studio içindeki VFX Studio eklentisinin hazır efektlerini uyarla. Review all four sequences before adapting built-in presets from the VFX Studio plugin. The frame library uses the supplied recordings, with their own frame rates, separately from the showcase downloads.
 
 To use the updated VFX skill, run `python3 scripts/install.py install --skill roblox-vfx` from a checkout of `main`. For an existing installation, follow the [upgrade guide](docs/install.md).
 
@@ -72,7 +74,7 @@ The default destination is `~/.agents/skills`. For one skill, add `--skill roblo
 
 | Skill | Example request | What to check |
 | --- | --- | --- |
-| [VFX](skills/roblox-vfx/SKILL.md) | Build a vortex that pulls dust off the floor and collapses into a single point. | Review silhouettes, camera timing and cleanup in Play. |
+| [VFX](skills/roblox-vfx/SKILL.md) | Bana kılıç VFX yap / Make a sword VFX. | Compare all four sequences, adapt VFX Studio presets and check the slash in Play. |
 | [GUI](skills/roblox-gui-design/SKILL.md) | Design a seasonal rewards panel with touch controls and gamepad focus. | Check hierarchy, safe areas, input and interrupted transitions. |
 | [3D Modeling](skills/roblox-mesh-materials/SKILL.md) | Model a glazed vase with a broad shoulder and a narrow rim. | Inspect topology, scale, UVs and the imported material. |
 

@@ -81,6 +81,9 @@ def metadata(folder):
         check("$" + name in ui["default_prompt"], folder)
     if "policy" in cfg:
         check(isinstance(cfg["policy"]["allow_implicit_invocation"], bool), folder)
+    if name == "roblox-vfx":
+        check((folder / "frames/index.md").is_file(), folder)
+        return desc
     sources = (folder / "references/sources.md").read_text(encoding="utf8")
     check(
         re.search(r"\d{4}-\d{2}-\d{2}", sources) and "https://create.roblox.com/docs/" in sources,
@@ -129,7 +132,24 @@ def showcase_files():
     return known
 
 
+FRAME_ROOT = SKILLS / "roblox-vfx/frames"
+CLIPS = {"tutulma": 604, "kutup": 448, "nova": 1120, "kor": 528}
+FRAMES = {
+    FRAME_ROOT / clip / f"{prefix}{n:06}.webp"
+    for clip, count in CLIPS.items()
+    for prefix, stride in (("", 1), ("sheet-", 16))
+    for n in range(1, count + 1, stride)
+}
+
+
 def file_limit(path, *, data=None):
+    if path in FRAMES:
+        if data is None:
+            check(path.stat().st_size <= 512 * 1024, path)
+            data = path.read_bytes()
+        check(data[:4] == b"RIFF" and data[8:16] == b"WEBPVP8 ", path)
+        check(int.from_bytes(data[4:8], "little") + 8 == len(data), path)
+        return 512 * 1024
     if path.is_relative_to(ROOT / "showcase") and path != ROOT / "showcase/README.md":
         check(path in showcase_files(), f"Unlisted media: {path}")
         if data is None:
@@ -165,6 +185,13 @@ def file_limit(path, *, data=None):
 def privacy_check(path, *, data=None):
     if data is None:
         data = path.read_bytes()
+    if path in FRAMES:
+        # Only one compressed VP8 image. No text, EXIF or subsequent chunks.
+        size = int.from_bytes(data[16:20], "little")
+        check(data[:4] == b"RIFF" and data[8:16] == b"WEBPVP8 ", path)
+        check(data[23:26] == bytes.fromhex("9d012a") and len(data) == 20 + size + size % 2, path)
+        check(size % 2 == 0 or data[-1] == 0, path)
+        return
     if path.suffix.lower() != ".png":
         check(not PRIVATE.search(data), f"Review possible private data in {path.name}")
         return
@@ -282,10 +309,13 @@ def main():
     listing = subprocess.check_output(
         ["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard"], cwd=ROOT
     )
-    files = [ROOT / s.decode("utf8") for s in listing.split(b"\0") if s]
+    deleted = set(subprocess.check_output(["git", "ls-files", "-z", "--deleted"], cwd=ROOT).split(b"\0"))
+    files = [ROOT / s.decode("utf8") for s in listing.split(b"\0") if s and s not in deleted]
     check({d.name for d in SKILLS.iterdir() if d.is_dir()} == EXPECTED, "Unexpected skill set")
     descriptions = {metadata(SKILLS / n) for n in EXPECTED}
     check(len(descriptions) == len(EXPECTED), "Duplicate descriptions")
+    check({p for p in files if p.is_relative_to(FRAME_ROOT)} == FRAMES | {FRAME_ROOT / "index.md"},
+          "Unexpected or missing VFX frame")
     check(showcase_files() <= set(files), "Missing showcase media")
     for name in ILLUSTRATIONS:
         check(ROOT / "docs/images/archive" / name in files, f"Missing archived artwork: {name}")
@@ -305,14 +335,12 @@ def main():
         for index in range(0, len(units), 60):
             run("luau-compile", "--null", *units[index : index + 60])
     run("stylua", "--check", "skills", "tests")
-    logic = ["tests/mesh.luau", "tests/curves.luau", "tests/vfx.luau"]
+    logic = ["tests/mesh.luau", "tests/curves.luau"]
     run(
         "luau-analyze",
         *logic,
         SKILLS / "roblox-mesh-materials/assets/templates/Lathe.luau",
         SKILLS / "roblox-mesh-materials/scripts/export_urn.luau",
-        SKILLS / "roblox-vfx/assets/templates/BurstBudget.luau",
-        SKILLS / "roblox-vfx/assets/templates/CueTrack.luau",
     )
     run("luau", *logic)
     run("actionlint", ".github/workflows/validate.yml")
