@@ -41,7 +41,7 @@ CONTEXT = (
     r"editablemesh|meshpart|studio mcp|mcp studio"
 )
 ASSET_BRIEF = (
-    r"3d (?:models?|modell?ing|assets?|props?|sculpts?|characters?|meshes|modeli|modelleme)|"
+    r"3d (?!ui\b|gui\b|hud\b|vfx\b|effects?\b|efekt\w*\b|animation\b|animasyon\w*\b|arayüz\w*\b)\w+|"
     r"(?:anime|stylized|cartoon|low poly|voxel|realistic|stud) "
     r"(?:humanoid|character|creature|vehicle|robot|statue|furniture|prop|building|animal|chair)|"
     r"modelle(?:me)?|(?<!veri )(?<!dil )modeli(?:ni|nden|ne)?|"
@@ -78,7 +78,12 @@ def recommend(description, include=(), exclude=(), available=None):
     task = re.sub(r"[\W_]+", " ", description.casefold().replace("\u0307", "")).strip()
     if not task:
         raise ValueError("Supply a task description")
-    creative = matches(ASSET_BRIEF, task) or matches(
+    asset = matches(ASSET_BRIEF, task) or (
+        matches(CONTEXT, task)
+        and re.search(r"\b\w+ models?$", task) is not None
+        and not matches(r"(?:data|language|ai|pricing|business|security|camera) models?", task)
+    )
+    creative = asset or matches(
         r"vfx(?:i|ler|leri)?|sword slash|kılıç izi|kilic izi", task
     ) or (
         matches(r"make|build|create|design|add|yap|yapar|oluştur|olustur|hazırla|tasarla|ekle", task)
@@ -93,7 +98,7 @@ def recommend(description, include=(), exclude=(), available=None):
         for step in STEPS:
             if matches(step.pattern, task):
                 chosen[step.name] = "Task vocabulary"
-        if matches(ASSET_BRIEF, task):
+        if asset:
             chosen[MESH] = "3D asset"
         if matches(r"(?:without|no) (?:vfx|effects)|(?:vfx|efekt) (?:olmadan|istemiyorum)", task):
             chosen.pop(FX, None)

@@ -12,6 +12,15 @@ spec.loader.exec_module(checks)
 
 
 class ValidationTest(unittest.TestCase):
+    def test_model_gallery_and_credits(self):
+        readme = (ROOT / "README.md").read_text(encoding="utf8")
+        section = readme.split("## 3D Modeling\n", 1)[1].split("## Choose a skill\n", 1)[0]
+        gallery, credits = section.split("### Reference & Credits\n", 1)
+        images = re.findall(r"\]\(skills/roblox-3d-modeling/(examples/[^)]+)\)", gallery)
+        self.assertCountEqual(images, checks.MODEL_EXAMPLES)
+        self.assertIn("3D Modeling skill", credits)
+        self.assertIn("respective creators", credits)
+
     def test_readme_gallery(self):
         intro, body = (ROOT / "README.md").read_text(encoding="utf8").split("## Install\n", 1)
         self.assertNotIn("docs/images/tidebound/", intro + body)

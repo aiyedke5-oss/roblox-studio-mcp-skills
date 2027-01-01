@@ -91,6 +91,10 @@ The [modeling skill](skills/roblox-3d-modeling/SKILL.md) uses **Blender + Roblox
 
 [Pumpkin King](skills/roblox-3d-modeling/examples/Pumpkin_King.png) · [Pumpkin King turnaround](skills/roblox-3d-modeling/examples/Gorunusler.png) · [Mimic turnaround](skills/roblox-3d-modeling/examples/Mimic_Gorunusler.png)
 
+### Reference & Credits
+
+We created the Colossus, Griffin, Mimic and Pumpkin King models shown above using our **3D Modeling skill**. Other artists created the original images we used as visual references. Credit for those images belongs to their respective creators.
+
 ## Choose a skill
 
 | Skill | Example request | What to check |
