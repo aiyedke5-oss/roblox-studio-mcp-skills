@@ -39,7 +39,7 @@ To use the updated VFX skill, run `python3 scripts/install.py install --skill ro
 
 ## GUI Showcase
 
-Explore five Roblox Studio interfaces built with custom artwork and native controls. Select a capture to view it at **2304 × 1440**. The [GUI design skill](skills/roblox-gui-design/SKILL.md) explains the workflow, with [implementation notes](skills/roblox-gui-design/references/field-notes.md) from three of these previews.
+Explore five Roblox Studio interfaces at **2304 × 1440**. The [GUI design skill](skills/roblox-gui-design/SKILL.md) pairs Roblox Studio with Codex Image Gen and includes nine optional visual references. The user chooses the style and language.
 
 **Christmas Pass** · Free and premium rewards, quests and a seasonal shop
 

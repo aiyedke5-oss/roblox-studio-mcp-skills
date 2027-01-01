@@ -1,23 +1,24 @@
 ---
 name: roblox-gui-design
-description: Design, build and refine editable Roblox Studio GUIs across genres. Use for HUDs, menus, Figma handoffs, custom icons, interactive components, Rebirth, rewards, animated state changes and visual QA in Play.
+description: Use Roblox Studio and Codex Image Gen together to create or update Roblox GUIs, menus and HUDs in the style and language the user requests.
 ---
 
-# Roblox GUI design and implementation
+# Roblox GUI tasarımı
 
-## Establish the brief
+Önce kullanıcının arayüzden ne beklediğini ve oyunun bağlamını dikkate al. Ekranın işlevini, düzenini ve görsel tarzını buna göre belirle. Aşağıdaki görseller ilham amaçlıdır. Kullanıcının istediği tasarım bu örneklerden tamamen farklı olabilir.
 
-Identify the player's decision, when it happens, what must remain visible and how success or failure is communicated. Use the user's instructions, references, game, audience and existing conventions to choose visual rules. Preserve unaffected behavior on scoped changes. A feature name alone implies no particular style.
+Arayüzü oluştururken Roblox Studio ve Codex Image Gen’i birlikte kullan. Tasarımın gerektirdiği tüm özgün görselleri Image Gen ile üret. Bunlar ikonlar, arka planlar, dokular, karakter çizimleri, çerçeveler veya arayüze özel başka görsel öğeler olabilir. Ürettiğin görselleri Roblox Studio’ya aktar ve çalışan arayüzün içine yerleştir.
 
-With Studio MCP, verify the place and mode with `list_roblox_studios` and `get_studio_state`. Inspect the target hierarchy, scripts, assets, adjacent screens, data owners and active input paths. Capture the starting state. Distinguish the editable source from runtime clones. Keep unrelated work intact.
+Oyuncunun göreceği metinleri kullanıcının istediği dilde yaz. Bu dil Türkçe, İngilizce veya başka bir dil olabilir. Dil belirtilmemişse oyunun mevcut dilini, o da belli değilse kullanıcının dilini esas al.
 
-## Make the smallest complete interaction
+## Görsel örnekler
 
-1. Decide what reads first, which elements repeat, how content reflows and which states change. Follow [production patterns](references/production.md) for reference analysis, Figma transfer, binding and Luau examples. Resolve [open questions](references/preferences.md) only when necessary.
-2. Work directly in native Studio UI when that is the shortest route. Use [artwork guidance](references/assets.md) for bespoke illustration, image generation and import. Use the [classic palette and geometry](references/classic.md) only when that direction fits. Other treatments are equally valid.
-3. Build a representative interaction through to its result before multiplying cards or pages. Keep controls, labels, values and feedback live. Bind once to the project's accepted state. Isolate any preview data and disclose missing integration. Never invent production costs, grants or resets.
-4. Match [motion](references/motion.md) to attention and urgency. Adapt only the [helpers](references/modules.md) needed. The [three Studio case studies](references/field-notes.md) explain experiments, corrections and transfer limits when troubleshooting similar issues.
-
-## Finish in Play
-
-Use the [render and interaction checks](references/quality.md). Compare real desktop and mobile client captures with the brief, test transitions and restore paths, fix weak visuals as well as bugs and repeat under matching conditions. Report evidence, remaining gaps and what changed. If Studio is unavailable distinguish a source proposal from a verified implementation. Consult [source notes](references/sources.md) for version-sensitive behavior.
+![Güncelleme kayıtları](examples/01-update-log.png)
+![Günlük ödüller](examples/02-daily-rewards.png)
+![Rebirth](examples/03-rebirth.png)
+![Hayvan dizini](examples/04-pet-index.png)
+![Noel kartı](examples/05-winter-pass.png)
+![Oyun içi günlük ödüller](examples/06-daily-rewards-in-game.png)
+![Oyun içi yan menü](examples/07-hud.png)
+![Oyun içi güncelleme kayıtları](examples/08-update-log-in-game.png)
+![Evrim ekranı](examples/09-evolution.png)

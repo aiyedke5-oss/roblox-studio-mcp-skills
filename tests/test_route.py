@@ -32,8 +32,8 @@ class Routing(unittest.TestCase):
         with self.assertRaises(ValueError):
             names("Roblox", include=["unknown"])
         result = subprocess.check_output([
-            sys.executable, Path(route.__file__), "Roblox HUD", "--json", "--available", "Figma"
+            sys.executable, Path(route.__file__), "Roblox HUD", "--json", "--available", "Codex Image Gen"
         ])
         plan = json.loads(result)
         self.assertEqual(plan["steps"][0]["skill"], GUI)
-        self.assertEqual({item["tool"] for item in plan["tools"]}, {"Figma", "Roblox Studio"})
+        self.assertEqual({item["tool"] for item in plan["tools"]}, {"Codex Image Gen", "Roblox Studio"})

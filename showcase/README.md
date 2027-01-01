@@ -26,4 +26,4 @@ Browse four illustrated chapters while the version rail stays put. The outgoing 
 
 All three clips are silent recordings from the Studio Play client. The GIFs are reduced, center-cropped previews. The stills show the full client. Image generation supplied individual illustrations and textures. The controls, labels, scrolling and state changes run in Roblox.
 
-[Interaction tests](../tests/README.md) · [Classic simulator guide](../skills/roblox-gui-design/references/classic.md)
+[Interaction tests](../tests/README.md) · [GUI design skill](../skills/roblox-gui-design/SKILL.md)

@@ -27,8 +27,8 @@ STEPS = (
          "Review all four videos frame by frame before building with Blender + Roblox Studio + VFX Studio",
          "Adapt plugin presets and compare Play frames for natural light, timing and fade."),
     Step("roblox-gui-design", SCREEN_TERMS + r"|menus?|shops?|inventor(?:y|ies)|interfaces?|layouts?|buttons?|tweens?|rebirth|tooltips?|sliders?|tactile|bevels?|counter animation",
-         "Component styling and input feedback inside that screen",
-         "Interrupt a transition and confirm one activation after remount."),
+         "Build the requested GUI with Roblox Studio and Codex Image Gen",
+         "Check the artwork, interactions and language against the user's request."),
 )
 NAMES = tuple(step.name for step in STEPS)
 MESH, FX, GUI = NAMES
@@ -58,6 +58,7 @@ def matches(pattern, task):
 
 TOOLS = {
     "Blender": ({MESH, FX}, "Inspect the local executable, rig, pivots and export format"),
+    "Codex Image Gen": ({GUI}, "Generate the artwork needed for the requested interface"),
     "Figma": ({GUI}, "Check draft access and editable components"),
     "VFX Studio": ({FX}, "Use ready-made effects from the plugin inside Roblox Studio after frame review"),
     "Roblox Studio": (set(NAMES), "Identify the local target and verify in Play"),
@@ -109,6 +110,8 @@ def recommend(description, include=(), exclude=(), available=None):
     tools = []
     for name, (owners, check) in TOOLS.items():
         if not skills.intersection(owners):
+            continue
+        if name == "Figma" and not matches("figma", task):
             continue
         state = "inspect" if available is None else ("available" if name in available else "missing")
         tools.append({"tool": name, "status": state, "check": check})

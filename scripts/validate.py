@@ -70,6 +70,10 @@ def metadata(folder):
         if k in fm:
             check(isinstance(fm[k], str) and fm[k].strip(), folder)
     check(len(fm.get("compatibility", "")) <= 500, folder)
+    if name == "roblox-gui-design":
+        files = {p.relative_to(folder).as_posix() for p in folder.rglob("*") if p.is_file()}
+        check(files == {"SKILL.md", *GUI_EXAMPLES}, "Unexpected or missing GUI content")
+        return desc
     cfg = yaml.load((folder / "agents/openai.yaml").read_text(encoding="utf8"), Loader=UniqueLoader)
     ui = cfg["interface"]
     check(isinstance(ui["display_name"], str) and ui["display_name"].strip(), folder)
@@ -122,6 +126,20 @@ GUI_CAPTURES = {
 }
 
 
+GUI_ROOT = SKILLS / "roblox-gui-design"
+GUI_EXAMPLES = {
+    "examples/01-update-log.png": "2f7b707e2a11dbfd11da0b9a9e9004a2ae30c92e6792e3ba4cbecccfbfcc83b0",
+    "examples/02-daily-rewards.png": "7fabdb3e7565119128c0c07e2f3cfc0b7b5e4ad21eaa2ea1f1e5239d4642c6fc",
+    "examples/03-rebirth.png": "26994fee27be277f453d65fd984f85929ef342ec3b316eb1d57bb4c6a1fad814",
+    "examples/04-pet-index.png": "c0377ac83e2970f902498507d5cb21daed7f1cd39149a771f00cbbf1d65e27fc",
+    "examples/05-winter-pass.png": "6191696bf4f20b10fddb0f7edcdd837d099d449ba9b6630a4027e6c3557f0076",
+    "examples/06-daily-rewards-in-game.png": "fc4c59a6f587aa7092dfa034d90afbf276802bc8f273b7f0820c30d4ae11ad28",
+    "examples/07-hud.png": "d8a45f86df40456f06104bf35a8b3cb29203d697d106636e8ac15dc3422061be",
+    "examples/08-update-log-in-game.png": "142278e86b0b22542650adb10f8076956d5aa5f5e7fe6bbd93b5e4f25d554b24",
+    "examples/09-evolution.png": "e6dd1693d2d5dc982649057f2b81536fdda88323dbe1ea3b58d4c3396b0adb76",
+}
+
+
 def showcase_files():
     root = ROOT / "showcase"
     shots = "claim daily details fusion locked result selection tooltip updates v2 v3 v4".split()
@@ -167,7 +185,11 @@ def file_limit(path, *, data=None):
         else:
             check(data.startswith(b"\xff\xd8") and data.endswith(b"\xff\xd9"), path)
         return 10_000_000
-    if path.is_relative_to(ROOT / "docs/images/gui"):
+    if path.is_relative_to(GUI_ROOT / "examples"):
+        key = path.relative_to(GUI_ROOT).as_posix()
+        check(key in GUI_EXAMPLES, path)
+        expected, limit = GUI_EXAMPLES[key], 3 * 1024 * 1024
+    elif path.is_relative_to(ROOT / "docs/images/gui"):
         check(path.parent == ROOT / "docs/images/gui" and path.name in GUI_CAPTURES, path)
         expected = GUI_CAPTURES[path.name]
         limit = (3 if path.name in {"winter-pass.png", "daily-bonus.png"} else 2) * 1024 * 1024
@@ -245,8 +267,9 @@ def inspect_files(files, scratch):
         )
         if path.is_relative_to(SKILLS):
             check("[TODO:" not in body, path)
-        if path.is_relative_to(SKILLS / "roblox-gui-design"):
-            check(not re.search(r"(?i)showcase/|rbxassetid://\d+|assets/(art|examples)|!\[", body), path)
+        if path == GUI_ROOT / "SKILL.md":
+            links = re.findall(r"\]\(([^)]+)\)", body)
+            check(sorted(links) == sorted(GUI_EXAMPLES), "Unexpected GUI reference")
         if path.suffix == ".luau":
             luau.append(path)
         if path.suffix != ".md":
