@@ -1,0 +1,12 @@
+{
+  "name": "roblox-studio-skills",
+  "metadata": { "description": "Roblox Studio creative skills and visual references." },
+  "owner": { "name": "aiyedke5-oss" },
+  "plugins": [
+    {
+      "name": "roblox-studio",
+      "source": "./",
+      "description": "3D Modeling, VFX and GUI Design for Roblox Studio."
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "name": "roblox-studio",
+  "description": "Build Roblox 3D models, visual effects and interfaces with the bundled reference libraries.",
+  "version": "0.5.1",
+  "author": { "name": "aiyedke5-oss" },
+  "repository": "https://github.com/aiyedke5-oss/roblox-studio-mcp-skills",
+  "license": "MIT"
+}

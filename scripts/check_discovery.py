@@ -1,5 +1,6 @@
-"""Optionally check actual Codex skill enumeration without starting a model session."""
+"""Check CLI skill discovery in isolated projects without sending model prompts."""
 
+import argparse
 import json
 import os
 from pathlib import Path
@@ -90,10 +91,33 @@ def probe(binary, workspace, env, destination, names):
             reader.join(timeout=2)
 
 
-def main():
-    binary = shutil.which("codex")
+def probe_claude(binary, workspace, env, destination, names):
+    # Only request the startup inventory. Do not send a user message or account credentials.
+    request = {"type": "control_request", "request_id": "1", "request": {"subtype": "initialize"}}
+    result = subprocess.run(
+        [binary, "-p", "--input-format", "stream-json", "--output-format", "stream-json",
+         "--verbose", "--no-session-persistence"],
+        input=json.dumps(request) + "\n", cwd=workspace, check=True, capture_output=True,
+        encoding="utf8", timeout=30,
+        env=dict(env, CLAUDE_CONFIG_DIR=env["HOME"], CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC="1",
+                 DISABLE_AUTOUPDATER="1", ANTHROPIC_BASE_URL="http://127.0.0.1:1"),
+    )
+    for line in result.stdout.splitlines():
+        reply = json.loads(line)
+        response = reply.get("response", {})
+        if reply.get("type") != "control_response" or response.get("request_id") != "1":
+            continue
+        commands = response["response"]["commands"]
+        found = [c["name"] for c in commands if c["name"] in install.NAMES]
+        if sorted(found) == sorted(names) and all((destination / n / "SKILL.md").is_file() for n in names):
+            return len(found)
+    raise ValueError("Claude Code did not report the expected project skills")
+
+
+def check_client(client):
+    binary = shutil.which(client)
     if not binary:
-        raise SystemExit("Codex CLI is required for this optional enumeration check")
+        raise SystemExit(f"Missing CLI for discovery check: {client}")
     with tempfile.TemporaryDirectory(prefix="skill-discovery-") as tmp:
         base = Path(tmp).resolve()
         home, project = base / "home", base / "project"
@@ -103,7 +127,7 @@ def main():
                if key.upper() in {"SYSTEMROOT", "SYSTEMDRIVE", "WINDIR", "PATH", "PATHEXT", "TEMP", "TMP", "LANG"}}
         for key in ("HOME", "USERPROFILE", "APPDATA", "LOCALAPPDATA", "XDG_CONFIG_HOME", "CODEX_HOME"):
             env[key] = str(home)
-        destination = project / ".agents" / "skills"
+        destination = project / install.CLIENTS[client] / "skills"
         # The CLI may warn about optional helper aliases in a temporary home.
         # Those local paths are unnecessary for the discovery record.
         version = subprocess.check_output([binary, "--version"], cwd=project, env=env,
@@ -111,12 +135,22 @@ def main():
         print(version.strip())
         for names in (("roblox-gui-design",), install.NAMES):
             subprocess.run(
-                [sys.executable, "-I", "-B", Path(install.__file__).resolve(), "install", "--root", destination,
+                [sys.executable, "-I", "-B", Path(install.__file__).resolve(), "install",
+                 "--client", client, "--project", project,
                  *(["--skill", names[0]] if len(names) == 1 else [])],
                 cwd=project, check=True, capture_output=True,
             )
-            count = probe(binary, project, env, destination, names)
-            print(f"Discovered {count}/{len(names)} enabled project skills at the expected paths")
+            inspect = probe_claude if client == "claude" else probe
+            count = inspect(binary, project, env, destination, names)
+            print(f"{client}: discovered {count}/{len(names)} project skills")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--client", choices=[*install.CLIENTS, "both"], default="codex")
+    client = parser.parse_args().client
+    for target in install.CLIENTS if client == "both" else [client]:
+        check_client(target)
 
 
 if __name__ == "__main__":

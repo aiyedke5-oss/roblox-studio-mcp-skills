@@ -17,4 +17,6 @@ A missing tool in the inventory is a status for the user to review. It does not 
 
 ## Local client enumeration
 
-With a trusted Codex CLI available, run `python3 scripts/check_discovery.py` from the checkout. This optional check creates temporary projects and verifies the reported skill paths. Test a real request separately to confirm selection.
+Use `python3 scripts/check_discovery.py --client both` with both CLIs available, or select `codex` or `claude`. The check installs into temporary projects and requests the Codex skill list and Claude Code command inventory without a model prompt. Test Studio access separately.
+
+Use `python3 scripts/route.py "Roblox HUD" --client claude` for tool suggestions without Codex Image Gen.

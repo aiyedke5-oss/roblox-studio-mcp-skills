@@ -1,34 +1,31 @@
-Roblox Studio MCP Skills v0.5.0
-VFX • GUI Design • 3D Modeling
+Roblox Studio MCP Skills v0.5.1
+Codex and Claude Code | 3D Modeling, VFX, GUI Design
 
-Extract the entire ZIP. Open a terminal in the folder containing this file.
-The installer runs locally with Python 3.12 or newer.
+1. Extract the entire ZIP. The offline installer uses Python 3.12 or newer.
+2. Windows: double-click Install-Windows.cmd.
+   Choose 1 for Codex, 2 for Claude Code, 3 for both, or Q to quit.
+   macOS / Linux: run sh install.sh update --client both
+   Choose --client codex or --client claude for one client.
+3. Restart the selected client. Connect Roblox Studio MCP separately.
 
-Windows PowerShell                 macOS / Linux
-  ./install.ps1 -Version             sh install.sh --version
-  ./install.ps1 doctor               sh install.sh doctor
-  ./install.ps1 install -DryRun      sh install.sh install --dry-run
-  ./install.ps1 install              sh install.sh install
-  ./install.ps1 check                sh install.sh check
+Windows PowerShell also supports ./install.ps1 update -Client both
+To preview changes first, add -DryRun in PowerShell or --dry-run in the shell.
+Use check instead of update to verify installed files.
 
-You can also use python3 scripts/install.py ACTION or py -3 scripts/install.py ACTION.
-The default location is ~/.agents/skills. Restart the client after installing.
+Codex CLI                     Claude Code
+$roblox-3d-modeling           /roblox-3d-modeling
+$roblox-gui-design            /roblox-gui-design
+$roblox-vfx                   /roblox-vfx
 
-For a single skill, add -Skill NAME in PowerShell or --skill NAME in the shell.
-  roblox-vfx          Four effect sequences with 2,700 frames and 169 sheets
-  roblox-gui-design   Nine interface examples for Studio and Codex Image Gen
-  roblox-3d-modeling  Six modeling references for Blender and Studio
+For a single skill, add -Skill NAME or --skill NAME without the prefix.
+For a project, add -Project PATH or --project PATH to each command.
+The installer uses .agents/skills for Codex and .claude/skills for Claude
+Code, under your home or the selected project. The default is Codex.
 
-For a single project, use -Root PATH or --root PATH with every command.
-Use a path such as my-game/.agents/skills outside the extracted archive.
+Updates back up recognized copies and preserve local edits. To restore a
+backup select one client, then use restore with the skill name and the
+printed backup path (-Backup PATH or --backup PATH). Keep backups private.
 
-Upgrading from v0.4.0
-  Use update in place of install, preview it first, then run check.
-  Unchanged managed copies are backed up beside the skills directory.
-  Local edits and the former roblox-mesh-materials folder stay intact.
-  Move that old folder out of the discovery path after reviewing your edits.
-
-Recovery
-  remove with a skill name saves a backup. Restore into an empty destination
-  with restore, the same skill name and -Backup PATH or --backup PATH.
-  Use the printed backup path ending in the skill name. Keep backups private.
+Alternative without Python: copy each full skill folder from skills into
+the desired client's skills directory. Preserve any existing copies first.
+Manual copies do not include an installer receipt.

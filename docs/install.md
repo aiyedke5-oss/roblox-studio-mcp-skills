@@ -1,28 +1,35 @@
 # Install and recover skills
 
-Use Python 3.12 or newer. The [installer](../scripts/install.py) runs offline. Review the source, verify the [release archive](releasing.md) and extract the complete ZIP before running it. In Windows commands substitute `py -3` for `python3`. PowerShell users can also use `./install.ps1 doctor -Skill roblox-gui-design`. The POSIX wrapper accepts the same arguments as Python.
+Use the [current ZIP](https://github.com/aiyedke5-oss/roblox-studio-mcp-skills/archive/refs/heads/main.zip) for dual-client support. The older v0.5.0 archive predates these options. Extract the archive and run the [offline installer](../scripts/install.py) with Python 3.12+. On Windows substitute `py -3` for `python3`, or double-click `Install-Windows.cmd`.
+
+| Client | Personal skill directory | Example command after restarting |
+| --- | --- | --- |
+| [Codex CLI](https://developers.openai.com/codex/skills/) | `~/.agents/skills` | `$roblox-gui-design` |
+| [Claude Code](https://code.claude.com/docs/en/skills) | `~/.claude/skills` | `/roblox-gui-design` |
+
+Use `python3 scripts/install.py update --client both` to install or upgrade both copies. Replace `both` with `codex` or `claude` for one client. Omitting the client keeps the Codex default. Each personal copy needs about 88 MiB. The installer checks both destinations before writing. Filesystem failures after that point can still leave a partial installation.
+
+**Without Python** you can copy complete skill folders from `skills/` to either directory above. Back up existing folders first. Manually copied folders lack the installer's receipt. For Claude Code you can also use the [plugin](../README.md#claude-code-without-python) instead of copying files. Avoid installing the same skill twice in one client.
 
 ## Try one project
 
-From the extracted folder, choose a dedicated [Codex discovery location](https://developers.openai.com/codex/skills/). Replace `my-project` with your project's path. Use the same root for each command. Omitting `--root` selects `~/.agents/skills` for your account.
+Replace `my-project` with your project's path. This example installs GUI Design in the project's `.agents/skills` and `.claude/skills` directories. For an exact custom destination, supply `--root PATH` alone in place of both `--project` and `--client`.
 
 ```sh
-python3 scripts/install.py doctor --root my-project/.agents/skills
-python3 scripts/install.py install --root my-project/.agents/skills --skill roblox-gui-design --dry-run
-python3 scripts/install.py install --root my-project/.agents/skills --skill roblox-gui-design
-python3 scripts/install.py check --root my-project/.agents/skills --skill roblox-gui-design
+python3 scripts/install.py install --client both --project my-project --skill roblox-gui-design
+python3 scripts/install.py check --client both --project my-project --skill roblox-gui-design
 ```
 
-For the entire collection omit `--skill NAME` from both install and check. To copy a skill manually, preserve the entire directory under the destination. Other Agent Skills clients may use different paths. Verify the client lists the skill, then run a task and inspect actual skill selection separately. Avoid duplicate names in project and personal roots. In the source checkout [test actual discovery](routing.md#local-client-enumeration) using a temporary Codex environment.
+For the entire collection omit `--skill NAME` from both commands. In the source checkout you can [test client discovery](routing.md#local-client-enumeration) using temporary projects.
 
-- `doctor` reads known folders and reports Python, the installer version, PATH lookup for Codex, destination shape, receipt version and content drift. A PATH match does not establish sign-in, skill activation or a Studio connection. See [Studio setup](../README.md#connect-roblox-studio).
+- `doctor` reports the Python and installer versions, CLI availability, destination, receipt version and content drift. Check the [Studio connection](../README.md#connect-roblox-studio) separately.
 - `list` reports absent, managed, legacy or protected. It never creates a root. `check` fails when any selected folder lacks a matching managed receipt or differs from the source files.
 - `install` skips existing folders. `update` installs absent selections and migrates unchanged recognized copies. Before upgrading, run the same command with `--dry-run` or PowerShell's `-DryRun`. The preview cannot predict write access or future filesystem changes.
 - `remove --skill NAME` moves one recognized copy to a printed backup folder beside the skills directory. Updates also back up each replaced copy. A backup can contain private local information. Keep it outside public repositories and remove it from a project's Git staging area if necessary.
 
 ## Upgrade to the three-skill collection
 
-Use the same root as the original install. Omit `--skill` to update all three or select one of `roblox-vfx`, `roblox-gui-design` and `roblox-3d-modeling`.
+Use the same client and project settings as the original install. The following example targets Codex by default. Add `--client claude` or `--client both` to each command as needed.
 
 ```sh
 python3 scripts/install.py doctor
@@ -33,7 +40,7 @@ python3 scripts/install.py check
 
 Version 0.5.0 installs 3D Modeling as `roblox-3d-modeling`. The doctor command flags an existing `roblox-mesh-materials` folder. Review your local edits and move that old copy outside the discovery root to avoid duplicate suggestions. Other directories stay untouched. Restart the client and check its skill list.
 
-The installer recognizes exact manual GUI and VFX copies from v0.3.0 and v0.4.0, an unchanged standalone GUI installation with its original receipt, older single-line fingerprints and managed v0.4.0 installs. File checksums determine whether the content is current.
+The installer recognizes exact manual GUI and VFX copies from v0.3.0 and v0.4.0, an unchanged standalone GUI installation with its original receipt, older single-line fingerprints and managed v0.4.0 and v0.5.0 installs. File checksums determine whether the content is current.
 
 | Doctor status | Next step |
 | --- | --- |
@@ -50,7 +57,7 @@ First run `list`. A partially completed collection may include both old and new 
 python3 scripts/install.py restore --skill roblox-gui-design --backup "BACKUP_FOLDER" --dry-run
 ```
 
-Add the original `--root` if needed. Restore checks that the backup is recognized, beside that skills root and named for the selected skill. It copies into an absent destination and leaves the backup intact. Use `doctor` to see the restored version. A check against a newer distribution can correctly report drift.
+Restore one client at a time. Include the original client and project settings or the custom `--root`. Restore checks that the backup is recognized, beside that skills root and named for the selected skill. It copies into an absent destination and leaves the backup intact. Use `doctor` to see the restored version. A check against a newer distribution can correctly report drift.
 
 ## Boundaries
 

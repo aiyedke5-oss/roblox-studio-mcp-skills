@@ -31,7 +31,7 @@ STEPS = (
          "Use the frame library to design the requested effect in Roblox Studio",
          "Compare onset, peak and fade in Play. Adapt VFX Studio presets when useful."),
     Step("roblox-gui-design", SCREEN_TERMS + r"|menus?|shops?|inventor(?:y|ies)|interfaces?|layouts?|buttons?|tweens?|rebirth|tooltips?|sliders?|tactile|bevels?|counter animation",
-         "Build the requested GUI with Roblox Studio and Codex Image Gen",
+         "Build the requested GUI with Roblox Studio and available artwork",
          "Check the artwork, interactions and language against the user's request."),
 )
 NAMES = tuple(step.name for step in STEPS)
@@ -70,7 +70,7 @@ TOOLS = {
 }
 
 
-def recommend(description, include=(), exclude=(), available=None):
+def recommend(description, include=(), exclude=(), available=None, client="codex"):
     """Use a fixed vocabulary. Never turn the prompt into a path, command or output string."""
     include, exclude = set(include), set(exclude)
     if (include | exclude) - set(NAMES) or include & exclude:
@@ -124,6 +124,8 @@ def recommend(description, include=(), exclude=(), available=None):
             continue
         if name == "Figma" and not matches("figma", task):
             continue
+        if name == "Codex Image Gen" and client == "claude":
+            continue
         state = "inspect" if available is None else ("available" if name in available else "missing")
         tools.append({"tool": name, "status": state, "check": check})
     return {
@@ -138,13 +140,14 @@ def recommend(description, include=(), exclude=(), available=None):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("task")
+    parser.add_argument("--client", choices=("codex", "claude"), default="codex")
     for flag in ("--include", "--exclude"):
         parser.add_argument(flag, choices=NAMES, action="append", default=[])
     parser.add_argument("--available", action="append", choices=TOOLS, help="Reported tool inventory")
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args()
     try:
-        plan = recommend(args.task, args.include, args.exclude, args.available)
+        plan = recommend(args.task, args.include, args.exclude, args.available, args.client)
     except ValueError as error:
         parser.error(str(error))
     if args.json:

@@ -1,4 +1,4 @@
-"""Install VFX, GUI and 3D Modeling for Roblox Studio. No network or permanent deletion."""
+"""Install Roblox Studio skills for Codex, Claude Code or both. Runs offline."""
 
 import argparse
 import hashlib
@@ -10,7 +10,8 @@ import tempfile
 from pathlib import Path
 from typing import NamedTuple
 
-VERSION = "v0.5.0"
+VERSION = "v0.5.1"
+CLIENTS = {"codex": ".agents", "claude": ".claude"}
 SOURCE = Path(__file__).resolve().parents[1] / "skills"
 MARKER = ".roblox-studio-mcp-skills.sha256"
 # File trees from the v0.3.0 Git objects, before the versioned receipt.
@@ -129,7 +130,7 @@ def identify(name, tree):
     actual = fingerprint(tree)
     if MARKER in tree:
         lines = tree[MARKER].replace(b"\r\n", b"\n").removesuffix(b"\n").split(b"\n")
-        for version in (VERSION, "v0.4.0"):
+        for version in (VERSION, "v0.5.0", "v0.4.0"):
             if lines == [actual.encode(), f"{version} {name}".encode()]:
                 return Status("managed", actual, version)
         if lines == [actual.encode()]:
@@ -171,7 +172,7 @@ def stage(work, name, expected, backup):
     return staged
 
 
-def perform(action, root, names, *, dry_run=False, backup=None):
+def prepare(action, root, names, backup):
     if action not in ACTIONS or (action == "restore") != bool(backup):
         raise ValueError("Invalid installer action or backup argument")
     if not names or not set(names) <= set(NAMES) or len(names) != len(set(names)):
@@ -200,9 +201,11 @@ def perform(action, root, names, *, dry_run=False, backup=None):
         if restored.kind not in {"managed", "legacy"}:
             raise ValueError("Missing or modified backup")
     if action == "doctor":
-        scope = "standard .agents/skills" if root.parts[-2:] == (".agents", "skills") else "custom"
+        scope = next((f"{d}/skills" for d in CLIENTS.values()
+                      if root.parts[-2:] == (d, "skills")), "custom")
         print(f"Installer {VERSION} | Python {sys.version.split()[0]} | {scope} destination")
         print("Codex CLI on PATH:", "yes" if shutil.which("codex") else "not detected")
+        print("Claude Code on PATH:", "yes" if shutil.which("claude") else "not detected")
         print("Check the client's skill selector and Studio connection separately.")
         if "roblox-3d-modeling" in names and os.path.lexists(root / "roblox-mesh-materials"):
             print("Found roblox-mesh-materials. Review and move that older copy outside the "
@@ -250,6 +253,10 @@ def perform(action, root, names, *, dry_run=False, backup=None):
         else:
             plan.append((dst, before, expected))
 
+    return root, plan
+
+
+def apply_plan(action, root, plan, *, dry_run, backup):
     for dst, before, expected in plan:
         if dry_run:
             print(f"Would {action} {dst.name} ({before.kind} -> {expected.kind})")
@@ -279,6 +286,11 @@ def perform(action, root, names, *, dry_run=False, backup=None):
         print(f"{action}: {dst.name}")
 
 
+def perform(action, root, names, *, dry_run=False, backup=None):
+    target, plan = prepare(action, root, names, backup)
+    apply_plan(action, target, plan, dry_run=dry_run, backup=backup)
+
+
 def normalized(value):
     if not value.strip() or ".." in Path(value).parts:
         raise argparse.ArgumentTypeError("Use a nonempty path without '..'")
@@ -295,7 +307,10 @@ def main():
     parser.add_argument("--version", action="version", version=VERSION)
     parser.add_argument("action", choices=ACTIONS)
     parser.add_argument("--skill", choices=NAMES)
-    parser.add_argument("--root", type=normalized, default=Path.home() / ".agents" / "skills")
+    parser.add_argument("--client", choices=[*CLIENTS, "both"], help="Defaults to codex")
+    location = parser.add_mutually_exclusive_group()
+    location.add_argument("--project", type=normalized, help="Project directory instead of home")
+    location.add_argument("--root", type=normalized, help="Exact custom skills directory")
     parser.add_argument("--backup", type=normalized, help="Matching folder printed by update or remove")
     parser.add_argument("--dry-run", action="store_true", help="Preview changes without writing")
     args = parser.parse_args()
@@ -303,10 +318,27 @@ def main():
         parser.error(f"{args.action} requires --skill NAME")
     if (args.action == "restore") != bool(args.backup):
         parser.error("Use --backup PATH only and always with restore")
-    perform(
-        args.action, args.root, [args.skill] if args.skill else NAMES,
-        dry_run=args.dry_run, backup=args.backup,
-    )
+    if args.root and args.client:
+        parser.error("--root already specifies an exact destination. Use --project with --client.")
+    if args.client == "both" and args.action == "restore":
+        parser.error("Restore one backup at a time with --client codex or --client claude")
+    names = [args.skill] if args.skill else NAMES
+    if args.root:
+        return perform(args.action, args.root, names, dry_run=args.dry_run, backup=args.backup)
+
+    base = args.project or Path.home()
+    clients = CLIENTS if args.client == "both" else [args.client or "codex"]
+    # Check both installations before changing either one.
+    plans = []
+    for client in clients:
+        root = base / CLIENTS[client] / "skills"
+        if args.action in {"doctor", "list", "check"}:
+            print(f"[{client}]")
+        plans.append((client, *prepare(args.action, root, names, args.backup)))
+    for client, root, plan in plans:
+        if plan:
+            print(f"[{client}]")
+            apply_plan(args.action, root, plan, dry_run=args.dry_run, backup=args.backup)
 
 
 if __name__ == "__main__":

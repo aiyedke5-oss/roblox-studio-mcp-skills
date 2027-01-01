@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased · Codex and Claude Code
+
+- Install all three skills with the Windows menu or `--client codex`, `--client claude` or `--client both`. Use `--project` for project-specific copies.
+- Added a Claude Code marketplace, a plugin ZIP and CLI discovery checks for both clients.
+- GUI Design can use connected image tools, existing artwork and Studio components. New modeling prompts can refer to subjects outside the six examples.
+
 ## [v0.5.0](https://github.com/aiyedke5-oss/roblox-studio-mcp-skills/releases/tag/v0.5.0) · 2027-01-01
 
 ### Creative skills

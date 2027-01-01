@@ -1,8 +1,12 @@
 # Roblox Studio MCP Skills
 
-Create **visual effects, interfaces and 3D models** in Roblox Studio. Install a single skill or combine them to model a weapon, time its impact effect and display it in an inventory.
+Use **Codex or Claude Code** to create visual effects, interfaces and 3D models in Roblox Studio. Install one skill or combine all three.
 
-**[Download v0.5.0](https://github.com/aiyedke5-oss/roblox-studio-mcp-skills/releases/download/v0.5.0/roblox-studio-mcp-skills-v0.5.0.zip)** · [Release notes and checksums](https://github.com/aiyedke5-oss/roblox-studio-mcp-skills/releases/tag/v0.5.0) · [Upgrade from v0.4.0](docs/install.md#upgrade-to-the-three-skill-collection)
+**[Download for Codex + Claude Code](https://github.com/aiyedke5-oss/roblox-studio-mcp-skills/archive/refs/heads/main.zip)** · [Quick setup](#install) · [Upgrade guide](docs/install.md#upgrade-to-the-three-skill-collection)
+
+**Windows** · Extract the ZIP, double-click `Install-Windows.cmd` and choose **1** Codex, **2** Claude Code or **3** both. Requires Python 3.12+. [Claude Code plugin setup](#claude-code-without-python) also works without Python.
+
+**Türkçe** · ZIP’i çıkar, `Install-Windows.cmd` dosyasına çift tıkla. Codex için **1**, Claude Code için **2**, ikisi için **3** seç. Kurulumdan sonra uygulamayı yeniden aç.
 
 **[Featured VFX](#featured-vfx)** · **[GUI Showcase](#gui-showcase)** · **[3D Modeling](#3d-modeling)** · [Install](#install) · [Choose a skill](#choose-a-skill)
 
@@ -39,7 +43,7 @@ The original visual concepts belong to their respective creators. These showcase
 
 ## GUI Showcase
 
-Explore five Roblox Studio interfaces at **2304 × 1440**. The [GUI design skill](skills/roblox-gui-design/SKILL.md) pairs Roblox Studio with Codex Image Gen and includes nine optional visual references. The user chooses the style and language.
+Explore five Roblox Studio interfaces at **2304 × 1440**. The [GUI design skill](skills/roblox-gui-design/SKILL.md) includes nine optional references. It can use Codex Image Gen, a connected image tool in Claude, your own artwork or native Studio components.
 
 **Christmas Pass** · Free and premium rewards, quests and a seasonal shop
 
@@ -57,29 +61,30 @@ Inspired by visual references, with custom UI components, icons, layouts, and an
 
 ## Install
 
-Extract the **v0.5.0** ZIP and open a terminal in the folder containing `INSTALL.txt`. The installer uses Python 3.12 or newer. It copies the skills and their reference libraries locally. Connect Studio and set up the creative tools you need separately.
+Choose one installation method per client. Both methods include all reference images and frame sheets. [Connect Roblox Studio](#connect-roblox-studio) separately.
 
-**Windows PowerShell**
+### Windows, macOS and Linux
 
-```powershell
-./install.ps1 doctor
-./install.ps1 install -DryRun
-./install.ps1 install
-./install.ps1 check
+Extract the [current ZIP](https://github.com/aiyedke5-oss/roblox-studio-mcp-skills/archive/refs/heads/main.zip). On Windows, double-click `Install-Windows.cmd`. Alternatively run one command from the folder containing `INSTALL.txt`. The offline installer uses Python 3.12+ and backs up recognized older copies before upgrading. It preserves local edits.
+
+| Install or update | Windows PowerShell | macOS / Linux |
+| --- | --- | --- |
+| Codex | `./install.ps1 update -Client codex` | `sh install.sh update --client codex` |
+| Claude Code | `./install.ps1 update -Client claude` | `sh install.sh update --client claude` |
+| Both | `./install.ps1 update -Client both` | `sh install.sh update --client both` |
+
+Restart the client. In Codex CLI type `$roblox-3d-modeling`, in Claude Code type `/roblox-3d-modeling`. You can also select `roblox-vfx` or `roblox-gui-design`. See [single-skill and project installation](docs/install.md) for more options.
+
+### Claude Code without Python
+
+Run these commands in Claude Code, one at a time.
+
+```text
+/plugin marketplace add aiyedke5-oss/roblox-studio-mcp-skills
+/plugin install roblox-studio@roblox-studio-skills
 ```
 
-**macOS and Linux**
-
-```sh
-sh install.sh doctor
-sh install.sh install --dry-run
-sh install.sh install
-sh install.sh check
-```
-
-The default destination is `~/.agents/skills`. For one skill, add `-Skill roblox-vfx` in PowerShell or `--skill roblox-vfx` in the shell. Substitute `roblox-gui-design` or `roblox-3d-modeling` as needed. [Install into a project](docs/install.md#try-one-project) to keep it local to that project. Restart your client to reload its skill list.
-
-**Already installed?** Preview `./install.ps1 update -DryRun` or `sh install.sh update --dry-run` and follow the [backup guide](docs/install.md). The old modeling folder stays intact so you can review any local changes.
+Restart Claude Code. Plugin commands use a prefix, for example `/roblox-studio:roblox-vfx`. See the [Claude Code plugin guide](https://code.claude.com/docs/en/discover-plugins).
 
 ## 3D Modeling
 
@@ -117,10 +122,10 @@ The [task router](docs/routing.md) suggests a starting point. Each skill include
 
 ## Connect Roblox Studio
 
-1. Install the latest Roblox Studio and a Codex client with local stdio MCP support. Only connect clients you trust. The server can access other places available to your Studio account.
+1. Install Roblox Studio and Codex or Claude Code with local MCP support. Only connect clients you trust.
 2. In Studio, open **Assistant Settings → MCP Servers** and enable Studio as an MCP server. Labels may vary by build.
-3. Select **Codex CLI** in **Quick connect** if available. Otherwise follow the [official Studio MCP setup](https://create.roblox.com/docs/studio/mcp) and [Codex MCP configuration](https://developers.openai.com/codex/mcp/). Restart the client after configuring the connection.
-4. Open a disposable local place. Ask Codex to run this read-only check before editing.
+3. Select your client in **Quick connect** if available. Otherwise follow the [Studio MCP setup](https://create.roblox.com/docs/studio/mcp) and the [Codex](https://developers.openai.com/codex/mcp/) or [Claude Code](https://code.claude.com/docs/en/mcp) instructions. Restart the client.
+4. Open a disposable local place. Ask your client to run this read-only check before editing.
 
 > List connected Roblox Studio instances. Identify my test place and its mode. Make no changes.
 

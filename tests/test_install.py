@@ -49,6 +49,48 @@ class InstallTest(unittest.TestCase):
         self.assertFalse(self.dest.exists())
         self.assertTrue(list(self.root.parent.glob(f".roblox-skills-*/{NAME}/SKILL.md")))
 
+    def test_personal_clients_and_project_preflight(self):
+        home = self.root.parent / "home"
+        project = self.root.parent / "sample project"
+        env = dict(os.environ, HOME=str(home), USERPROFILE=str(home))
+
+        def cli(action, *args, success=True):
+            proc = subprocess.run(
+                [sys.executable, ROOT / "scripts/install.py", action, "--skill", NAME, *args],
+                env=env, text=True, capture_output=True, timeout=40,
+            )
+            self.assertEqual(proc.returncode == 0, success, proc.stderr)
+            return proc.stdout
+
+        cli("install", "--client", "claude")
+        self.assertTrue((home / ".claude/skills" / NAME / "SKILL.md").is_file())
+        self.assertFalse((home / ".agents").exists())
+        cli("install")
+        self.assertEqual(cli("check", "--client", "both").count("Verified"), 2)
+        flags = ["--client", "both", "--project", project]
+        self.assertEqual(cli("update", *flags, "--dry-run").count("Would update"), 2)
+        cli("install", *flags, "--root", self.root, success=False)
+        cli("install", "--client", "both", "--root", self.root, success=False)
+        self.assertFalse(project.exists())
+        cli("install", "--client", "claude", "--project", project)
+        local = project / ".claude/skills" / NAME / "SKILL.md"
+        local.write_bytes(b"local edit")
+        cli("update", *flags, success=False)
+        self.assertFalse((project / ".agents").exists())
+        self.assertEqual(local.read_bytes(), b"local edit")
+        cli("install", *flags)
+        self.assertTrue((project / ".agents/skills" / NAME / "SKILL.md").is_file())
+        self.assertEqual(local.read_bytes(), b"local edit")
+        self.assertEqual(cli("check", "--client", "both").count("Verified"), 2)
+
+    def test_previous_codex_and_claude_receipts(self):
+        self.call("install", "--skill", NAME)
+        marker = self.dest / install.MARKER
+        marker.write_bytes(f"{install.digest(self.dest)}\nv0.5.0 {NAME}\n".encode())
+        self.assertEqual(install.inspect_skill(self.dest).version, "v0.5.0")
+        self.call("update", "--skill", NAME)
+        self.assertEqual(install.inspect_skill(self.dest).version, install.VERSION)
+
     def test_previous_release_receipt_upgrade_and_recovery(self):
         flags = ["--skill", NAME]
         self.call("install", *flags)

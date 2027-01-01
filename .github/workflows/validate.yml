@@ -50,7 +50,7 @@ jobs:
           if ($LASTEXITCODE) { throw "Install failed" }
           ./install.ps1 check -Root $root
           if ($LASTEXITCODE) { throw "Installed content differs" }
-      - name: Rebuild and verify clean installs from both release archives
+      - name: Check both clients and verify all three release archives
         run: python scripts/release.py --check
       - name: Check release tag against installer
         if: startsWith(github.ref, 'refs/tags/')

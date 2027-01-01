@@ -1,4 +1,4 @@
-"""Build the two skill archives from a reviewed, clean HEAD."""
+"""Build the installer, source archive and Claude plugin from a clean HEAD."""
 
 import argparse
 import contextlib
@@ -21,8 +21,10 @@ else:
 
 ROOT = Path(__file__).resolve().parents[1]
 PREFIX = f"roblox-studio-mcp-skills-{install.VERSION}"
-COMPACT = {"INSTALL.txt", "LICENSE", "install.ps1", "install.sh", "scripts/install.py"}
+COMPACT = {"INSTALL.txt", "LICENSE", "Install-Windows.cmd", "install.ps1", "install.sh", "scripts/install.py"}
+PLUGIN = ".claude-plugin/plugin.json"
 ROOT_FILES = COMPACT | {
+    PLUGIN, ".claude-plugin/marketplace.json",
     "README.md", "CHANGELOG.md", "CONTRIBUTING.md", "ROADMAP.md", "SECURITY.md",
     ".gitattributes", ".gitignore", "stylua.toml",
 }
@@ -138,28 +140,28 @@ def migrations():
             print(f"{tag} CRLF migration passed, {len(backups)} verified backups")
 
 
-def write_archive(path, commit, contents):
+def write_archive(path, commit, contents, prefix=PREFIX + "/"):
     # STORE avoids compression differences between operating systems and zlib versions.
     with zipfile.ZipFile(path, "x") as archive:
         archive.comment = commit
         for name, (mode, body) in sorted(contents.items()):
             check_name(name)
-            info = zipfile.ZipInfo(f"{PREFIX}/{name}", date_time=(1980, 1, 1, 0, 0, 0))
+            info = zipfile.ZipInfo(prefix + name, date_time=(1980, 1, 1, 0, 0, 0))
             info.create_system = 3
             info.external_attr = mode << 16
             archive.writestr(info, body)
 
 
-def unpack_verified(path, commit, contents, target):
+def unpack_verified(path, commit, contents, target, prefix=PREFIX + "/"):
     # Read only our own generated package. Never use archive paths to choose destinations.
     with zipfile.ZipFile(path) as archive:
         if archive.comment != commit or archive.namelist() != [
-            f"{PREFIX}/{name}" for name in sorted(contents)
+            prefix + name for name in sorted(contents)
         ]:
             raise ValueError("Unexpected archive inventory or commit")
         for name, (mode, body) in sorted(contents.items()):
             check_name(name)
-            info = archive.getinfo(f"{PREFIX}/{name}")
+            info = archive.getinfo(prefix + name)
             if info.file_size != len(body) or info.external_attr >> 16 != mode:
                 raise ValueError(f"Archive metadata differs: {name}")
             if archive.read(info) != body:
@@ -171,35 +173,38 @@ def unpack_verified(path, commit, contents, target):
 
 
 def clean_install(folder):
-    root = folder.parent / "fresh install" / ".agents" / "skills"
+    project = folder.parent / "fresh install"
     single = ["--skill", "roblox-gui-design"]
     for source, action, flags in (
         (folder, "install", single), (folder, "check", single),
-        (folder, "install", []), (folder, "check", []), (ROOT, "check", []),
+        (folder, "install", ["--client", "both"]), (ROOT, "check", ["--client", "both"]),
     ):
         subprocess.run(
             [sys.executable, "-I", "-B", source / "scripts/install.py",
-             action, "--root", root, *flags],
-            cwd=folder, check=True, timeout=90, stdout=subprocess.DEVNULL,
+             action, "--project", project, *flags],
+            cwd=folder, check=True, timeout=180, stdout=subprocess.DEVNULL,
         )
 
 
 def build(out):
     commit, source = snapshot()
     compact = {k: v for k, v in source.items() if k in COMPACT or k.startswith("skills/")}
+    plugin = {k: v for k, v in source.items() if k in {PLUGIN, "LICENSE"} or k.startswith("skills/")}
     with tempfile.TemporaryDirectory() as tmp:
         work = Path(tmp).resolve()
         checksums = {}
-        for suffix, inputs in (("", compact), ("-source", source)):
+        for suffix, inputs in (("", compact), ("-source", source), ("-claude", plugin)):
             archive = work / f"{PREFIX}{suffix}.zip"
-            write_archive(archive, commit, inputs)
+            prefix = "" if suffix == "-claude" else PREFIX + "/"
+            write_archive(archive, commit, inputs, prefix)
             verify = work / archive.stem
-            unpack_verified(archive, commit, inputs, verify / "package")
-            clean_install(verify / "package")
+            unpack_verified(archive, commit, inputs, verify / "package", prefix)
+            if suffix != "-claude":
+                clean_install(verify / "package")
             with archive.open("rb") as stream:
                 checksum = hashlib.file_digest(stream, "sha256").hexdigest()
             checksums[archive.name] = checksum
-            print(f"Verified {archive.name} ({len(inputs)} files), single and collection install")
+            print(f"Verified {archive.name} ({len(inputs)} files)")
         lines = [f"{digest}  {name}\n" for name, digest in checksums.items()]
         if out is not None:
             install.reject_links(out.absolute())
@@ -222,7 +227,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     target = parser.add_mutually_exclusive_group(required=True)
     target.add_argument("--output", type=Path, help="New directory for ZIPs and SHA256SUMS")
-    target.add_argument("--check", action="store_true", help="Test both archives in temporary storage")
+    target.add_argument("--check", action="store_true", help="Test all archives in temporary storage")
     target.add_argument(
         "--check-migrations", action="store_true",
         help="Reconstruct historical Windows-style skill trees and verify upgrades (needs local tags)",

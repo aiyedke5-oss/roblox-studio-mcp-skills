@@ -1,10 +1,12 @@
 # Examples: ./install.ps1 -Version
-#           ./install.ps1 update -Skill roblox-3d-modeling -DryRun
+#           ./install.ps1 install -Client both
 [CmdletBinding(DefaultParameterSetName="Action")]
 param(
     [Parameter(ParameterSetName="Version",Mandatory)][switch] $Version,
     [Parameter(ParameterSetName="Action",Position=0)][ValidateSet("list","doctor","install","check","update","remove","restore")]
     [string] $Action = "list",
+    [Parameter(ParameterSetName="Action")][ValidateSet("codex","claude","both")][string] $Client,
+    [Parameter(ParameterSetName="Action")][ValidateNotNullOrEmpty()][string] $Project,
     [Parameter(ParameterSetName="Action")][ValidateNotNullOrEmpty()][string] $Skill,
     [Parameter(ParameterSetName="Action")][ValidateNotNullOrEmpty()][string] $Root,
     [Parameter(ParameterSetName="Action")][ValidateNotNullOrEmpty()][string] $Backup,
@@ -17,6 +19,8 @@ if (-not (Test-Path -LiteralPath $entry -PathType Leaf)) {
 }
 $command = if ($Version) { "--version" } else { $Action.ToLowerInvariant() }
 $arguments = @("-I", "-B", $entry, $command)
+if ($Client) { $arguments += @("--client", $Client.ToLowerInvariant()) }
+if ($Project) { $arguments += @("--project", $Project) }
 if ($Skill) { $arguments += @("--skill", $Skill) }
 if ($Root) { $arguments += @("--root", $Root) }
 if ($Backup) { $arguments += @("--backup", $Backup) }

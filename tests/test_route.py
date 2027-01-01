@@ -35,6 +35,9 @@ class Routing(unittest.TestCase):
         self.assertEqual(names("outside Roblox shop"), [])
 
     def test_selection_and_json(self):
+        claude = route.recommend("Roblox HUD", client="claude")
+        self.assertEqual([s["skill"] for s in claude["steps"]], [GUI])
+        self.assertEqual([tool["tool"] for tool in claude["tools"]], ["Roblox Studio"])
         self.assertEqual(names("Roblox GUI", include=[FX], exclude=[GUI]), [FX])
         with self.assertRaises(ValueError):
             names("Roblox", include=[GUI], exclude=[GUI])

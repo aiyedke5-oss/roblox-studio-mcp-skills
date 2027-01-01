@@ -1,6 +1,7 @@
 import contextlib
 import hashlib
 import io
+import json
 import tempfile
 import unittest
 import zipfile
@@ -16,7 +17,11 @@ class ReleaseTest(unittest.TestCase):
         name = f"roblox-studio-mcp-skills-{release.install.VERSION}"
         self.assertEqual(release.PREFIX, name)
         readme = (release.ROOT / "README.md").read_text("utf8")
-        self.assertIn(f"/download/{release.install.VERSION}/{name}.zip", readme)
+        self.assertIn("/archive/refs/heads/main.zip", readme)
+        plugin = json.loads((release.ROOT / release.PLUGIN).read_text("utf8"))
+        self.assertEqual("v" + plugin["version"], release.install.VERSION)
+        marketplace = json.loads((release.ROOT / ".claude-plugin/marketplace.json").read_text("utf8"))
+        self.assertEqual(marketplace["plugins"][0]["name"], plugin["name"])
         self.assertIn(release.install.VERSION, (release.ROOT / "INSTALL.txt").read_text("utf8"))
 
     def test_reproducible_bytes_and_exact_inventory(self):
@@ -74,7 +79,7 @@ class ReleaseTest(unittest.TestCase):
             out = Path(tmp).resolve() / "package"
             release.build(out)
             lines = (out / "SHA256SUMS").read_text(encoding="ascii").splitlines()
-            self.assertEqual(len(lines), 2)
+            self.assertEqual(len(lines), 3)
             for line in lines:
                 digest, name = line.split("  ")
                 self.assertEqual(hashlib.sha256((out / name).read_bytes()).hexdigest(), digest)
