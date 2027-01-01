@@ -20,7 +20,7 @@ else:
 
 
 ROOT = Path(__file__).resolve().parents[1]
-PREFIX = "roblox-studio-mcp-skills-art"
+PREFIX = f"roblox-studio-mcp-skills-{install.VERSION}"
 COMPACT = {"INSTALL.txt", "LICENSE", "install.ps1", "install.sh", "scripts/install.py"}
 ROOT_FILES = COMPACT | {
     "README.md", "CHANGELOG.md", "CONTRIBUTING.md", "ROADMAP.md", "SECURITY.md",

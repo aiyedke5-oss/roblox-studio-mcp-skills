@@ -1,5 +1,9 @@
 # 2,700 frames · 2.700 kare
 
+[Tutulma · 30 fps](#tutulma--604-frames--30-fps) · [Kutup · 60 fps](#kutup--448-frames--60-fps) · [Nova · 60 fps](#nova--1120-frames--60-fps) · [Kor · 30 fps](#kor--528-frames--30-fps)
+
+Her sayfayı soldan sağa, yukarıdan aşağıya oku. İlk kare 0. saniyedir. Örneğin 1. saniyeyi görmek için 30 fps kayıtta 31. kareye, 60 fps kayıtta 61. kareye bak.
+
 Read left to right, top to bottom. Frame 1 starts at 0 s. Time in seconds = (frame − 1) / fps. Empty cells after the last frame are padding. Open individual WebP files by six-digit number in each folder.
 
 ## Tutulma · 604 frames · 30 fps

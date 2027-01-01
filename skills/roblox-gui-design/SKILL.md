@@ -5,9 +5,11 @@ description: Use Roblox Studio and Codex Image Gen together to create or update 
 
 # Roblox GUI tasarımı
 
-Önce kullanıcının arayüzden ne beklediğini ve oyunun bağlamını dikkate al. Ekranın işlevini, düzenini ve görsel tarzını buna göre belirle. Aşağıdaki görseller ilham amaçlıdır. Kullanıcının istediği tasarım bu örneklerden tamamen farklı olabilir.
+Kullanıcının isteğine ve oyunun bağlamına göre ekranın işlevini, düzenini ve tarzını belirle. Oyuncunun ilk bakışta neyi görmesi ve hangi işlemi yapması gerektiğini düşün. Aşağıdaki görseller ilham amaçlıdır. Kullanıcının istediği tasarım bu örneklerden tamamen farklı olabilir.
 
-Arayüzü oluştururken Roblox Studio ve Codex Image Gen’i birlikte kullan. Tasarımın gerektirdiği tüm özgün görselleri Image Gen ile üret. Bunlar ikonlar, arka planlar, dokular, karakter çizimleri, çerçeveler veya arayüze özel başka görsel öğeler olabilir. Ürettiğin görselleri Roblox Studio’ya aktar ve çalışan arayüzün içine yerleştir.
+Arayüzü Roblox Studio’da oluştur. İkon, arka plan, doku, karakter veya çerçeve gibi yeni görseller gerektiğinde Codex Image Gen ile üretip Studio’ya aktar. Kullanıcının sağladığı görselleri de tasarıma dahil edebilirsin. Metin ve sayaç gibi değişebilen öğeleri Studio’da düzenlenebilir tut.
+
+Kontrolleri kullanıcının istediği davranışlara bağla. Örneğin günlük ödül alındığında kartın, sayacın ve düğmenin yeni durumu birlikte göstermesini sağla. Hedef cihazlarda metinlerin sığıp sığmadığını ve oyuncunun düğmelere rahatça erişebildiğini kontrol et.
 
 Oyuncunun göreceği metinleri kullanıcının istediği dilde yaz. Bu dil Türkçe, İngilizce veya başka bir dil olabilir. Dil belirtilmemişse oyunun mevcut dilini, o da belli değilse kullanıcının dilini esas al.
 

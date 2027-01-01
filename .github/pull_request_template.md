@@ -1,6 +1,6 @@
-## Problem and change
+## Creative request or packaging issue
 
-Which task or linked issue does this address? Identify the affected skill or component, the smallest failing example and the expected change for existing installations.
+Give a short example prompt or installer command. Which skill or shared component changed? What should a user see now?
 
 ## Scope and recovery
 
@@ -20,6 +20,8 @@ For comparisons include matched inputs and any first-attempt failure. Separate g
 ## Review
 
 - [ ] I checked the affected skill in isolation or explained why this does not apply.
+- [ ] For reference changes I checked a different subject, language or visual style from the example.
+- [ ] For installer changes I tested a fresh root and a previous version with a local edit.
 - [ ] I removed private data and included provenance for any new media.
 - [ ] I reviewed trust boundaries and kept untrusted code away from live credentials and places.
 - [ ] I documented user-visible changes and migration steps where necessary.

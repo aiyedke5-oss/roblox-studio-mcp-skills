@@ -14,6 +14,15 @@ def names(task, **options):
 
 
 class Routing(unittest.TestCase):
+    def test_creative_briefs(self):
+        self.assertEqual(names("Bana bir hazine sandığı modelle"), [MESH])
+        self.assertEqual(names("Türkçe günlük ödül menüsü tasarla"), [GUI])
+        self.assertEqual(names("Create an inventory GUI"), [GUI])
+        self.assertEqual(names("Kılıç modeli, ateş efekti ve envanter arayüzü yap"), [MESH, FX, GUI])
+        self.assertEqual(names("Create a Unity inventory GUI"), [])
+        self.assertEqual(names("Godot 3D character model"), [])
+        self.assertEqual(names("Roblox " + "detailed " * 500 + "sword model"), [MESH])
+
     def test_catalog(self):
         self.assertEqual(set(route.NAMES), {MESH, FX, GUI})
         self.assertEqual(sorted(route.NAMES), install.NAMES)

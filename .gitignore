@@ -5,3 +5,14 @@ __pycache__/
 Thumbs.db
 /.scratch/
 .ruff_cache/
+.pytest_cache/
+# Local release builds and installer recovery copies
+/dist/
+/roblox-studio-mcp-skills-v*.zip
+/SHA256SUMS
+.roblox-skills-*/
+.roblox-studio-mcp-skills.sha256
+# Local Studio locks and Blender autosaves
+*.rbxl.lock
+*.rbxlx.lock
+*.blend[0-9]*

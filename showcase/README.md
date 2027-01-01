@@ -1,5 +1,9 @@
 # Studio Play gallery
 
+[Pet Fusion](#pet-fusion) · [Daily Rewards](#daily-rewards) · [Update Log](#update-log) · [VFX reels](../README.md#featured-vfx) · [3D model views](../README.md#3d-modeling)
+
+Use the clips to study how an action changes the interface. Compare each preview with its full-screen stills to see which controls stay visible during transitions. The [GUI skill](../skills/roblox-gui-design/SKILL.md) includes nine reference images for use offline.
+
 ## Pet Fusion
 
 Choose three pets. Watch the slots fill, inspect the new power and see the result replace the consumed cards. Each card keeps its own press and selection state. The illustrated gate stays behind the pet.

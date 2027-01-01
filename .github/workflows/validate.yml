@@ -1,5 +1,10 @@
-name: Validate skills
-on: [push, pull_request]
+name: Validate creative skills
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
@@ -29,17 +34,27 @@ jobs:
           python scripts/toolchain.py $bin
           if ($LASTEXITCODE) { throw "Tool installation failed" }
           Add-Content -LiteralPath $env:GITHUB_PATH -Value $bin
-      - name: Validate skills, compile Luau and run logic cases
+      - name: Verify skill manifests, reference libraries and links
         run: python scripts/validate.py
       - name: Check installers, skill bundles and negative cases
         run: python -m unittest discover -s tests -v
-      - name: Verify the documented collection install in a temporary root
+      - name: Preview and verify a fresh collection install
         shell: pwsh
         run: |
           $root = Join-Path $env:RUNNER_TEMP "collection check/skills"
+          ./install.ps1 -Version
+          if ($LASTEXITCODE) { throw "Version lookup failed" }
+          ./install.ps1 install -Root $root -DryRun
+          if ($LASTEXITCODE -or (Test-Path -LiteralPath $root)) { throw "Install preview failed" }
           ./install.ps1 install -Root $root
           if ($LASTEXITCODE) { throw "Install failed" }
           ./install.ps1 check -Root $root
           if ($LASTEXITCODE) { throw "Installed content differs" }
       - name: Rebuild and verify clean installs from both release archives
         run: python scripts/release.py --check
+      - name: Check release tag against installer
+        if: startsWith(github.ref, 'refs/tags/')
+        shell: pwsh
+        run: |
+          $version = python scripts/install.py --version
+          if ($LASTEXITCODE -or $version -cne $env:GITHUB_REF_NAME) { throw "Version mismatch" }

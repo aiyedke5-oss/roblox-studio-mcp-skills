@@ -49,6 +49,36 @@ class InstallTest(unittest.TestCase):
         self.assertFalse(self.dest.exists())
         self.assertTrue(list(self.root.parent.glob(f".roblox-skills-*/{NAME}/SKILL.md")))
 
+    def test_previous_release_receipt_upgrade_and_recovery(self):
+        flags = ["--skill", NAME]
+        self.call("install", *flags)
+        marker = self.dest / install.MARKER
+        (self.dest / "SKILL.md").write_bytes(b"prior version")
+        previous = f"{install.digest(self.dest)}\nv0.4.0 {NAME}\n".encode()
+        marker.write_bytes(previous)
+        self.assertIn("v0.4.0 (outdated)", self.call("doctor", *flags))
+        self.call("update", *flags, "--dry-run")
+        self.assertEqual(marker.read_bytes(), previous)
+        self.call("update", *flags)
+        self.call("check", *flags)
+        (old,) = self.root.parent.glob(f".roblox-skills-*/{NAME}")
+        self.assertEqual((old / install.MARKER).read_bytes(), previous)
+        self.call("remove", *flags)
+        self.call("restore", *flags, "--backup", old)
+        self.assertEqual(marker.read_bytes(), previous)
+        self.assertEqual((self.dest / "SKILL.md").read_bytes(), b"prior version")
+
+    def test_doctor_reports_renamed_skill_without_modifying_it(self):
+        previous = self.root / "roblox-mesh-materials"
+        previous.mkdir(parents=True)
+        note = previous / "SKILL.md"
+        note.write_bytes(b"local edits")
+        report = self.call("doctor", "--skill", NAME)
+        self.assertIn(previous.name, report)
+        self.assertIn("7 files", report)
+        self.call("update", "--skill", NAME)
+        self.assertEqual(note.read_bytes(), b"local edits")
+
     def test_exact_catalog_and_isolated_installs(self):
         expected = {"roblox-vfx", "roblox-gui-design", "roblox-3d-modeling"}
         self.assertEqual(set(install.NAMES), expected)
@@ -234,6 +264,11 @@ class InstallTest(unittest.TestCase):
                 path = str(ROOT / script)
                 if shell == "bash":
                     path = path.replace("\\", "/")
+                version_flag = "-Version" if shell == "pwsh" else "--version"
+                version = subprocess.check_output(
+                    [binary, path, version_flag], cwd=self.root.parents[1], env=env, text=True
+                )
+                self.assertEqual(version.strip(), install.VERSION)
                 subprocess.run(
                     [binary, path, "install", flag, str(target)],
                     cwd=self.root.parents[1],

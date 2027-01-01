@@ -1,8 +1,10 @@
 # Roblox Studio MCP Skills
 
-Three AI skills for creating **visual effects, game interfaces and 3D models** in Roblox Studio. Install one for a specific task or combine them to take an asset from a Blender study to a playable Studio preview.
+Create **visual effects, interfaces and 3D models** in Roblox Studio. Install a single skill or combine them to model a weapon, time its impact effect and display it in an inventory.
 
-**[Featured VFX](#featured-vfx)** · **[GUI Showcase](#gui-showcase)** · [Modeling](skills/roblox-3d-modeling/SKILL.md) · [Install](#install) · [Choose a skill](#choose-a-skill)
+**[Download v0.5.0](https://github.com/aiyedke5-oss/roblox-studio-mcp-skills/releases/download/v0.5.0/roblox-studio-mcp-skills-v0.5.0.zip)** · [Release notes and checksums](https://github.com/aiyedke5-oss/roblox-studio-mcp-skills/releases/tag/v0.5.0) · [Upgrade from v0.4.0](docs/install.md#upgrade-to-the-three-skill-collection)
+
+**[Featured VFX](#featured-vfx)** · **[GUI Showcase](#gui-showcase)** · **[3D Modeling](#3d-modeling)** · [Install](#install) · [Choose a skill](#choose-a-skill)
 
 ## Featured VFX
 
@@ -33,9 +35,7 @@ The original visual concepts belong to their respective creators. These showcase
 
 **Blender + Roblox Studio + VFX Studio** · [2,700 frames / 2.700 kare](skills/roblox-vfx/frames/index.md) · [Türkçe / English](skills/roblox-vfx/SKILL.md)
 
-“Bana kılıç VFX yap” · “Make a sword VFX”. Önce dört videoyu kare kare incele, ardından Roblox Studio içindeki VFX Studio eklentisinin hazır efektlerini uyarla. Review all four sequences before adapting built-in presets from the VFX Studio plugin. The frame library uses the supplied recordings, with their own frame rates, separately from the showcase downloads.
-
-To use the updated VFX skill, run `python3 scripts/install.py install --skill roblox-vfx` from a checkout of `main`. For an existing installation, follow the [upgrade guide](docs/install.md).
+“Bana kılıç VFX yap” · “Make a sword VFX”. Compare the swing, impact and fade against the frame library. Adapt a VFX Studio preset or build an original effect. Each reference sequence lists its own frame rate, which can differ from the showcase downloads.
 
 ## GUI Showcase
 
@@ -57,24 +57,45 @@ Inspired by visual references, with custom UI components, icons, layouts, and an
 
 ## Install
 
-Use a checkout of `main` or the [current source ZIP](https://github.com/aiyedke5-oss/roblox-studio-mcp-skills/archive/refs/heads/main.zip). Extract it and run these commands from the project folder with Python 3.12 or newer. On Windows use `py -3` for `python3`.
+Extract the **v0.5.0** ZIP and open a terminal in the folder containing `INSTALL.txt`. The installer uses Python 3.12 or newer. It copies the skills and their reference libraries locally. Connect Studio and set up the creative tools you need separately.
 
-```sh
-python3 scripts/install.py doctor
-python3 scripts/install.py install --dry-run
-python3 scripts/install.py install
-python3 scripts/install.py check
+**Windows PowerShell**
+
+```powershell
+./install.ps1 doctor
+./install.ps1 install -DryRun
+./install.ps1 install
+./install.ps1 check
 ```
 
-The default destination is `~/.agents/skills`. For one skill, add `--skill roblox-vfx`, `--skill roblox-gui-design` or `--skill roblox-3d-modeling` to each command. For a project, pass `--root my-project/.agents/skills` consistently.
+**macOS and Linux**
 
-**Upgrading an existing installation?** Preview `python3 scripts/install.py update --dry-run` and follow the [upgrade and backup guide](docs/install.md). Updates cover these three skills only. Other installed folders stay in place.
+```sh
+sh install.sh doctor
+sh install.sh install --dry-run
+sh install.sh install
+sh install.sh check
+```
+
+The default destination is `~/.agents/skills`. For one skill, add `-Skill roblox-vfx` in PowerShell or `--skill roblox-vfx` in the shell. Substitute `roblox-gui-design` or `roblox-3d-modeling` as needed. [Install into a project](docs/install.md#try-one-project) to keep it local to that project. Restart your client to reload its skill list.
+
+**Already installed?** Preview `./install.ps1 update -DryRun` or `sh install.sh update --dry-run` and follow the [backup guide](docs/install.md). The old modeling folder stays intact so you can review any local changes.
+
+## 3D Modeling
+
+The [modeling skill](skills/roblox-3d-modeling/SKILL.md) uses **Blender + Roblox Studio**. Six references show how to treat silhouettes, surfaces and detail. Ask for any subject. For example, a plain supply crate can borrow the chest’s wood grain and metal trim while keeping a simple rectangular shape.
+
+| Colossus | Griffin | Mimic |
+| :---: | :---: | :---: |
+| ![Armored machine seen from several angles](skills/roblox-3d-modeling/examples/Colossus_Gorunusler.png) | ![Griffin with layered wing armor](skills/roblox-3d-modeling/examples/Griffin_Gorunusler.png) | ![Treasure chest with articulated legs](skills/roblox-3d-modeling/examples/Mimic_Chest.png) |
+
+[Pumpkin King](skills/roblox-3d-modeling/examples/Pumpkin_King.png) · [Pumpkin King turnaround](skills/roblox-3d-modeling/examples/Gorunusler.png) · [Mimic turnaround](skills/roblox-3d-modeling/examples/Mimic_Gorunusler.png)
 
 ## Choose a skill
 
 | Skill | Example request | What to check |
 | --- | --- | --- |
-| [VFX](skills/roblox-vfx/SKILL.md) | Bana kılıç VFX yap / Make a sword VFX. | Compare all four sequences, adapt VFX Studio presets and check the slash in Play. |
+| [VFX](skills/roblox-vfx/SKILL.md) | Bana kılıç VFX yap / Make a sword VFX. | Check that the trail follows the blade and the light peaks on contact. |
 | [GUI](skills/roblox-gui-design/SKILL.md) | Design a seasonal rewards panel with touch controls and gamepad focus. | Check hierarchy, safe areas, input and interrupted transitions. |
 | [3D Modeling](skills/roblox-3d-modeling/SKILL.md) | Model a wooden crate with metal corners. | Review the six style references and create the requested object using only Blender and Roblox Studio. |
 

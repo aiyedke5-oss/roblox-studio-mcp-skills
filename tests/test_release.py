@@ -12,6 +12,13 @@ from scripts import release, toolchain
 
 
 class ReleaseTest(unittest.TestCase):
+    def test_package_version_matches_documented_download(self):
+        name = f"roblox-studio-mcp-skills-{release.install.VERSION}"
+        self.assertEqual(release.PREFIX, name)
+        readme = (release.ROOT / "README.md").read_text("utf8")
+        self.assertIn(f"/download/{release.install.VERSION}/{name}.zip", readme)
+        self.assertIn(release.install.VERSION, (release.ROOT / "INSTALL.txt").read_text("utf8"))
+
     def test_reproducible_bytes_and_exact_inventory(self):
         tree = {"install.sh": (0o100755, b"test\n"), "LICENSE": (0o100644, b"terms\n")}
         with tempfile.TemporaryDirectory() as tmp:

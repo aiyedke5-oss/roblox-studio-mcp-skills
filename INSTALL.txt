@@ -1,23 +1,34 @@
-Roblox Studio MCP Skills | VFX, GUI and 3D Modeling
+Roblox Studio MCP Skills v0.5.0
+VFX • GUI Design • 3D Modeling
 
-Extract this entire archive. In the extracted directory use Python 3.12+
-(python3 on macOS/Linux, py -3 on Windows). No network access is required.
+Extract the entire ZIP. Open a terminal in the folder containing this file.
+The installer runs locally with Python 3.12 or newer.
 
-  python3 scripts/install.py doctor
-  python3 scripts/install.py install --dry-run
-  python3 scripts/install.py install
-  python3 scripts/install.py check
+Windows PowerShell                 macOS / Linux
+  ./install.ps1 -Version             sh install.sh --version
+  ./install.ps1 doctor               sh install.sh doctor
+  ./install.ps1 install -DryRun      sh install.sh install --dry-run
+  ./install.ps1 install              sh install.sh install
+  ./install.ps1 check                sh install.sh check
 
-The default location is ~/.agents/skills. Pass --root PATH consistently to
-choose another folder. For one skill add --skill NAME to each command.
+You can also use python3 scripts/install.py ACTION or py -3 scripts/install.py ACTION.
+The default location is ~/.agents/skills. Restart the client after installing.
 
-  roblox-vfx
-  roblox-gui-design
-  roblox-3d-modeling
+For a single skill, add -Skill NAME in PowerShell or --skill NAME in the shell.
+  roblox-vfx          Four effect sequences with 2,700 frames and 169 sheets
+  roblox-gui-design   Nine interface examples for Studio and Codex Image Gen
+  roblox-3d-modeling  Six modeling references for Blender and Studio
 
-Existing users should preview update --dry-run, run update, then check.
-Update installs missing selections, backs up recognized copies beside the
-skills directory and refuses local modifications. Other skills stay intact.
-Use remove --skill NAME to move one managed copy into a backup.
-Use restore --skill NAME --backup PATH with an empty destination.
-Keep backups private. Restart your agent to reload its skill list.
+For a single project, use -Root PATH or --root PATH with every command.
+Use a path such as my-game/.agents/skills outside the extracted archive.
+
+Upgrading from v0.4.0
+  Use update in place of install, preview it first, then run check.
+  Unchanged managed copies are backed up beside the skills directory.
+  Local edits and the former roblox-mesh-materials folder stay intact.
+  Move that old folder out of the discovery path after reviewing your edits.
+
+Recovery
+  remove with a skill name saves a backup. Restore into an empty destination
+  with restore, the same skill name and -Backup PATH or --backup PATH.
+  Use the printed backup path ending in the skill name. Keep backups private.

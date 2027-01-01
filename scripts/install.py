@@ -10,7 +10,7 @@ import tempfile
 from pathlib import Path
 from typing import NamedTuple
 
-VERSION = "v0.4.0"
+VERSION = "v0.5.0"
 SOURCE = Path(__file__).resolve().parents[1] / "skills"
 MARKER = ".roblox-studio-mcp-skills.sha256"
 # File trees from the v0.3.0 Git objects, before the versioned receipt.
@@ -22,7 +22,7 @@ V04 = {
     "roblox-gui-design": "27a1097c5661ec0dcd892910ceae680f996a0696996bba036ce8f19cf8d5b6cf",
     "roblox-vfx": "de8109e2083363d2d098c8c85b45c366050c8052fceef176d45d61c8d71d1c4e",
 }
-NAMES = sorted([*V04, "roblox-3d-modeling"])
+NAMES = ["roblox-3d-modeling", "roblox-gui-design", "roblox-vfx"]
 ACTIONS = ("list", "doctor", "install", "check", "update", "remove", "restore")
 MAX_FILE = 8 * 1024**2
 MAX_TREE = 32 * 1024**2
@@ -129,8 +129,9 @@ def identify(name, tree):
     actual = fingerprint(tree)
     if MARKER in tree:
         lines = tree[MARKER].replace(b"\r\n", b"\n").removesuffix(b"\n").split(b"\n")
-        if lines == [actual.encode(), f"{VERSION} {name}".encode()]:
-            return Status("managed", actual, VERSION)
+        for version in (VERSION, "v0.4.0"):
+            if lines == [actual.encode(), f"{version} {name}".encode()]:
+                return Status("managed", actual, version)
         if lines == [actual.encode()]:
             return Status("managed", actual, "unversioned")
     else:
@@ -203,6 +204,9 @@ def perform(action, root, names, *, dry_run=False, backup=None):
         print(f"Installer {VERSION} | Python {sys.version.split()[0]} | {scope} destination")
         print("Codex CLI on PATH:", "yes" if shutil.which("codex") else "not detected")
         print("Check the client's skill selector and Studio connection separately.")
+        if "roblox-3d-modeling" in names and os.path.lexists(root / "roblox-mesh-materials"):
+            print("Found roblox-mesh-materials. Review and move that older copy outside the "
+                  "skills root to avoid duplicate suggestions. The installer leaves it intact.")
 
     # Preflight the entire selection before creating directories or moving files.
     plan = []
@@ -226,12 +230,15 @@ def perform(action, root, names, *, dry_run=False, backup=None):
         elif action == "remove":
             expected = Status("absent")
         else:
-            expected = Status("managed", fingerprint(snapshot(SOURCE / name, source=True)), VERSION)
+            source = snapshot(SOURCE / name, source=True)
+            expected = Status("managed", fingerprint(source), VERSION)
         if action == "doctor":
+            files = [data for data in source.values() if data is not None]
+            size = sum(map(len, files)) / 1024**2
             detail = f" {before.version}" if before.version else ""
             if current == "managed":
                 detail += " (current files)" if before.checksum == expected.checksum else " (outdated)"
-            print(f"{name}: {current}{detail}")
+            print(f"{name}: {current}{detail} | package: {len(files)} files, {size:.1f} MiB")
         elif action == "check":
             if current != "managed" or before.checksum != expected.checksum:
                 raise ValueError(f"Not current ({current}): {dst}")
@@ -285,6 +292,7 @@ def main():
     if sys.version_info < (3, 12):
         raise SystemExit("Python 3.12 or newer is required for junction detection.")
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
+    parser.add_argument("--version", action="version", version=VERSION)
     parser.add_argument("action", choices=ACTIONS)
     parser.add_argument("--skill", choices=NAMES)
     parser.add_argument("--root", type=normalized, default=Path.home() / ".agents" / "skills")

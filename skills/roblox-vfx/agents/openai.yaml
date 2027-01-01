@@ -1,6 +1,6 @@
 interface:
   display_name: "Roblox VFX · Türkçe / English"
-  short_description: "Blender + Roblox Studio + VFX Studio · 2,700 frames"
-  default_prompt: "Use $roblox-vfx. Dört videoyu kare kare yalnızca kalite referansı olarak incele. İsteğe özgü bir efekt tasarla. Review all four sequences frame by frame for quality only. Design for the brief and adapt VFX Studio presets in Roblox Studio with Blender."
+  short_description: "Design motion and light with 2,700 reference frames"
+  default_prompt: "Use $roblox-vfx to design the requested effect. Compare timing with the frame library and adapt a preset or build a custom effect for the game."
 policy:
   allow_implicit_invocation: true

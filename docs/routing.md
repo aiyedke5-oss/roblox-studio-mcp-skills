@@ -4,7 +4,16 @@ Run `python3 scripts/route.py "Roblox sword model, trail particles and inventory
 
 Use `--include` or `--exclude` with one catalog name per flag. Report available tools with repeated `--available` options. The helper recommends steps using a limited vocabulary. It cannot inspect Studio, grant access or activate a skill.
 
-“Bana kılıç VFX yap” and “Make a sword VFX” both select [Roblox VFX](../skills/roblox-vfx/SKILL.md). Review all four sequences before adapting presets in the VFX Studio plugin inside Roblox Studio.
+## Example requests
+
+| Request | Recommended reading |
+| --- | --- |
+| Bana bir hazine sandığı modelle | 3D Modeling |
+| Türkçe günlük ödül menüsü tasarla | GUI Design |
+| Make a sword VFX | VFX |
+| Kılıç modeli, ateş efekti ve envanter arayüzü yap | 3D Modeling → VFX → GUI Design |
+
+A missing tool in the inventory is a status for the user to review. It does not suppress a matching skill. To focus on a specific part of a combined request, try `python3 scripts/route.py "Roblox sword model and inventory GUI" --exclude roblox-gui-design`.
 
 ## Local client enumeration
 

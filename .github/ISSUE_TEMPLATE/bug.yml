@@ -7,11 +7,24 @@ body:
       value: |
         Use a disposable fixture. Remove account and place IDs, local paths, tokens and private assets.
         For a security issue, follow the [security policy](https://github.com/aiyedke5-oss/roblox-studio-mcp-skills/blob/main/SECURITY.md).
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where did the problem appear?
+      multiple: true
+      options:
+        - 3D Modeling
+        - GUI Design
+        - VFX
+        - Installation or upgrade
+        - Reference media or download
+        - Skill selection or routing
   - type: input
     id: component
     attributes:
-      label: Skill or component and version
-      placeholder: roblox-gui-design, main or a commit ID
+      label: Release or commit
+      description: Check with ./install.ps1 -Version or sh install.sh --version.
+      placeholder: v0.5.0 or a commit ID
     validations:
       required: true
   - type: textarea

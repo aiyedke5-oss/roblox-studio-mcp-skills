@@ -14,7 +14,11 @@ class Step(NamedTuple):
 
 
 # Order is also the handoff order. Select only steps supported by the task or an explicit bundle.
-SCREEN_TERMS = r"ui|gui|hud|screengui|playergui|safe areas?|scrolling|localization|focus|accessibility"
+SCREEN_TERMS = (
+    r"ui|gui|hud|screengui|playergui|safe areas?|scrolling|localization|focus|accessibility|"
+    r"arayüz(?:ü)?|menü(?:sü)?|envanter(?:i)?|mağaza(?:sı)?|buton(?:lar[ı]?)?|"
+    r"günlük ödül(?:ler)?|ödül ekranı|ayarlar paneli|can barı"
+)
 STEPS = (
     Step("roblox-3d-modeling", r"3d (?:models?|modell?ing|assets?)|(?:weapon|boss|sword|character) model|mesh(?:es|parts?)?|editablemesh|blender|uvs?|pbr|materials?|gltf|fbx",
          "Review the six references and model the requested asset with Blender and Roblox Studio",
@@ -24,8 +28,8 @@ STEPS = (
          r"portal effects?|shield effects?|weather effects?|exhaust flames?|healing pulses?|"
          r"speed lines?|tracer rounds?|hit sparks?|rain splashes|efekt(?:i|ler|leri|ini|lerini)?|vfx(?:i|ler|leri)?|görsel efektler?|"
          r"sword (?:slashes|slash|effects?)|magic effects?|fire effects?|explosions?|kılıç izi|kilic izi",
-         "Review all four videos frame by frame before building with Blender + Roblox Studio + VFX Studio",
-         "Adapt plugin presets and compare Play frames for natural light, timing and fade."),
+         "Use the frame library to design the requested effect in Roblox Studio",
+         "Compare onset, peak and fade in Play. Adapt VFX Studio presets when useful."),
     Step("roblox-gui-design", SCREEN_TERMS + r"|menus?|shops?|inventor(?:y|ies)|interfaces?|layouts?|buttons?|tweens?|rebirth|tooltips?|sliders?|tactile|bevels?|counter animation",
          "Build the requested GUI with Roblox Studio and Codex Image Gen",
          "Check the artwork, interactions and language against the user's request."),
@@ -40,7 +44,7 @@ ASSET_BRIEF = (
     r"3d (?:models?|modell?ing|assets?|props?|sculpts?|characters?|meshes|modeli|modelleme)|"
     r"(?:anime|stylized|cartoon|low poly|voxel|realistic|stud) "
     r"(?:humanoid|character|creature|vehicle|robot|statue|furniture|prop|building|animal|chair)|"
-    r"(?:araba|bina|sandalye|karakter|yaratık|robot|araç|silah|kutu|mobilya) (?:modelle|modeli)|"
+    r"modelle(?:me)?|(?:araba|bina|sandalye|karakter|yaratık|robot|araç|silah|kutu|kılıç|sandık|mobilya) modeli|"
     r"(?:character|weapon|box|boss|sword|creature|vehicle|furniture|building|prop|robot|animal|"
     r"stylized|realistic|voxel|low poly) models?|"
     r"(?:model|sculpt) (?:an? |the )?(?:stylized |realistic |modular |low poly )?"
@@ -60,7 +64,7 @@ TOOLS = {
     "Blender": ({MESH, FX}, "Inspect the local executable, rig, pivots and export format"),
     "Codex Image Gen": ({GUI}, "Generate the artwork needed for the requested interface"),
     "Figma": ({GUI}, "Check draft access and editable components"),
-    "VFX Studio": ({FX}, "Use ready-made effects from the plugin inside Roblox Studio after frame review"),
+    "VFX Studio": ({FX}, "Inspect available presets and textures inside Roblox Studio"),
     "Roblox Studio": (set(NAMES), "Identify the local target and verify in Play"),
 }
 
@@ -71,15 +75,16 @@ def recommend(description, include=(), exclude=(), available=None):
     if (include | exclude) - set(NAMES) or include & exclude:
         raise ValueError("Use known skill names without conflicting overrides")
     task = re.sub(r"[\W_]+", " ", description.casefold().replace("\u0307", "")).strip()
-    if not task or len(description) > 4096:
-        raise ValueError("Supply a short task of up to 4096 characters")
-    local_vfx = matches(STEPS[1].pattern, task) and (
-        matches(r"vfx(?:i|ler|leri)?|sword slash|kılıç izi|kilic izi", task)
-        or matches(r"make|build|create|design|add|yap|yapar|oluştur|olustur|hazırla|tasarla|ekle", task)
-    ) and not matches(
-        r"unity|unreal|godot|after effects|houdini", task
+    if not task:
+        raise ValueError("Supply a task description")
+    creative = matches(ASSET_BRIEF, task) or matches(
+        r"vfx(?:i|ler|leri)?|sword slash|kılıç izi|kilic izi", task
+    ) or (
+        matches(r"make|build|create|design|add|yap|yapar|oluştur|olustur|hazırla|tasarla|ekle", task)
+        and (matches(STEPS[1].pattern, task) or matches(STEPS[2].pattern, task))
     )
-    context = (matches(CONTEXT, task) or local_vfx) and not matches(
+    other_platform = matches(r"unity|unreal|godot|after effects|houdini|android|ios|website|web app", task)
+    context = (matches(CONTEXT, task) or (creative and not other_platform)) and not matches(
         r"non roblox|not roblox|outside roblox", task
     )
     chosen = {}

@@ -31,9 +31,16 @@ python3 scripts/install.py update
 python3 scripts/install.py check
 ```
 
-3D Modeling installs under its new name. If you previously installed the old modeling skill, move that copy outside the discovery root to avoid duplicate suggestions. The installer checks only these three names. Other directories, including discontinued skills from earlier releases, are left untouched. If you want only this collection visible in the client, back up any extra folders outside the discovery root and move them there after reviewing local changes. Restart the client and check its skill list.
+Version 0.5.0 installs 3D Modeling as `roblox-3d-modeling`. The doctor command flags an existing `roblox-mesh-materials` folder. Review your local edits and move that old copy outside the discovery root to avoid duplicate suggestions. Other directories stay untouched. Restart the client and check its skill list.
 
-Exact manual copies from v0.3.0 and v0.4.0, an unchanged standalone GUI installation with its original receipt, older single-line fingerprints and managed v0.4.0 installs are recognized. The receipt version remains compatible with v0.4.0. File checksums determine whether the actual content is current. A modified or unknown copy blocks the update before any selected destination is replaced. Back it up and compare local edits with a fresh installation in a separate root. Never discard a receipt to force an upgrade.
+The installer recognizes exact manual GUI and VFX copies from v0.3.0 and v0.4.0, an unchanged standalone GUI installation with its original receipt, older single-line fingerprints and managed v0.4.0 installs. File checksums determine whether the content is current.
+
+| Doctor status | Next step |
+| --- | --- |
+| `absent` | Run install or update. Check the reported package size before copying. |
+| `managed` | Use check to verify the files. Preview update for an older release. |
+| `legacy` | Preview update to see which recognized folders will receive a backup. |
+| `protected` | Compare local edits with a fresh install in a separate root. Updates stop before replacing any selected folder. |
 
 ## Recover a backup
 

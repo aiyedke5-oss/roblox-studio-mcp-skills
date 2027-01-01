@@ -1,4 +1,9 @@
 * text=auto
+LICENSE text eol=lf
+*.ps1 text eol=lf
+*.toml text eol=lf
+.gitattributes text eol=lf
+.gitignore text eol=lf
 *.sh text eol=lf
 *.luau text eol=lf
 *.py text eol=lf
@@ -12,3 +17,6 @@
 *.gif binary
 *.mp4 binary
 *.webp binary
+*.zip binary
+*.blend binary
+*.rbxl binary

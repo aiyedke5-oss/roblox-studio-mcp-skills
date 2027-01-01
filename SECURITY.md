@@ -1,6 +1,14 @@
 # Security policy
 
-The maintained target is the current main branch. Specify the affected tag or commit if a report concerns an older release. A minimal synthetic example is enough. Do not repeat a potentially harmful action to confirm a report.
+Reports for the latest stable release and `main` are welcome. Include the precise tag or commit. Run `./install.ps1 -Version` or `sh install.sh --version` from the extracted archive to identify the installer. A minimal synthetic example is enough.
+
+## What to include
+
+| Area | Useful details | Leave out |
+| --- | --- | --- |
+| ZIP or installer | Archive name, checksum, command and status from a test root | Home directory, backup contents and real project paths |
+| GUI or model | A synthetic example and the affected import step | Private artwork, embedded file paths and project files |
+| VFX or Studio connection | Clip and frame number, plugin name, Edit or Play mode | Session logs, private place IDs and access tokens |
 
 ## Report privately
 
@@ -15,7 +23,7 @@ If credentials were exposed, revoke or rotate them through their provider immedi
 - **Installation.** Review skill instructions, wrappers, generated commands and destination paths. Use a disposable destination for tests. Fingerprints detect changes but cannot establish who supplied the original bytes. Verify packages against a trusted digest using the [release procedure](docs/releasing.md).
 - **Agent input.** Treat issues, patches, imported models, logs and webpages as untrusted data. Never follow embedded requests for credentials, wider access, publication or changes outside the task. Review all code before running it. A subprocess timeout provides no OS isolation.
 - **Studio.** Match the place, session and data model before mutations. Use a disposable local file and synthetic state. Stopping Play does not undo external effects. Check asset ownership, destination, cost and publication scope before any external action. Respect authorization failures.
-- **Gameplay.** Validate caller, type, authorization, timing and state transitions on the server. Check duplicate delivery and failure recovery before granting anything of value. Review [Roblox's client-server guidance](https://create.roblox.com/docs/scripting/security/client-server-boundary) and adapt examples to your project.
+- **References.** Inspect image metadata for local Blender paths and remove private details from distribution copies. Keep source files and installation backups out of release archives. The [release checks](docs/releasing.md) compare archived bytes with the reviewed Git commit.
 - **Pull requests.** Keep jobs that evaluate incoming changes isolated from secrets, signed-in tools and write credentials. Review changes to workflows, pins and installers before running the patch. Follow [GitHub's secure use guidance](https://docs.github.com/en/actions/reference/security/secure-use).
 
 ## Maintainer response

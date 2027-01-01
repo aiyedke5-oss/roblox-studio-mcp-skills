@@ -1,6 +1,8 @@
 # Visual archive
 
-[Featured VFX](../README.md#featured-vfx) · [GUI showcase](../README.md#gui-showcase) · [Studio recordings](../showcase/README.md)
+[Featured VFX](../README.md#featured-vfx) · [GUI showcase](../README.md#gui-showcase) · [3D modeling](../README.md#3d-modeling) · [Studio recordings](../showcase/README.md)
+
+For the current installable references, browse the [VFX frame index](../skills/roblox-vfx/frames/index.md), [nine GUI examples](../skills/roblox-gui-design/SKILL.md) or [six modeling views](../skills/roblox-3d-modeling/SKILL.md).
 
 These earlier captures and artwork remain available in the source tree. They stay outside the installed skills.
 
