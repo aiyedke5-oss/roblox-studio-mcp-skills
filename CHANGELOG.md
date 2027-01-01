@@ -4,7 +4,7 @@
 
 ### Creative skills
 
-- **3D Modeling** replaces the old mesh templates with six reference images. Blender and Roblox Studio handle the requested model, from a plain crate to an original creature.
+- **3D Modeling** replaces the old mesh templates with six visual references. Users choose the subject and style of any model created with Blender and Roblox Studio.
 - **GUI Design** includes nine interface examples and a Studio workflow for custom artwork, interactive states and localized labels.
 - **VFX** includes 2,700 frames and 169 contact sheets across four sequences. The bilingual guide explains how to compare motion and adjust a preset or build a custom effect. Missing reference pages no longer block the work.
 

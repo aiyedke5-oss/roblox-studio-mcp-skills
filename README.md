@@ -83,7 +83,7 @@ The default destination is `~/.agents/skills`. For one skill, add `-Skill roblox
 
 ## 3D Modeling
 
-The [modeling skill](skills/roblox-3d-modeling/SKILL.md) uses **Blender + Roblox Studio**. Six references show how to treat silhouettes, surfaces and detail. Ask for any subject. For example, a plain supply crate can borrow the chest’s wood grain and metal trim while keeping a simple rectangular shape.
+The [modeling skill](skills/roblox-3d-modeling/SKILL.md) uses **Blender + Roblox Studio**. You choose the subject, style and features. The six images offer inspiration for shapes, colors, materials and details, even when your model looks completely different.
 
 | Colossus | Griffin | Mimic |
 | :---: | :---: | :---: |
@@ -97,7 +97,7 @@ The [modeling skill](skills/roblox-3d-modeling/SKILL.md) uses **Blender + Roblox
 | --- | --- | --- |
 | [VFX](skills/roblox-vfx/SKILL.md) | Bana kılıç VFX yap / Make a sword VFX. | Check that the trail follows the blade and the light peaks on contact. |
 | [GUI](skills/roblox-gui-design/SKILL.md) | Design a seasonal rewards panel with touch controls and gamepad focus. | Check hierarchy, safe areas, input and interrupted transitions. |
-| [3D Modeling](skills/roblox-3d-modeling/SKILL.md) | Model a wooden crate with metal corners. | Review the six style references and create the requested object using only Blender and Roblox Studio. |
+| [3D Modeling](skills/roblox-3d-modeling/SKILL.md) | Turn my sketch into a 3D model in the style I described. | Check that the model matches the requested subject, style and features. |
 
 The [task router](docs/routing.md) suggests a starting point. Each skill includes its own instructions, references and tools. Review the [test guide](docs/testing.md) before integrating generated work.
 

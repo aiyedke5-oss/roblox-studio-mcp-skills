@@ -1,6 +1,6 @@
 # Contributing to the creative skills
 
-Start with a request someone might actually give the agent. Include the result you expected and what changed. A useful example is “Make a wooden box” if the model keeps inheriting the reference chest’s teeth.
+Start with a request someone might actually give the agent. Include the result you expected and what changed. For modeling feedback, point out any details the agent borrowed from the references that conflict with the request.
 
 | Change | Useful evidence |
 | --- | --- |

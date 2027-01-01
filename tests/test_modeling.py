@@ -22,10 +22,11 @@ class Modeling(unittest.TestCase):
                       "Roblox 3D asset from reference", "Roblox görselden modelle",
                       "Roblox sculpt a creature", "Roblox model a chair", "Roblox voxel model",
                       "Roblox anime character", "Roblox bir araba modelle", "Roblox cartoon prop",
-                      "Roblox kutu modeli", "Roblox silah modelle", "Roblox model a box"]:
+                      "Konteyner modeli", "Roblox silah modelle", "Roblox model a lighthouse",
+                      "Rüzgâr türbini modelini oluştur"]:
             plan = route.recommend(brief)
             self.assertIn(NAME, [s["skill"] for s in plan["steps"]], brief)
             self.assertEqual({s["tool"] for s in plan["tools"]}, {"Blender", "Roblox Studio"})
-        for brief in ["Roblox data model", "Roblox shop GUI", "Roblox model viewer button",
+        for brief in ["Roblox data model", "Roblox veri modeli", "Roblox shop GUI", "Roblox model viewer button",
                       "outside Roblox 3D model", "Roblox character animation"]:
             self.assertNotIn(NAME, [s["skill"] for s in route.recommend(brief)["steps"]])
