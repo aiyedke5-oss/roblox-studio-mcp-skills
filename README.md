@@ -8,7 +8,7 @@ Use **Codex or Claude Code** to create visual effects, interfaces and 3D models 
 
 **Türkçe** · ZIP’i çıkar, `Install-Windows.cmd` dosyasına çift tıkla. Codex için **1**, Claude Code için **2**, ikisi için **3** seç. Kurulumdan sonra uygulamayı yeniden aç.
 
-**[Featured VFX](#featured-vfx)** · **[GUI Showcase](#gui-showcase)** · **[3D Modeling](#3d-modeling)** · [Install](#install) · [Choose a skill](#choose-a-skill)
+**[Featured VFX](#featured-vfx)** · **[GUI Showcase](#gui-showcase)** · **[3D Modeling](#3d-modeling)** · [Install](#install) · [Choose a skill](#choose-a-skill) · [Community](#community-adoption--recognition)
 
 ## Featured VFX
 
@@ -119,6 +119,41 @@ The [task router](docs/routing.md) suggests a starting point. Each skill include
 | [![Daily Rewards in Turkish with six daily cards and a seventh-day chest](docs/images/gui/daily-rewards.png)](docs/images/gui/daily-rewards.png) | [![Pet Fusion inventory with twelve pets, three slots and a mystery egg](docs/images/gui/pet-fusion.png)](docs/images/gui/pet-fusion.png) |
 | **Update Log** | **In-game HUD** |
 | [![Update Log in Turkish with four chapters and a treasure event](docs/images/gui/update-log.png)](docs/images/gui/update-log.png) | [![The in-game sidebar with Rewards, Fusion and News shortcuts](docs/images/gui/hud.png)](docs/images/gui/hud.png) |
+
+## Community Adoption & Recognition
+
+### NoniDev’s showcase
+
+Independent creator [NoniDev](https://www.tiktok.com/@nonidev50) chose to feature this project on TikTok and YouTube. The TikTok video reached at least **147,700 views** by January 2, 2027.
+
+<p align="center">
+  <a href="docs/images/community/tiktok-feature.png"><img src="docs/images/community/tiktok-feature.png" width="68%" alt="NoniDev showcasing the Nova black hole effect and linking to this repository on TikTok"></a>
+  <a href="docs/images/community/tiktok-preview.png"><img src="docs/images/community/tiktok-preview.png" width="29%" alt="TikTok preview showing the VFX and GUI examples with 149.1K views"></a>
+</p>
+
+[Watch on TikTok](https://www.tiktok.com/@nonidev50/video/7725638270520003892) · [Watch on YouTube Shorts](https://www.youtube.com/shorts/Jr_aLNmEhPo) · [NoniDev’s YouTube channel](https://www.youtube.com/@NoniDev1)
+
+NoniDev regularly uses the [VFX](skills/roblox-vfx/SKILL.md) and [GUI Design](skills/roblox-gui-design/SKILL.md) skills. After testing the new [3D Modeling](skills/roblox-3d-modeling/SKILL.md) skill, NoniDev shared positive feedback and recommended **blocking out the model’s overall silhouette before adding fine details**.
+
+### GitHub activity
+
+On **January 2, 2027**, the [repository](https://github.com/aiyedke5-oss/roblox-studio-mcp-skills) had **16 stars** and **4 forks**.
+
+| GitHub traffic · 14-day snapshot | Total | Unique |
+| --- | ---: | ---: |
+| Clones | 8,288 | 1,008 cloners |
+| Page views | 2,928 | 928 visitors |
+
+GitHub traffic measures repository activity. It does not show how many people actively use the skills.
+
+<details>
+<summary>View GitHub traffic screenshots captured on January 2, 2027</summary>
+
+[![GitHub charts for clones, unique cloners, page views and unique visitors](docs/images/community/github-traffic.png)](docs/images/community/github-traffic.png)
+
+[![GitHub visitor charts, referring sites and popular repository pages](docs/images/community/github-referrals.png)](docs/images/community/github-referrals.png)
+
+</details>
 
 ## Connect Roblox Studio
 
