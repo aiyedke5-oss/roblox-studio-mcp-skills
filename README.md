@@ -164,7 +164,7 @@ GitHub traffic measures repository activity. It does not show how many people ac
 
 ## Test results
 
-On January 2, 2027, **42 of 42 tests passed** on Windows with Python 3.12.6 at [`f3310fc`](https://github.com/aiyedke5-oss/roblox-studio-mcp-skills/commit/f3310fcc8331c438a3cabc6fe39d506c2dce4863). No tests were skipped. The current suite discovers 42 tests, so the earlier 94/94 figure does not apply to this version.
+On January 2, 2027, **42 of 42 tests passed** locally on Windows with Python 3.12.6 at [`9c83535`](https://github.com/aiyedke5-oss/roblox-studio-mcp-skills/commit/9c8353562b8990b28684ac213ad820f6f39a967b), with no skips. [GitHub Actions passed on Ubuntu and Windows](https://github.com/aiyedke5-oss/roblox-studio-mcp-skills/actions/runs/53350745738) for the same commit. The current suite discovers 42 tests, so the earlier 94/94 figure does not apply to this version.
 
 Run `python -m unittest discover -s tests -v` after [setting up the QA tools](docs/testing.md). The [live workflow][ci-runs] also checks repository files, installation and release archives on Ubuntu and Windows. These checks are separate from the test count. See the [Studio checklist](tests/README.md) for visual and device testing.
 
