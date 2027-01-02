@@ -21,7 +21,8 @@ else:
 
 ROOT = Path(__file__).resolve().parents[1]
 PREFIX = f"roblox-studio-mcp-skills-{install.VERSION}"
-COMPACT = {"INSTALL.txt", "LICENSE", "Install-Windows.cmd", "install.ps1", "install.sh", "scripts/install.py"}
+NOTICES = {"LICENSE", "ASSET_LICENSES.md"}
+COMPACT = NOTICES | {"INSTALL.txt", "Install-Windows.cmd", "install.ps1", "install.sh", "scripts/install.py"}
 PLUGIN = ".claude-plugin/plugin.json"
 ROOT_FILES = COMPACT | {
     PLUGIN, ".claude-plugin/marketplace.json",
@@ -189,7 +190,7 @@ def clean_install(folder):
 def build(out):
     commit, source = snapshot()
     compact = {k: v for k, v in source.items() if k in COMPACT or k.startswith("skills/")}
-    plugin = {k: v for k, v in source.items() if k in {PLUGIN, "LICENSE"} or k.startswith("skills/")}
+    plugin = {k: v for k, v in source.items() if k in NOTICES or k == PLUGIN or k.startswith("skills/")}
     with tempfile.TemporaryDirectory() as tmp:
         work = Path(tmp).resolve()
         checksums = {}

@@ -200,6 +200,10 @@ def file_limit(path, *, data=None):
     if path in EXAMPLE_FILES:
         expected = EXAMPLE_FILES[path]
         limit = (6 if path.is_relative_to(SKILLS / "roblox-3d-modeling") else 3) * 1024 * 1024
+    elif path == ROOT / "docs/images/community/tiktok-feature.png":
+        # Only this reviewed screenshot exceeds the default 512 KiB limit.
+        expected = "9f2abc3df7dd1cb782a2105759baa33d088a2a8286fffc70e083b606a8b83cff"
+        limit = 544_502
     elif path.is_relative_to(ROOT / "docs/images/gui"):
         check(path.parent == ROOT / "docs/images/gui" and path.name in GUI_CAPTURES, path)
         expected = GUI_CAPTURES[path.name]

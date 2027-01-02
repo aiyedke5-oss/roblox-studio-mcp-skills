@@ -10,7 +10,7 @@ python3 scripts/release.py --output ../art-packages
 
 The migration check needs the v0.3.0 and v0.4.0 tags. It rebuilds the GUI and VFX skills with Windows line endings and verifies their upgrades and backups alongside a fresh 3D Modeling installation.
 
-Choose a new output directory. All three archives include six modeling references, nine GUI examples, 2,700 VFX frames and 169 review sheets. Full VFX showcase recordings stay on the media branch.
+Choose a new output directory. All three archives include six modeling references, nine GUI examples, 2,700 VFX frames and 169 review sheets. Each archive carries the [asset register](../ASSET_LICENSES.md) alongside the software license. Full VFX showcase recordings stay on the media branch.
 
 | File | Contents |
 | --- | --- |

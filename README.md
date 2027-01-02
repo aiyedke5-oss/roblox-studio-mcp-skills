@@ -1,5 +1,10 @@
 # Roblox Studio MCP Skills
 
+[![CI status on main][ci-badge]][ci-runs] · [GitHub Actions][ci-runs] · [Test results](#test-results) · [Six-month roadmap](ROADMAP.md) · [Asset licenses and permissions](ASSET_LICENSES.md)
+
+[ci-badge]: https://github.com/aiyedke5-oss/roblox-studio-mcp-skills/actions/workflows/validate.yml/badge.svg?branch=main
+[ci-runs]: https://github.com/aiyedke5-oss/roblox-studio-mcp-skills/actions/workflows/validate.yml
+
 Use **Codex or Claude Code** to create visual effects, interfaces and 3D models in Roblox Studio. Install one skill or combine all three.
 
 **[Download for Codex + Claude Code](https://github.com/aiyedke5-oss/roblox-studio-mcp-skills/archive/refs/heads/main.zip)** · [Quick setup](#install) · [Upgrade guide](docs/install.md#upgrade-to-the-three-skill-collection)
@@ -62,6 +67,8 @@ Inspired by visual references, with custom UI components, icons, layouts, and an
 ## Install
 
 Choose one installation method per client. Both methods include all reference images and frame sheets. [Connect Roblox Studio](#connect-roblox-studio) separately.
+
+Some reference media have unverified redistribution permissions. See the [asset register](ASSET_LICENSES.md) for project work, third-party credits and open questions.
 
 ### Windows, macOS and Linux
 
@@ -154,6 +161,12 @@ GitHub traffic measures repository activity. It does not show how many people ac
 [![GitHub visitor charts, referring sites and popular repository pages](docs/images/community/github-referrals.png)](docs/images/community/github-referrals.png)
 
 </details>
+
+## Test results
+
+On January 2, 2027, **42 of 42 tests passed** on Windows with Python 3.12.6 at [`f3310fc`](https://github.com/aiyedke5-oss/roblox-studio-mcp-skills/commit/f3310fcc8331c438a3cabc6fe39d506c2dce4863). No tests were skipped. The current suite discovers 42 tests, so the earlier 94/94 figure does not apply to this version.
+
+Run `python -m unittest discover -s tests -v` after [setting up the QA tools](docs/testing.md). The [live workflow][ci-runs] also checks repository files, installation and release archives on Ubuntu and Windows. These checks are separate from the test count. See the [Studio checklist](tests/README.md) for visual and device testing.
 
 ## Connect Roblox Studio
 
